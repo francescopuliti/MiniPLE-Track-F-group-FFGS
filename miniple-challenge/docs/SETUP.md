@@ -166,6 +166,8 @@ CUDA_VISIBLE_DEVICES=0 python scripts/evaluate.py \
   --out runs/my_candidate_3b/evaluation.json
 ```
 
+By default it uses the reference settings (FlashAttention + BF16 on CUDA). On a GPU without FlashAttention or native BF16, such as a Tesla T4, add `--attn sdpa --dtype fp16`; the chosen device, attention backend and precision are written to the `environment` field of the output. Such scores are development checks, not RTX 3090 results.
+
 `--limit 2` is useful for a functional pilot only. Omit it for reported scores. This evaluator scores multiple-choice likelihoods; it does not implement IFEval, chat evaluation, or arbitrary Italian tasks. Extend it or add a separate evaluator for those tracks without changing the reference scoring.
 
 ## 8. Generate a base-model continuation

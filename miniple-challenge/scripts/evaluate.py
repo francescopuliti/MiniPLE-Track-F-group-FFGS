@@ -26,18 +26,40 @@ DATASETS = {
     "arc_easy": ("allenai/ai2_arc", "210d026faf9955653af8916fad021475a3f00453"),
     "arc_challenge": ("allenai/ai2_arc", "210d026faf9955653af8916fad021475a3f00453"),
 }
+AUTOCAST_DTYPES = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": None}
+
+
+def choose_precision(device: torch.device, attn: str = "auto", dtype: str = "auto"):
+    """Return (attention backend, autocast dtype or None for plain FP32).
+
+    "auto" keeps the reference settings: FlashAttention + BF16 on CUDA, SDPA + FP32 on CPU.
+    GPUs without FlashAttention or native BF16 (e.g. a Tesla T4) pass --attn sdpa --dtype fp16;
+    such scores are development numbers, not RTX 3090 results.
+    """
+    cuda = device.type == "cuda"
+    attn = ("flash" if cuda else "sdpa") if attn == "auto" else attn
+    dtype = ("bf16" if cuda else "fp32") if dtype == "auto" else dtype
+    if attn not in {"flash", "sdpa"} or dtype not in AUTOCAST_DTYPES:
+        raise ValueError(f"unknown settings: attention {attn!r}, dtype {dtype!r}")
+    if not cuda and (attn != "sdpa" or dtype != "fp32"):
+        raise ValueError("on CPU use --attn sdpa and --dtype fp32")
+    if attn == "flash" and dtype == "fp32":
+        raise ValueError("FlashAttention needs --dtype bf16 or fp16")
+    return attn, AUTOCAST_DTYPES[dtype]
 
 
 class MiniPLEHarness(TemplateLM):
-    def __init__(self, checkpoint: Path, data_dir: Path, batch_size: int):
+    def __init__(self, checkpoint: Path, data_dir: Path, batch_size: int,
+                 attn: str = "auto", dtype: str = "auto"):
         super().__init__()
         self._device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+        self.attn_backend, self.autocast_dtype = choose_precision(self._device, attn, dtype)
         self.batch_size = batch_size
         self.tokenizer, _ = load_fixed_nanochat_tokenizer(data_dir)
         self.bos = self.tokenizer.token_to_id("<|bos|>")
         state = torch.load(checkpoint, map_location="cpu", weights_only=False)
         cfg = MiniPLEConfig.from_checkpoint(state["model_config"])
-        cfg.attn_backend = "flash" if self.device.type == "cuda" else "sdpa"
+        cfg.attn_backend = self.attn_backend
         cfg.gradient_checkpointing = False
         self.model = MiniPLE(cfg)
         self.model.load_state_dict(state["model"], strict=True)
@@ -77,8 +99,8 @@ class MiniPLEHarness(TemplateLM):
                                 self.bos, dtype=torch.long, device=self.device)
             for row, (_, ids, _) in enumerate(batch):
                 inputs[row, :len(ids)] = torch.tensor(ids, device=self.device)
-            with torch.autocast(self.device.type, dtype=torch.bfloat16,
-                                enabled=self.device.type == "cuda"):
+            with torch.autocast(self.device.type, dtype=self.autocast_dtype or torch.bfloat16,
+                                enabled=self.autocast_dtype is not None):
                 hidden = self.model._decoder(inputs)
                 selected = torch.cat([
                     hidden[row, len(ids) - len(cont):len(ids)]
@@ -111,7 +133,7 @@ class MiniPLEHarness(TemplateLM):
         raise NotImplementedError("Only multiple-choice likelihood tasks are supported")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, required=True)
@@ -119,11 +141,20 @@ def main():
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--limit", type=int, help="Quick check only; omit for reported scores")
     parser.add_argument("--tasks", nargs="+", choices=DATASETS, default=list(DATASETS))
-    args = parser.parse_args()
+    parser.add_argument("--attn", choices=["auto", "flash", "sdpa"], default="auto",
+                        help="auto = reference setting (flash on CUDA, sdpa on CPU)")
+    parser.add_argument("--dtype", choices=["auto", *AUTOCAST_DTYPES], default="auto",
+                        help="auto = reference setting (bf16 on CUDA, fp32 on CPU); fp16 for GPUs "
+                             "without native BF16")
+    args = parser.parse_args(argv)
     if args.batch_size < 1 or (args.limit is not None and args.limit < 1):
         parser.error("--batch-size and --limit must be positive")
+    try:
+        choose_precision(torch.device("cuda:0" if torch.cuda.is_available() else "cpu"), args.attn, args.dtype)
+    except ValueError as error:
+        parser.error(str(error))
     torch.set_float32_matmul_precision("high")
-    model = MiniPLEHarness(args.checkpoint, args.data_dir, args.batch_size)
+    model = MiniPLEHarness(args.checkpoint, args.data_dir, args.batch_size, args.attn, args.dtype)
     manager = TaskManager()
     configs = []
     for task in args.tasks:
@@ -143,6 +174,14 @@ def main():
         "limit": args.limit,
         "dataset_revisions": {DATASETS[t][0]: DATASETS[t][1] for t in args.tasks},
         "truncated_requests": model.truncated,
+        "environment": {
+            "device": str(model.device),
+            "gpu_name": torch.cuda.get_device_name(model.device) if model.device.type == "cuda" else None,
+            "attention_backend": model.attn_backend,
+            "dtype": str(model.autocast_dtype or torch.float32),
+            "batch_size": args.batch_size,
+            "torch_version": torch.__version__,
+        },
         "results": result["results"],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

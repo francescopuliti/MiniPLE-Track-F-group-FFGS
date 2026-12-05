@@ -1,0 +1,13 @@
+{
+  "id": "francescopuliti/miniple-track-f-bench-before",
+  "title": "MiniPLE Track F bench before",
+  "code_file": "bench_before.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["francescopuliti/miniple-trackf-code"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

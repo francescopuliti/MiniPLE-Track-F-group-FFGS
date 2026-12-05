@@ -1,0 +1,76 @@
+{
+  "started_utc": "2026-12-02T16:32:41Z",
+  "steps": [
+    {
+      "cmd": "nvidia-smi",
+      "returncode": 0,
+      "seconds": 0.3
+    },
+    {
+      "cmd": "grep -v -E '^torch' requirements.txt > /tmp/requirements_no_torch.txt || true",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 5.3
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/check_starter.py",
+      "returncode": 0,
+      "seconds": 1.3
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/verify_artifacts.py --checkpoints none",
+      "returncode": 0,
+      "seconds": 0.2
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -v",
+      "returncode": 0,
+      "seconds": 21.4
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/download_checkpoints.py --checkpoint 50b",
+      "returncode": 0,
+      "seconds": 40.5
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/verify_artifacts.py --checkpoints 50b",
+      "returncode": 0,
+      "seconds": 4.2
+    }
+  ],
+  "code_source": "/kaggle/input/datasets/francescopuliti/miniple-trackf-code",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "gpu_count": 2,
+    "gpu_name": "Tesla T4",
+    "compute_capability": "7.5",
+    "bf16_supported": true
+  },
+  "smoke_eval": [
+    {
+      "dtype": "fp16",
+      "attention": "sdpa",
+      "loss": 2.7963599115610123,
+      "finite": true,
+      "reference_3090_bf16_flash": 2.799718,
+      "seconds": 15.1,
+      "peak_memory_gb": 1.2
+    },
+    {
+      "dtype": "fp32",
+      "attention": "sdpa",
+      "loss": 2.796289525926113,
+      "finite": true,
+      "reference_3090_bf16_flash": 2.799718,
+      "seconds": 29.3,
+      "peak_memory_gb": 1.17
+    }
+  ],
+  "finished_utc": "2026-12-02T16:35:40Z"
+}

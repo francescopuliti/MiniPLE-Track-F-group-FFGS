@@ -1,0 +1,91 @@
+{
+  "started_utc": "2026-12-02T16:43:24Z",
+  "steps": [
+    {
+      "cmd": "df -h /tmp /kaggle/working | cat",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "free -g | cat",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "grep -v -E '^torch' requirements.txt > /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 5.2
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_prepare_italian_data.py -v",
+      "returncode": 0,
+      "seconds": 4.8
+    },
+    {
+      "cmd": "/usr/bin/python3 prepare_italian_data.py --out-dir /kaggle/working/fineweb2_ita_3b --cache-dir /tmp/fineweb2_ita_cache --train-tokens 3000000000 --dev-tokens 5000000 --test-tokens 5000000 --seed 1337",
+      "returncode": 0,
+      "seconds": 6891.0
+    },
+    {
+      "cmd": "sha256sum -c data.sha256",
+      "returncode": 0,
+      "seconds": 22.6
+    }
+  ],
+  "code_source": "/kaggle/input/datasets/francescopuliti/miniple-trackf-code",
+  "machine": {
+    "cpus": 4,
+    "python": "3.13.18"
+  },
+  "files": {
+    "train_it.bin": 3000000001,
+    "dev_it.bin": 5000541,
+    "test_it.bin": 5001665
+  },
+  "sizes_match_metadata": true,
+  "train_counts": {
+    "documents_read": 2645814,
+    "documents_written": 2610377,
+    "dropped_exact_duplicate_in_train": 4,
+    "dropped_exact_text_of_heldout": 0,
+    "dropped_url_of_heldout": 105,
+    "dropped_near_duplicate_of_heldout": 35282
+  },
+  "train_sources": [
+    {
+      "file": "data/ita_Latn/train/000_00000.parquet",
+      "sha256": "e7b3a64698dfaf1759f75513e62b8ed4b02286f4eb9083f81e894ed425006736",
+      "row_groups": 3333,
+      "row_groups_read": 2656
+    }
+  ],
+  "heldout_skipped": {
+    "duplicate_within_split": 0,
+    "test_leaks_into_dev": {
+      "near_duplicate": 20
+    }
+  },
+  "tokenizer_stats": {
+    "dev": {
+      "documents": 4099,
+      "bytes_per_token": 2.750962184690626,
+      "tokens_per_word": 2.3746004859991285
+    },
+    "test": {
+      "documents": 4134,
+      "bytes_per_token": 2.748434176796502,
+      "tokens_per_word": 2.3788251366120217
+    },
+    "train": {
+      "documents": 2610377,
+      "bytes_per_token": 2.7523466921229245,
+      "tokens_per_word": 2.3768749414076162
+    }
+  },
+  "finished_utc": "2026-12-02T18:38:59Z"
+}

@@ -1,0 +1,290 @@
+[{"stream_name":"stdout","time":1.746898556,"data":"input tree: ['/kaggle/input/datasets', '/kaggle/input/datasets/francescopuliti']\n"}
+,{"stream_name":"stdout","time":48.365493132,"data":"{\n"}
+,{"stream_name":"stdout","time":48.365593468,"data":"  \"python\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":48.36560266,"data":"  \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":48.365607842,"data":"  \"cuda\": \"13.0\",\n"}
+,{"stream_name":"stdout","time":48.365612782,"data":"  \"gpu_count\": 2,\n"}
+,{"stream_name":"stdout","time":48.36565195,"data":"  \"gpu_name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":48.365658146,"data":"  \"compute_capability\": \"7.5\",\n"}
+,{"stream_name":"stdout","time":48.365663917,"data":"  \"bf16_supported\": true\n"}
+,{"stream_name":"stdout","time":48.365669998,"data":"}\n"}
+,{"stream_name":"stdout","time":48.365675017,"data":"\n"}
+,{"stream_name":"stdout","time":48.365679742,"data":"$ nvidia-smi\n"}
+,{"stream_name":"stdout","time":48.398317752,"data":"Wed Dec  2 16:33:27 2026       \n"}
+,{"stream_name":"stdout","time":48.398342977,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":48.398348745,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":48.39835653,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":48.398359687,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":48.398362756,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":48.398365787,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":48.398369339,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":48.459117804,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":48.459138756,"data":"| N/A   60C    P0             27W /   70W |     107MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":48.459144653,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":48.459149486,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":48.459154185,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":48.459158823,"data":"| N/A   58C    P8             10W /   70W |       3MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":48.459163346,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":48.459168056,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":48.459579423,"data":"\n"}
+,{"stream_name":"stdout","time":48.459621257,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":48.459627674,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":48.459633096,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":48.459659481,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":48.459668541,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":48.461185607,"data":"|    0   N/A  N/A               7      C   python3                                 104MiB |\n"}
+,{"stream_name":"stdout","time":48.461197226,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":48.629283927,"data":"\n"}
+,{"stream_name":"stdout","time":48.629310337,"data":"$ grep -v -E '^torch' requirements.txt \u003e /tmp/requirements_no_torch.txt || true\n"}
+,{"stream_name":"stdout","time":48.666806409,"data":"\n"}
+,{"stream_name":"stdout","time":48.666841729,"data":"$ /usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt\n"}
+,{"stream_name":"stdout","time":53.986389963,"data":"\n"}
+,{"stream_name":"stdout","time":53.986425778,"data":"$ /usr/bin/python3 scripts/check_starter.py\n"}
+,{"stream_name":"stdout","time":55.235170385,"data":"PASS: 19 Python files, shell syntax, 3B defaults, fresh/resume guards, mandatory references, CPU preflight before GPU access, error propagation.\n"}
+,{"stream_name":"stdout","time":55.235195805,"data":"No model was trained; no GPU, network, or third-party Python package was used.\n"}
+,{"stream_name":"stdout","time":55.25371348,"data":"\n"}
+,{"stream_name":"stdout","time":55.25373595,"data":"$ /usr/bin/python3 scripts/verify_artifacts.py --checkpoints none\n"}
+,{"stream_name":"stdout","time":55.39525034,"data":"PASS: baselines/validation/manifest.json (3 files)\n"}
+,{"stream_name":"stdout","time":55.411672919,"data":"\n"}
+,{"stream_name":"stdout","time":55.41169015,"data":"$ /usr/bin/python3 -m unittest discover -s tests -v\n"}
+,{"stream_name":"stderr","time":65.518471983,"data":"test_corrupt_existing_file_is_preserved_and_rejected (test_download_checkpoints.CheckpointDownloadTests.test_corrupt_existing_file_is_preserved_and_rejected) ... ok\n"}
+,{"stream_name":"stdout","time":65.520057332,"data":"Downloading 3b checkpoint (0.00 GB)\n"}
+,{"stream_name":"stderr","time":65.521143932,"data":"test_file_created_during_download_is_not_overwritten (test_download_checkpoints.CheckpointDownloadTests.test_file_created_during_download_is_not_overwritten) ... ok\n"}
+,{"stream_name":"stdout","time":65.52235512,"data":"Downloading 3b checkpoint (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.52356679,"data":"Downloading 3b checkpoint (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.524782762,"data":"Downloading 3b checkpoint (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.525895068,"data":"Downloading 3b checkpoint (0.00 GB)\n"}
+,{"stream_name":"stderr","time":65.526548623,"data":"test_invalid_or_failed_download_leaves_no_checkpoint (test_download_checkpoints.CheckpointDownloadTests.test_invalid_or_failed_download_leaves_no_checkpoint) ... ok\n"}
+,{"stream_name":"stderr","time":65.527196632,"data":"test_release_url_rejects_invalid_repository_and_encodes_tag (test_download_checkpoints.CheckpointDownloadTests.test_release_url_rejects_invalid_repository_and_encodes_tag) ... ok\n"}
+,{"stream_name":"stdout","time":65.528308293,"data":"Downloading 3b checkpoint (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.528492709,"data":"Downloaded and verified: /tmp/tmp10bagrkb/baselines/3b/final_l3_mix.pt\n"}
+,{"stream_name":"stdout","time":65.529404301,"data":"Already verified: /tmp/tmp10bagrkb/baselines/3b/final_l3_mix.pt\n"}
+,{"stream_name":"stderr","time":65.529913974,"data":"test_verified_download_and_existing_file_skip_network (test_download_checkpoints.CheckpointDownloadTests.test_verified_download_and_existing_file_skip_network) ... ok\n"}
+,{"stream_name":"stderr","time":65.532484733,"data":"test_corrupt_cached_piece_fails_before_network (test_download_data.DownloadDataTests.test_corrupt_cached_piece_fails_before_network) ... ok\n"}
+,{"stream_name":"stdout","time":65.534111023,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.551477768,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stderr","time":65.552680387,"data":"test_corrupt_download_is_not_cached_or_installed (test_download_data.DownloadDataTests.test_corrupt_download_is_not_cached_or_installed) ... ok\n"}
+,{"stream_name":"stdout","time":65.554185803,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.562786434,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.570735984,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.574018694,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stderr","time":65.576563848,"data":"test_custom_destination (test_download_data.DownloadDataTests.test_custom_destination) ... ok\n"}
+,{"stream_name":"stdout","time":65.578143237,"data":"Verified corpus ready: /tmp/tmpwv1m4cdp/custom/corpus\n"}
+,{"stream_name":"stdout","time":65.578155433,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.586382544,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.59013845,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.59955078,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stderr","time":65.602035014,"data":"test_destination_created_during_download_is_preserved (test_download_data.DownloadDataTests.test_destination_created_during_download_is_preserved) ... ok\n"}
+,{"stream_name":"stderr","time":65.603815841,"data":"test_existing_destination_symlink_is_rejected (test_download_data.DownloadDataTests.test_existing_destination_symlink_is_rejected) ... ok\n"}
+,{"stream_name":"stderr","time":65.605696337,"data":"test_existing_invalid_directory_is_preserved (test_download_data.DownloadDataTests.test_existing_invalid_directory_is_preserved) ... ok\n"}
+,{"stream_name":"stdout","time":65.60769181,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.616264665,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.619821615,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.627385805,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stderr","time":65.629306243,"data":"test_extracted_file_hash_is_checked (test_download_data.DownloadDataTests.test_extracted_file_hash_is_checked) ... ok\n"}
+,{"stream_name":"stdout","time":65.63097882,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.639345692,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.647107837,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.650881991,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stderr","time":65.653785641,"data":"test_install_failure_rolls_back_only_new_links (test_download_data.DownloadDataTests.test_install_failure_rolls_back_only_new_links) ... ok\n"}
+,{"stream_name":"stderr","time":65.655916062,"data":"test_insufficient_space_fails_before_network (test_download_data.DownloadDataTests.test_insufficient_space_fails_before_network) ... ok\n"}
+,{"stream_name":"stderr","time":65.658882444,"data":"test_invalid_config_is_rejected_before_network (test_download_data.DownloadDataTests.test_invalid_config_is_rejected_before_network) ... ok\n"}
+,{"stream_name":"stdout","time":65.660763619,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.669260556,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.676873396,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.680555961,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stderr","time":65.682749966,"data":"test_missing_archive_file_is_rejected (test_download_data.DownloadDataTests.test_missing_archive_file_is_rejected) ... ok\n"}
+,{"stream_name":"stdout","time":65.684256431,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.692790813,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.696146603,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.697097633,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.705046273,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stderr","time":65.707442787,"data":"test_missing_piece_retry_reuses_verified_cache (test_download_data.DownloadDataTests.test_missing_piece_retry_reuses_verified_cache) ... ok\n"}
+,{"stream_name":"stdout","time":65.709026803,"data":"Verified corpus ready: /tmp/tmpfi1mzfk5/data/ultrafineweb_3b\n"}
+,{"stream_name":"stdout","time":65.70904261,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stderr","time":65.70983293,"data":"test_oversized_download_is_rejected (test_download_data.DownloadDataTests.test_oversized_download_is_rejected) ... ok\n"}
+,{"stream_name":"stdout","time":65.711225049,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.720032602,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.723423662,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.731690324,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stderr","time":65.735318318,"data":"test_success_and_idempotence (test_download_data.DownloadDataTests.test_success_and_idempotence) ... ok\n"}
+,{"stream_name":"stdout","time":65.737445581,"data":"Verified corpus ready: /tmp/tmpz1103dbs/data/ultrafineweb_3b\n"}
+,{"stream_name":"stdout","time":65.737457926,"data":"Already verified: /tmp/tmpz1103dbs/data/ultrafineweb_3b\n"}
+,{"stream_name":"stdout","time":65.737462403,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.746108035,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.749363431,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.757335393,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stdout","time":65.760259933,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.768583078,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.77216952,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.779823208,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stdout","time":65.782644892,"data":"Downloading miniple-data-3b.tar.part01 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.791077178,"data":"Downloading miniple-data-3b.tar.part02 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.794635855,"data":"Downloading miniple-data-3b.tar.part03 (0.00 GB)\n"}
+,{"stream_name":"stdout","time":65.803108637,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stderr","time":65.805390497,"data":"test_traversal_duplicate_and_symlink_are_rejected (test_download_data.DownloadDataTests.test_traversal_duplicate_and_symlink_are_rejected) ... ok\n"}
+,{"stream_name":"stderr","time":65.814501336,"data":"test_frozen_tokenizer_and_validation_are_checked (test_evaluate_loss.ValidationContractTests.test_frozen_tokenizer_and_validation_are_checked) ... ok\n"}
+,{"stream_name":"stderr","time":66.289544134,"data":"test_full_vocabulary_loss_is_independent_of_microbatch_and_restores_state (test_evaluate_loss.ValidationContractTests.test_full_vocabulary_loss_is_independent_of_microbatch_and_restores_state) ... ok\n"}
+,{"stream_name":"stderr","time":66.296121285,"data":"test_corrupt_reference_or_tokenizer_is_rejected_before_hub_access (test_prepare_data.PreparationTests.test_corrupt_reference_or_tokenizer_is_rejected_before_hub_access) ... ok\n"}
+,{"stream_name":"stderr","time":66.318623591,"data":"test_final_sha_guard_remains_after_incremental_match (test_prepare_data.PreparationTests.test_final_sha_guard_remains_after_incremental_match) ... ok\n"}
+,{"stream_name":"stderr","time":66.320961674,"data":"test_first_mismatch_stops_within_first_batch_before_training_bytes (test_prepare_data.PreparationTests.test_first_mismatch_stops_within_first_batch_before_training_bytes) ... ok\n"}
+,{"stream_name":"stderr","time":66.40347134699999,"data":"test_incompatible_datasets_is_rejected_before_hub_access (test_prepare_data.PreparationTests.test_incompatible_datasets_is_rejected_before_hub_access) ... ok\n"}
+,{"stream_name":"stderr","time":66.405676681,"data":"test_l2_and_l3_read_only_projected_text_with_bounded_buffering (test_prepare_data.PreparationTests.test_l2_and_l3_read_only_projected_text_with_bounded_buffering) ... ok\n"}
+,{"stream_name":"stdout","time":66.417032885,"data":"\n"}
+,{"stream_name":"stdout","time":66.417048573,"data":"PASS: frozen validation SHA256 53bd2ef52e4c723076e10644a8799e7283ee81f7b1beed196edc44581e88d6db\n"}
+,{"stream_name":"stdout","time":66.430038498,"data":"\n"}
+,{"stream_name":"stdout","time":66.430053348,"data":"PASS: frozen validation SHA256 53bd2ef52e4c723076e10644a8799e7283ee81f7b1beed196edc44581e88d6db\n"}
+,{"stream_name":"stderr","time":66.433716771,"data":"test_matching_reference_drops_document_tail_before_training (test_prepare_data.PreparationTests.test_matching_reference_drops_document_tail_before_training) ... ok\n"}
+,{"stream_name":"stderr","time":66.464376792,"data":"test_progressive_ready_records_follow_verified_document_boundaries (test_prepare_data.PreparationTests.test_progressive_ready_records_follow_verified_document_boundaries) ... ok\n"}
+,{"stream_name":"stderr","time":66.464789969,"data":"test_shuffle_explicitly_uses_ten_input_shards (test_prepare_data.PreparationTests.test_shuffle_explicitly_uses_ten_input_shards) ... ok\n"}
+,{"stream_name":"stderr","time":66.466409379,"data":"test_standalone_defaults_use_both_bundled_references (test_prepare_data.PreparationTests.test_standalone_defaults_use_both_bundled_references) ... ok\n"}
+,{"stream_name":"stderr","time":66.478631977,"data":"test_validation_only_resolves_no_l3_and_creates_no_training_metadata (test_prepare_data.PreparationTests.test_validation_only_resolves_no_l3_and_creates_no_training_metadata) ... ok\n"}
+,{"stream_name":"stderr","time":68.394145775,"data":"test_cli_rejects_moving_revision_and_reused_directory_before_hub_access (test_prepare_italian_data.PrepareItalianDataTests.test_cli_rejects_moving_revision_and_reused_directory_before_hub_access) ... ok\n"}
+,{"stream_name":"stdout","time":68.711985993,"data":"dev: 2,058 tokens / 8 docs; test: 2,038 tokens / 8 docs; protected docs: 40\n"}
+,{"stream_name":"stderr","time":68.785289839,"data":"test_dev_and_test_are_disjoint_and_not_near_duplicates (test_prepare_italian_data.PrepareItalianDataTests.test_dev_and_test_are_disjoint_and_not_near_duplicates) ... ok\n"}
+,{"stream_name":"stderr","time":68.826798298,"data":"test_duplicate_keys_and_near_duplicate_rule (test_prepare_italian_data.PrepareItalianDataTests.test_duplicate_keys_and_near_duplicate_rule) ... ok\n"}
+,{"stream_name":"stdout","time":69.009149786,"data":"dev: 2,010 tokens / 8 docs; test: 2,249 tokens / 9 docs; protected docs: 40\n"}
+,{"stream_name":"stderr","time":69.067729275,"data":"test_heldout_round_trip_and_document_layout (test_prepare_italian_data.PrepareItalianDataTests.test_heldout_round_trip_and_document_layout) ... ok\n"}
+,{"stream_name":"stdout","time":69.248960746,"data":"dev: 2,010 tokens / 8 docs; test: 2,249 tokens / 9 docs; protected docs: 40\n"}
+,{"stream_name":"stdout","time":69.447634153,"data":"dev: 2,010 tokens / 8 docs; test: 2,249 tokens / 9 docs; protected docs: 40\n"}
+,{"stream_name":"stdout","time":69.660766836,"data":"dev: 2,024 tokens / 8 docs; test: 2,020 tokens / 8 docs; protected docs: 40\n"}
+,{"stream_name":"stderr","time":69.718803718,"data":"test_same_seed_reproduces_bytes_and_other_seed_changes_order (test_prepare_italian_data.PrepareItalianDataTests.test_same_seed_reproduces_bytes_and_other_seed_changes_order) ... ok\n"}
+,{"stream_name":"stdout","time":69.911731144,"data":"dev: 2,010 tokens / 8 docs; test: 2,249 tokens / 9 docs; protected docs: 40\n"}
+,{"stream_name":"stderr","time":69.972410048,"data":"test_train_has_exact_size_no_leaks_and_every_clean_document (test_prepare_italian_data.PrepareItalianDataTests.test_train_has_exact_size_no_leaks_and_every_clean_document) ... ok\n"}
+,{"stream_name":"stdout","time":70.160021463,"data":"dev: 2,010 tokens / 8 docs; test: 2,249 tokens / 9 docs; protected docs: 40\n"}
+,{"stream_name":"stderr","time":70.34168694,"data":"test_train_order_is_shuffled_across_row_groups (test_prepare_italian_data.PrepareItalianDataTests.test_train_order_is_shuffled_across_row_groups) ... ok\n"}
+,{"stream_name":"stderr","time":70.343194489,"data":"test_changed_tokenizer_is_rejected_even_when_metadata_matches (test_prepared_validation.PreparedValidationTests.test_changed_tokenizer_is_rejected_even_when_metadata_matches) ... ok\n"}
+,{"stream_name":"stderr","time":70.344278068,"data":"test_metadata_tokenizer_hash_check_is_retained (test_prepared_validation.PreparedValidationTests.test_metadata_tokenizer_hash_check_is_retained) ... ok\n"}
+,{"stream_name":"stderr","time":70.346149566,"data":"test_normal_training_rejects_bad_validation_before_cuda_access (test_prepared_validation.PreparedValidationTests.test_normal_training_rejects_bad_validation_before_cuda_access) ... ok\n"}
+,{"stream_name":"stderr","time":70.349268081,"data":"test_progressive_validation_waits_then_checks_complete_bytes (test_prepared_validation.PreparedValidationTests.test_progressive_validation_waits_then_checks_complete_bytes) ... ok\n"}
+,{"stream_name":"stderr","time":70.350624402,"data":"test_same_length_changed_validation_cannot_supply_its_own_hash (test_prepared_validation.PreparedValidationTests.test_same_length_changed_validation_cannot_supply_its_own_hash) ... ok\n"}
+,{"stream_name":"stderr","time":70.351870718,"data":"test_valid_data_keeps_existing_metadata_and_resume_fingerprint (test_prepared_validation.PreparedValidationTests.test_valid_data_keeps_existing_metadata_and_resume_fingerprint) ... ok\n"}
+,{"stream_name":"stderr","time":70.353144909,"data":"test_validation_cannot_be_omitted_or_shortened_in_metadata (test_prepared_validation.PreparedValidationTests.test_validation_cannot_be_omitted_or_shortened_in_metadata) ... ok\n"}
+,{"stream_name":"stderr","time":70.355749218,"data":"test_validation_only_exits_before_device_or_output_initialization (test_prepared_validation.PreparedValidationTests.test_validation_only_exits_before_device_or_output_initialization) ... ok\n"}
+,{"stream_name":"stderr","time":70.359100332,"data":"test_validation_only_flag_is_explicit (test_prepared_validation.PreparedValidationTests.test_validation_only_flag_is_explicit) ... ok\n"}
+,{"stream_name":"stderr","time":70.827838639,"data":"test_default_cli_needs_only_validation_and_selection_is_explicit (test_verify_artifacts.ArtifactVerificationTests.test_default_cli_needs_only_validation_and_selection_is_explicit) ... ok\n"}
+,{"stream_name":"stderr","time":70.833220662,"data":"test_paths_and_record_checks_apply_even_to_unselected_entries (test_verify_artifacts.ArtifactVerificationTests.test_paths_and_record_checks_apply_even_to_unselected_entries) ... ok\n"}
+,{"stream_name":"stderr","time":70.834927193,"data":"test_unselected_file_can_be_missing_but_selected_hash_must_match (test_verify_artifacts.ArtifactVerificationTests.test_unselected_file_can_be_missing_but_selected_hash_must_match) ... ok\n"}
+,{"stream_name":"stderr","time":70.834943909,"data":"\n"}
+,{"stream_name":"stderr","time":70.834947861,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":70.834951452,"data":"Ran 51 tests in 5.319s\n"}
+,{"stream_name":"stderr","time":70.834954847,"data":"\n"}
+,{"stream_name":"stderr","time":70.834957961,"data":"OK\n"}
+,{"stream_name":"stdout","time":70.950178194,"data":"Prepared data and frozen validation/tokenizer verified: /tmp/tmp8zci9j5t\n"}
+,{"stream_name":"stdout","time":76.851133852,"data":"\n"}
+,{"stream_name":"stdout","time":76.851171427,"data":"$ /usr/bin/python3 scripts/download_checkpoints.py --checkpoint 50b\n"}
+,{"stream_name":"stdout","time":77.010835484,"data":"Downloading 50b checkpoint (1.41 GB)\n"}
+,{"stream_name":"stdout","time":78.035118241,"data":"  5%\n"}
+,{"stream_name":"stdout","time":78.529819552,"data":"  10%\n"}
+,{"stream_name":"stdout","time":79.232394421,"data":"  14%\n"}
+,{"stream_name":"stdout","time":79.825906589,"data":"  19%\n"}
+,{"stream_name":"stdout","time":80.501548406,"data":"  24%\n"}
+,{"stream_name":"stdout","time":81.122932759,"data":"  29%\n"}
+,{"stream_name":"stdout","time":81.779871342,"data":"  33%\n"}
+,{"stream_name":"stdout","time":82.754887317,"data":"  38%\n"}
+,{"stream_name":"stdout","time":83.805994079,"data":"  43%\n"}
+,{"stream_name":"stdout","time":84.795856474,"data":"  48%\n"}
+,{"stream_name":"stdout","time":85.9833965,"data":"  52%\n"}
+,{"stream_name":"stdout","time":87.231565533,"data":"  57%\n"}
+,{"stream_name":"stdout","time":88.973832217,"data":"  62%\n"}
+,{"stream_name":"stdout","time":92.280891264,"data":"  67%\n"}
+,{"stream_name":"stdout","time":97.250682517,"data":"  72%\n"}
+,{"stream_name":"stdout","time":100.683633059,"data":"  76%\n"}
+,{"stream_name":"stdout","time":103.13824194,"data":"  81%\n"}
+,{"stream_name":"stdout","time":105.826116156,"data":"  86%\n"}
+,{"stream_name":"stdout","time":110.664709757,"data":"  91%\n"}
+,{"stream_name":"stdout","time":113.914508191,"data":"  95%\n"}
+,{"stream_name":"stdout","time":117.333246879,"data":"Downloaded and verified: /kaggle/working/miniple-challenge/baselines/50b/final_l3_mix.pt\n"}
+,{"stream_name":"stdout","time":117.357548482,"data":"\n"}
+,{"stream_name":"stdout","time":117.357570553,"data":"$ /usr/bin/python3 scripts/verify_artifacts.py --checkpoints 50b\n"}
+,{"stream_name":"stdout","time":117.507424793,"data":"PASS: baselines/validation/manifest.json (3 files)\n"}
+,{"stream_name":"stdout","time":121.523139792,"data":"PASS: baselines/manifest.json (1 files)\n"}
+,{"stream_name":"stdout","time":143.458536794,"data":"{\"dtype\": \"fp16\", \"attention\": \"sdpa\", \"loss\": 2.7963599115610123, \"finite\": true, \"reference_3090_bf16_flash\": 2.799718, \"seconds\": 15.1, \"peak_memory_gb\": 1.2}\n"}
+,{"stream_name":"stdout","time":143.458575921,"data":" /usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stdout","time":143.458580881,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":143.458599334,"data":"\n"}
+,{"stream_name":"stdout","time":179.536820751,"data":"{\"dtype\": \"fp32\", \"attention\": \"sdpa\", \"loss\": 2.796289525926113, \"finite\": true, \"reference_3090_bf16_flash\": 2.799718, \"seconds\": 29.3, \"peak_memory_gb\": 1.17}\n"}
+,{"stream_name":"stdout","time":179.536860698,"data":" \n"}
+,{"stream_name":"stdout","time":180.531481957,"data":"{\n"}
+,{"stream_name":"stdout","time":180.531511951,"data":"  \"started_utc\": \"2026-12-02T16:32:41Z\",\n"}
+,{"stream_name":"stdout","time":180.531521528,"data":"  \"steps\": [\n"}
+,{"stream_name":"stdout","time":180.531547202,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.53155321,"data":"      \"cmd\": \"nvidia-smi\",\n"}
+,{"stream_name":"stdout","time":180.53155845,"data":"      \"returncode\": 0,\n"}
+,{"stream_name":"stdout","time":180.531563193,"data":"      \"seconds\": 0.3\n"}
+,{"stream_name":"stdout","time":180.531567423,"data":"    },\n"}
+,{"stream_name":"stdout","time":180.531571561,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.531575738,"data":"      \"cmd\": \"grep -v -E '^torch' requirements.txt \u003e /tmp/requirements_no_torch.txt || true\",\n"}
+,{"stream_name":"stdout","time":180.531580736,"data":"      \"returncode\": 0,\n"}
+,{"stream_name":"stdout","time":180.531594943,"data":"      \"seconds\": 0.0\n"}
+,{"stream_name":"stdout","time":180.53160273,"data":"    },\n"}
+,{"stream_name":"stdout","time":180.531605504,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.5316083,"data":"      \"cmd\": \"/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt\",\n"}
+,{"stream_name":"stdout","time":180.531611291,"data":"      \"returncode\": 0,\n"}
+,{"stream_name":"stdout","time":180.531614063,"data":"      \"seconds\": 5.3\n"}
+,{"stream_name":"stdout","time":180.531616858,"data":"    },\n"}
+,{"stream_name":"stdout","time":180.531619617,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.531622355,"data":"      \"cmd\": \"/usr/bin/python3 scripts/check_starter.py\",\n"}
+,{"stream_name":"stdout","time":180.531625692,"data":"      \"returncode\": 0,\n"}
+,{"stream_name":"stdout","time":180.531642567,"data":"      \"seconds\": 1.3\n"}
+,{"stream_name":"stdout","time":180.531647711,"data":"    },\n"}
+,{"stream_name":"stdout","time":180.531652584,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.531657297,"data":"      \"cmd\": \"/usr/bin/python3 scripts/verify_artifacts.py --checkpoints none\",\n"}
+,{"stream_name":"stdout","time":180.53167151,"data":"      \"returncode\": 0,\n"}
+,{"stream_name":"stdout","time":180.531675,"data":"      \"seconds\": 0.2\n"}
+,{"stream_name":"stdout","time":180.531678265,"data":"    },\n"}
+,{"stream_name":"stdout","time":180.531681345,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.531684501,"data":"      \"cmd\": \"/usr/bin/python3 -m unittest discover -s tests -v\",\n"}
+,{"stream_name":"stdout","time":180.531687967,"data":"      \"returncode\": 0,\n"}
+,{"stream_name":"stdout","time":180.531691228,"data":"      \"seconds\": 21.4\n"}
+,{"stream_name":"stdout","time":180.531694546,"data":"    },\n"}
+,{"stream_name":"stdout","time":180.531697621,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.5317009,"data":"      \"cmd\": \"/usr/bin/python3 scripts/download_checkpoints.py --checkpoint 50b\",\n"}
+,{"stream_name":"stdout","time":180.531709222,"data":"      \"returncode\": 0,\n"}
+,{"stream_name":"stdout","time":180.531711818,"data":"      \"seconds\": 40.5\n"}
+,{"stream_name":"stdout","time":180.531714025,"data":"    },\n"}
+,{"stream_name":"stdout","time":180.531716157,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.5317183,"data":"      \"cmd\": \"/usr/bin/python3 scripts/verify_artifacts.py --checkpoints 50b\",\n"}
+,{"stream_name":"stdout","time":180.531720712,"data":"      \"returncode\": 0,\n"}
+,{"stream_name":"stdout","time":180.531723673,"data":"      \"seconds\": 4.2\n"}
+,{"stream_name":"stdout","time":180.53173781,"data":"    }\n"}
+,{"stream_name":"stdout","time":180.531741364,"data":"  ],\n"}
+,{"stream_name":"stdout","time":180.531745183,"data":"  \"code_source\": \"/kaggle/input/datasets/francescopuliti/miniple-trackf-code\",\n"}
+,{"stream_name":"stdout","time":180.531749041,"data":"  \"environment\": {\n"}
+,{"stream_name":"stdout","time":180.531753057,"data":"    \"python\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":180.531773827,"data":"    \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":180.531777358,"data":"    \"cuda\": \"13.0\",\n"}
+,{"stream_name":"stdout","time":180.531780901,"data":"    \"gpu_count\": 2,\n"}
+,{"stream_name":"stdout","time":180.53178452,"data":"    \"gpu_name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":180.531788139,"data":"    \"compute_capability\": \"7.5\",\n"}
+,{"stream_name":"stdout","time":180.531791696,"data":"    \"bf16_supported\": true\n"}
+,{"stream_name":"stdout","time":180.531795162,"data":"  },\n"}
+,{"stream_name":"stdout","time":180.53179841,"data":"  \"smoke_eval\": [\n"}
+,{"stream_name":"stdout","time":180.531801829,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.531805092,"data":"      \"dtype\": \"fp16\",\n"}
+,{"stream_name":"stdout","time":180.53180878,"data":"      \"attention\": \"sdpa\",\n"}
+,{"stream_name":"stdout","time":180.531833118,"data":"      \"loss\": 2.7963599115610123,\n"}
+,{"stream_name":"stdout","time":180.531837497,"data":"      \"finite\": true,\n"}
+,{"stream_name":"stdout","time":180.531841634,"data":"      \"reference_3090_bf16_flash\": 2.799718,\n"}
+,{"stream_name":"stdout","time":180.531847157,"data":"      \"seconds\": 15.1,\n"}
+,{"stream_name":"stdout","time":180.531851717,"data":"      \"peak_memory_gb\": 1.2\n"}
+,{"stream_name":"stdout","time":180.531855394,"data":"    },\n"}
+,{"stream_name":"stdout","time":180.53185881,"data":"    {\n"}
+,{"stream_name":"stdout","time":180.531862178,"data":"      \"dtype\": \"fp32\",\n"}
+,{"stream_name":"stdout","time":180.53186575,"data":"      \"attention\": \"sdpa\",\n"}
+,{"stream_name":"stdout","time":180.531869402,"data":"      \"loss\": 2.796289525926113,\n"}
+,{"stream_name":"stdout","time":180.531889495,"data":"      \"finite\": true,\n"}
+,{"stream_name":"stdout","time":180.531893203,"data":"      \"reference_3090_bf16_flash\": 2.799718,\n"}
+,{"stream_name":"stdout","time":180.531896842,"data":"      \"seconds\": 29.3,\n"}
+,{"stream_name":"stdout","time":180.531900332,"data":"      \"peak_memory_gb\": 1.17\n"}
+,{"stream_name":"stdout","time":180.531903794,"data":"    }\n"}
+,{"stream_name":"stdout","time":180.531907323,"data":"  ],\n"}
+,{"stream_name":"stdout","time":180.531916258,"data":"  \"finished_utc\": \"2026-12-02T16:35:40Z\"\n"}
+,{"stream_name":"stdout","time":180.531932866,"data":"}\n"}
+,{"stream_name":"stderr","time":183.677245668,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":183.677272819,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":184.069766685,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":184.069806807,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":184.953921147,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":186.353271574,"data":"[NbConvertApp] Writing 297009 bytes to __results__.html\n"}
+]

@@ -1,0 +1,519 @@
+[{"stream_name":"stdout","time":16.829718516,"data":"\n"}
+,{"stream_name":"stdout","time":16.829762262,"data":"[20:52:20] $ nvidia-smi\n"}
+,{"stream_name":"stdout","time":16.862298689,"data":"Sat Dec  5 20:52:20 2026       \n"}
+,{"stream_name":"stdout","time":16.862331594,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":16.862336647,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":16.862340152,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":16.862343637,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":16.86235169,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":16.862354957,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":16.862357374,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":16.905052025,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":16.90507309,"data":"| N/A   58C    P8             11W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":16.905077839,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":16.90508786,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":16.90509063,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":16.905092988,"data":"| N/A   55C    P8             11W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":16.905095519,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":16.905098017,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":16.905604756,"data":"\n"}
+,{"stream_name":"stdout","time":16.905613387,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":16.90561781,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":16.90562183,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":16.905625478,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":16.905629543,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":16.907187567,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":16.907201052,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":17.232446597,"data":"[20:52:20] exit 0 after 0 s\n"}
+,{"stream_name":"stdout","time":17.23246875,"data":"\n"}
+,{"stream_name":"stdout","time":17.232472936,"data":"[20:52:20] $ df -h /tmp /kaggle/working\n"}
+,{"stream_name":"stdout","time":17.246272782,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":17.246291271,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":17.246295788,"data":"/dev/loop2       20G  148K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":17.246663416,"data":"[20:52:20] exit 0 after 0 s\n"}
+,{"stream_name":"stdout","time":17.246674216,"data":"\n"}
+,{"stream_name":"stdout","time":17.246677778,"data":"[20:52:20] $ grep -v -E '^torch' requirements.txt \u003e /tmp/requirements_no_torch.txt\n"}
+,{"stream_name":"stdout","time":17.253656178,"data":"[20:52:20] exit 0 after 0 s\n"}
+,{"stream_name":"stdout","time":17.253673563,"data":"\n"}
+,{"stream_name":"stdout","time":17.253680691,"data":"[20:52:20] $ /usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt\n"}
+,{"stream_name":"stdout","time":21.495068410000002,"data":"[20:52:24] exit 0 after 4 s\n"}
+,{"stream_name":"stdout","time":21.49509566,"data":"\n"}
+,{"stream_name":"stdout","time":21.495100607,"data":"[20:52:24] $ /usr/bin/python3 -c \"import torch; assert torch.cuda.is_available(), 'no CUDA GPU'; print('GPU:', torch.cuda.get_device_name(0), torch.__version__)\"\n"}
+,{"stream_name":"stdout","time":27.169809621,"data":"GPU: Tesla T4 2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":29.542381963,"data":"[20:52:32] exit 0 after 8 s\n"}
+,{"stream_name":"stdout","time":29.54240949,"data":"\n"}
+,{"stream_name":"stdout","time":29.542427562,"data":"[20:52:32] $ /usr/bin/python3 -m unittest discover -s tests -p test_adapt_italian.py -v\n"}
+,{"stream_name":"stderr","time":38.712215781,"data":"test_branch_equals_a_run_planned_with_that_endpoint (test_adapt_italian.AdaptItalianTests.test_branch_equals_a_run_planned_with_that_endpoint) ... ok\n"}
+,{"stream_name":"stderr","time":39.302604703,"data":"test_fresh_start_uses_the_weights_only_and_a_new_optimizer (test_adapt_italian.AdaptItalianTests.test_fresh_start_uses_the_weights_only_and_a_new_optimizer) ... ok\n"}
+,{"stream_name":"stderr","time":40.988340848,"data":"test_mixture_exact_traceable_and_independent_of_micro_batch (test_adapt_italian.AdaptItalianTests.test_mixture_exact_traceable_and_independent_of_micro_batch) ... ok\n"}
+,{"stream_name":"stderr","time":41.157520951,"data":"test_problems_are_caught_before_training (test_adapt_italian.AdaptItalianTests.test_problems_are_caught_before_training) ... ok\n"}
+,{"stream_name":"stderr","time":41.158834415,"data":"test_replay_shares_are_exact (test_adapt_italian.AdaptItalianTests.test_replay_shares_are_exact) ... ok\n"}
+,{"stream_name":"stderr","time":42.545741834,"data":"test_resume_gives_the_same_result_as_an_uninterrupted_run (test_adapt_italian.AdaptItalianTests.test_resume_gives_the_same_result_as_an_uninterrupted_run) ... ok\n"}
+,{"stream_name":"stderr","time":42.546159223,"data":"test_schedule_with_the_real_numbers (test_adapt_italian.AdaptItalianTests.test_schedule_with_the_real_numbers) ... ok\n"}
+,{"stream_name":"stderr","time":42.936923113,"data":"test_stopping_conditions (test_adapt_italian.AdaptItalianTests.test_stopping_conditions) ... ok\n"}
+,{"stream_name":"stderr","time":43.898056374,"data":"test_with_replay_the_italian_is_a_prefix_of_the_no_replay_run (test_adapt_italian.AdaptItalianTests.test_with_replay_the_italian_is_a_prefix_of_the_no_replay_run) ... ok\n"}
+,{"stream_name":"stderr","time":43.899153959,"data":"\n"}
+,{"stream_name":"stderr","time":43.89916755,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":43.899171363,"data":"Ran 9 tests in 7.675s\n"}
+,{"stream_name":"stderr","time":43.899185297,"data":"\n"}
+,{"stream_name":"stderr","time":43.899188307,"data":"OK\n"}
+,{"stream_name":"stdout","time":44.762815587,"data":"[20:52:48] exit 0 after 15 s\n"}
+,{"stream_name":"stdout","time":44.762844488,"data":"\n"}
+,{"stream_name":"stdout","time":44.762848723,"data":"[20:52:48] $ /usr/bin/python3 scripts/download_checkpoints.py --checkpoint 50b\n"}
+,{"stream_name":"stdout","time":44.915939998,"data":"Downloading 50b checkpoint (1.41 GB)\n"}
+,{"stream_name":"stdout","time":45.912839559,"data":"  5%\n"}
+,{"stream_name":"stdout","time":46.50042937,"data":"  10%\n"}
+,{"stream_name":"stdout","time":47.435887587,"data":"  14%\n"}
+,{"stream_name":"stdout","time":48.116586728,"data":"  19%\n"}
+,{"stream_name":"stdout","time":48.789698733,"data":"  24%\n"}
+,{"stream_name":"stdout","time":49.783525997,"data":"  29%\n"}
+,{"stream_name":"stdout","time":50.685641461,"data":"  33%\n"}
+,{"stream_name":"stdout","time":51.331436881,"data":"  38%\n"}
+,{"stream_name":"stdout","time":51.929371052,"data":"  43%\n"}
+,{"stream_name":"stdout","time":53.072185836,"data":"  48%\n"}
+,{"stream_name":"stdout","time":54.258518692,"data":"  52%\n"}
+,{"stream_name":"stdout","time":55.060292468,"data":"  57%\n"}
+,{"stream_name":"stdout","time":55.748707997,"data":"  62%\n"}
+,{"stream_name":"stdout","time":56.830883026,"data":"  67%\n"}
+,{"stream_name":"stdout","time":57.724164718,"data":"  72%\n"}
+,{"stream_name":"stdout","time":58.521406822,"data":"  76%\n"}
+,{"stream_name":"stdout","time":59.408875515,"data":"  81%\n"}
+,{"stream_name":"stdout","time":60.405707404,"data":"  86%\n"}
+,{"stream_name":"stdout","time":61.113921802,"data":"  91%\n"}
+,{"stream_name":"stdout","time":61.552355194,"data":"  95%\n"}
+,{"stream_name":"stdout","time":63.139247429,"data":"Downloaded and verified: /tmp/miniple-challenge/baselines/50b/final_l3_mix.pt\n"}
+,{"stream_name":"stdout","time":63.163708811,"data":"[20:53:06] exit 0 after 18 s\n"}
+,{"stream_name":"stdout","time":63.163733576,"data":"\n"}
+,{"stream_name":"stdout","time":63.163737738,"data":"[20:53:06] $ /usr/bin/python3 scripts/verify_artifacts.py --checkpoints 50b\n"}
+,{"stream_name":"stdout","time":63.298956939,"data":"PASS: baselines/validation/manifest.json (3 files)\n"}
+,{"stream_name":"stdout","time":67.07019038,"data":"PASS: baselines/manifest.json (1 files)\n"}
+,{"stream_name":"stdout","time":67.089414879,"data":"[20:53:10] exit 0 after 4 s\n"}
+,{"stream_name":"stdout","time":67.089437838,"data":"\n"}
+,{"stream_name":"stdout","time":67.089444809,"data":"[20:53:10] $ /usr/bin/python3 scripts/download_data.py --data-dir /tmp/ultrafineweb_3b\n"}
+,{"stream_name":"stdout","time":67.207182097,"data":"Downloading miniple-data-3b.tar.part01 (2.01 GB)\n"}
+,{"stream_name":"stdout","time":69.049437796,"data":"  miniple-data-3b.tar.part01: 6.7% (0.13 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":70.795478398,"data":"  miniple-data-3b.tar.part01: 13.4% (0.27 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":72.349267973,"data":"  miniple-data-3b.tar.part01: 20.0% (0.40 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":74.329303169,"data":"  miniple-data-3b.tar.part01: 26.7% (0.54 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":76.060666476,"data":"  miniple-data-3b.tar.part01: 33.4% (0.67 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":79.342314035,"data":"  miniple-data-3b.tar.part01: 40.1% (0.81 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":80.781649045,"data":"  miniple-data-3b.tar.part01: 46.7% (0.94 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":82.533705253,"data":"  miniple-data-3b.tar.part01: 53.4% (1.07 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":84.862644627,"data":"  miniple-data-3b.tar.part01: 60.1% (1.21 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":86.765376408,"data":"  miniple-data-3b.tar.part01: 66.8% (1.34 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":90.148326882,"data":"  miniple-data-3b.tar.part01: 73.5% (1.48 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":91.933703033,"data":"  miniple-data-3b.tar.part01: 80.1% (1.61 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":93.890600574,"data":"  miniple-data-3b.tar.part01: 86.8% (1.74 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":95.531588317,"data":"  miniple-data-3b.tar.part01: 93.5% (1.88 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":104.024855491,"data":"Downloading miniple-data-3b.tar.part02 (2.01 GB)\n"}
+,{"stream_name":"stdout","time":105.808246377,"data":"  miniple-data-3b.tar.part02: 6.7% (0.13 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":107.807590644,"data":"  miniple-data-3b.tar.part02: 13.4% (0.27 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":109.03536095,"data":"  miniple-data-3b.tar.part02: 20.0% (0.40 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":110.473814465,"data":"  miniple-data-3b.tar.part02: 26.7% (0.54 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":112.150182671,"data":"  miniple-data-3b.tar.part02: 33.4% (0.67 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":113.963719646,"data":"  miniple-data-3b.tar.part02: 40.1% (0.81 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":116.702273921,"data":"  miniple-data-3b.tar.part02: 46.7% (0.94 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":118.51028607800001,"data":"  miniple-data-3b.tar.part02: 53.4% (1.07 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":120.797145087,"data":"  miniple-data-3b.tar.part02: 60.1% (1.21 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":122.308252767,"data":"  miniple-data-3b.tar.part02: 66.8% (1.34 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":123.653319398,"data":"  miniple-data-3b.tar.part02: 73.5% (1.48 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":124.855055314,"data":"  miniple-data-3b.tar.part02: 80.1% (1.61 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":126.516749213,"data":"  miniple-data-3b.tar.part02: 86.8% (1.74 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":128.85413487,"data":"  miniple-data-3b.tar.part02: 93.5% (1.88 / 2.01 GB)\n"}
+,{"stream_name":"stdout","time":137.748705493,"data":"Downloading miniple-data-3b.tar.part03 (2.00 GB)\n"}
+,{"stream_name":"stdout","time":139.933290951,"data":"  miniple-data-3b.tar.part03: 6.7% (0.13 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":141.687738766,"data":"  miniple-data-3b.tar.part03: 13.4% (0.27 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":143.082851189,"data":"  miniple-data-3b.tar.part03: 20.1% (0.40 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":144.513823962,"data":"  miniple-data-3b.tar.part03: 26.8% (0.54 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":146.233755353,"data":"  miniple-data-3b.tar.part03: 33.6% (0.67 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":148.221608647,"data":"  miniple-data-3b.tar.part03: 40.3% (0.81 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":150.246704901,"data":"  miniple-data-3b.tar.part03: 47.0% (0.94 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":152.134595886,"data":"  miniple-data-3b.tar.part03: 53.7% (1.07 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":153.83512374,"data":"  miniple-data-3b.tar.part03: 60.4% (1.21 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":156.26128378,"data":"  miniple-data-3b.tar.part03: 67.1% (1.34 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":158.811928266,"data":"  miniple-data-3b.tar.part03: 73.8% (1.48 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":161.3356603,"data":"  miniple-data-3b.tar.part03: 80.5% (1.61 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":162.951385858,"data":"  miniple-data-3b.tar.part03: 87.2% (1.74 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":164.601991212,"data":"  miniple-data-3b.tar.part03: 94.0% (1.88 / 2.00 GB)\n"}
+,{"stream_name":"stdout","time":172.712363711,"data":"Verifying and installing the seven corpus files...\n"}
+,{"stream_name":"stdout","time":205.061351717,"data":"Verified corpus ready: /tmp/ultrafineweb_3b\n"}
+,{"stream_name":"stdout","time":205.085266021,"data":"[20:55:28] exit 0 after 138 s\n"}
+,{"stream_name":"stdout","time":205.085292483,"data":"\n"}
+,{"stream_name":"stdout","time":205.085298405,"data":"[20:55:28] $ ls -la /tmp/ultrafineweb_3b; df -h /tmp\n"}
+,{"stream_name":"stdout","time":205.094835064,"data":"total 5878812\n"}
+,{"stream_name":"stdout","time":205.094856337,"data":"drwxr-xr-x 2 root root       4096 Dec  5 20:55 .\n"}
+,{"stream_name":"stdout","time":205.094874795,"data":"drwxrwxrwt 1 root root       4096 Dec  5 20:55 ..\n"}
+,{"stream_name":"stdout","time":205.094880281,"data":"-rw-r--r-- 1 root root 1802000002 Dec  5 20:55 decay_l2.bin\n"}
+,{"stream_name":"stdout","time":205.094885429,"data":"-rw-r--r-- 1 root root  602000002 Dec  5 20:55 decay_l3_qa.bin\n"}
+,{"stream_name":"stdout","time":205.094890139,"data":"-rw-r--r-- 1 root root  602000002 Dec  5 20:55 decay_l3_style.bin\n"}
+,{"stream_name":"stdout","time":205.094895383,"data":"-rw-r--r-- 1 root root       2690 Dec  5 20:55 metadata.json\n"}
+,{"stream_name":"stdout","time":205.094900708,"data":"-rw-r--r-- 1 root root 3000000002 Dec  5 20:55 stage1_l2.bin\n"}
+,{"stream_name":"stdout","time":205.094905878,"data":"-rw-r--r-- 1 root root    3865175 Dec  5 20:55 tokenizer.json\n"}
+,{"stream_name":"stdout","time":205.094911013,"data":"-rw-r--r-- 1 root root   10000002 Dec  5 20:55 val_l2.bin\n"}
+,{"stream_name":"stdout","time":205.096362637,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":205.096373094,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":205.096772121,"data":"[20:55:28] exit 0 after 0 s\n"}
+,{"stream_name":"stdout","time":205.097062182,"data":"\n"}
+,{"stream_name":"stdout","time":205.09707524,"data":"[20:55:28] $ /usr/bin/python3 /tmp/probe.py 20 2\u003e\u00261 | tee /kaggle/working/probe_20.txt\n"}
+,{"stream_name":"stdout","time":212.657800436,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stdout","time":212.657832551,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":213.753554087,"data":"optimizer muon: 87,736,320 parameters; peak_lr=0.0004; decay=0.1\n"}
+,{"stream_name":"stdout","time":213.753584662,"data":"optimizer adamw: 58,759,696 parameters; peak_lr=0.0003; decay=0.0\n"}
+,{"stream_name":"stdout","time":213.756947435,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":213.758831544,"data":"  File \"/tmp/probe.py\", line 25, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":213.758846135,"data":"    loss = model(x[:, :-1], x[:, 1:])\n"}
+,{"stream_name":"stdout","time":213.758852299,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":213.758858779,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":213.758876348,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":213.758880266,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":213.758884874,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":213.758889071,"data":"  File \"/tmp/miniple-challenge/model.py\", line 496, in forward\n"}
+,{"stream_name":"stdout","time":213.758893089,"data":"    hidden = self._decoder(input_ids)\n"}
+,{"stream_name":"stdout","time":213.758897452,"data":"  File \"/tmp/miniple-challenge/model.py\", line 378, in _decoder\n"}
+,{"stream_name":"stdout","time":213.758901835,"data":"    x = block(x, layer_ple, mask,\n"}
+,{"stream_name":"stdout","time":213.758905046,"data":"              kv_cache[index] if kv_cache is not None else None, cache_lengths)\n"}
+,{"stream_name":"stdout","time":213.758908954,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":213.758913332,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":213.758917458,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":213.758921657,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":213.758925516,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":213.758928992,"data":"  File \"/tmp/miniple-challenge/model.py\", line 270, in forward\n"}
+,{"stream_name":"stdout","time":213.758932604,"data":"    x = x + self.attn(x, local_mask, kv_cache, cache_lengths).to(x.dtype)\n"}
+,{"stream_name":"stdout","time":213.758936228,"data":"            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":213.758941519,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":213.758949146,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":213.758951486,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":213.758953836,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":213.758956308,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":213.758958705,"data":"  File \"/tmp/miniple-challenge/model.py\", line 173, in forward\n"}
+,{"stream_name":"stdout","time":213.758997624,"data":"    h = self.norm(x)\n"}
+,{"stream_name":"stdout","time":213.75900562,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":213.75901023,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":213.759013854,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":213.759017218,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":213.75902095,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":213.759025578,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/normalization.py\", line 419, in forward\n"}
+,{"stream_name":"stdout","time":213.759029376,"data":"    return F.rms_norm(x, self.normalized_shape, self.weight, self.eps)\n"}
+,{"stream_name":"stdout","time":213.759044912,"data":"           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":213.759048163,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py\", line 2954, in rms_norm\n"}
+,{"stream_name":"stdout","time":213.759050851,"data":"    return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":213.759053235,"data":"           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":213.759058428,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 100.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 78.81 MiB is free. Including non-PyTorch memory, this process has 14.48 GiB memory in use. Of the allocated memory 14.02 GiB is allocated by PyTorch, and 342.25 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":214.481125228,"data":"[20:55:37] exit 1 after 9 s\n"}
+,{"stream_name":"stdout","time":214.481452895,"data":"\n"}
+,{"stream_name":"stdout","time":214.481467011,"data":"[20:55:37] $ /usr/bin/python3 /tmp/probe.py 16 2\u003e\u00261 | tee /kaggle/working/probe_16.txt\n"}
+,{"stream_name":"stdout","time":220.627758964,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stdout","time":220.627794811,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":221.342750786,"data":"optimizer muon: 87,736,320 parameters; peak_lr=0.0004; decay=0.1\n"}
+,{"stream_name":"stdout","time":221.342773488,"data":"optimizer adamw: 58,759,696 parameters; peak_lr=0.0003; decay=0.0\n"}
+,{"stream_name":"stdout","time":221.344106774,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":221.345483026,"data":"  File \"/tmp/probe.py\", line 25, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":221.345499753,"data":"    loss = model(x[:, :-1], x[:, 1:])\n"}
+,{"stream_name":"stdout","time":221.345504757,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":221.345509128,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":221.345512961,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":221.345516536,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":221.345520928,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":221.34552479,"data":"  File \"/tmp/miniple-challenge/model.py\", line 496, in forward\n"}
+,{"stream_name":"stdout","time":221.34552834,"data":"    hidden = self._decoder(input_ids)\n"}
+,{"stream_name":"stdout","time":221.345531556,"data":"  File \"/tmp/miniple-challenge/model.py\", line 378, in _decoder\n"}
+,{"stream_name":"stdout","time":221.345535067,"data":"    x = block(x, layer_ple, mask,\n"}
+,{"stream_name":"stdout","time":221.345538357,"data":"              kv_cache[index] if kv_cache is not None else None, cache_lengths)\n"}
+,{"stream_name":"stdout","time":221.345547464,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":221.345560038,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":221.345562427,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":221.34556468,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":221.345567472,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":221.345569674,"data":"  File \"/tmp/miniple-challenge/model.py\", line 271, in forward\n"}
+,{"stream_name":"stdout","time":221.345571938,"data":"    x = x + self.mlp(x).to(x.dtype)\n"}
+,{"stream_name":"stdout","time":221.345574135,"data":"            ~~~~~~~~^^^\n"}
+,{"stream_name":"stdout","time":221.345576434,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":221.345578792,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":221.34558097,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":221.345583182,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":221.345585582,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":221.345588479,"data":"  File \"/tmp/miniple-challenge/model.py\", line 234, in forward\n"}
+,{"stream_name":"stdout","time":221.345604959,"data":"    h = F.relu(h).square()\n"}
+,{"stream_name":"stdout","time":221.34562084,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 384.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 96.81 MiB is free. Including non-PyTorch memory, this process has 14.46 GiB memory in use. Of the allocated memory 14.14 GiB is allocated by PyTorch, and 203.34 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":222.152534575,"data":"[20:55:45] exit 1 after 8 s\n"}
+,{"stream_name":"stdout","time":222.152883003,"data":"\n"}
+,{"stream_name":"stdout","time":222.152897033,"data":"[20:55:45] $ /usr/bin/python3 /tmp/probe.py 10 2\u003e\u00261 | tee /kaggle/working/probe_10.txt\n"}
+,{"stream_name":"stdout","time":228.154300221,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stdout","time":228.154337719,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":228.433043136,"data":"optimizer muon: 87,736,320 parameters; peak_lr=0.0004; decay=0.1\n"}
+,{"stream_name":"stdout","time":228.43306747,"data":"optimizer adamw: 58,759,696 parameters; peak_lr=0.0003; decay=0.0\n"}
+,{"stream_name":"stdout","time":228.434725451,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":228.436405265,"data":"  File \"/tmp/probe.py\", line 25, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":228.436424822,"data":"    loss = model(x[:, :-1], x[:, 1:])\n"}
+,{"stream_name":"stdout","time":228.436430008,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":228.436457399,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":228.436461916,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":228.436466124,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":228.436476449,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":228.436479281,"data":"  File \"/tmp/miniple-challenge/model.py\", line 496, in forward\n"}
+,{"stream_name":"stdout","time":228.436481857,"data":"    hidden = self._decoder(input_ids)\n"}
+,{"stream_name":"stdout","time":228.436484271,"data":"  File \"/tmp/miniple-challenge/model.py\", line 378, in _decoder\n"}
+,{"stream_name":"stdout","time":228.436486843,"data":"    x = block(x, layer_ple, mask,\n"}
+,{"stream_name":"stdout","time":228.436489279,"data":"              kv_cache[index] if kv_cache is not None else None, cache_lengths)\n"}
+,{"stream_name":"stdout","time":228.436491826,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":228.436494442,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":228.436496935,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":228.436499341,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":228.436501903,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":228.436504437,"data":"  File \"/tmp/miniple-challenge/model.py\", line 270, in forward\n"}
+,{"stream_name":"stdout","time":228.436522441,"data":"    x = x + self.attn(x, local_mask, kv_cache, cache_lengths).to(x.dtype)\n"}
+,{"stream_name":"stdout","time":228.4365269,"data":"            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":228.436531281,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":228.436536043,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":228.436540115,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":228.436544217,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":228.436548029,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":228.436551561,"data":"  File \"/tmp/miniple-challenge/model.py\", line 173, in forward\n"}
+,{"stream_name":"stdout","time":228.436555353,"data":"    h = self.norm(x)\n"}
+,{"stream_name":"stdout","time":228.436558874,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":228.436562802,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":228.436566292,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":228.436570001,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":228.436573775,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":228.436578326,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/normalization.py\", line 419, in forward\n"}
+,{"stream_name":"stdout","time":228.436587246,"data":"    return F.rms_norm(x, self.normalized_shape, self.weight, self.eps)\n"}
+,{"stream_name":"stdout","time":228.436596839,"data":"           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":228.436599685,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py\", line 2954, in rms_norm\n"}
+,{"stream_name":"stdout","time":228.43660225,"data":"    return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":228.436604761,"data":"           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":228.436619366,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 50.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 28.81 MiB is free. Including non-PyTorch memory, this process has 14.53 GiB memory in use. Of the allocated memory 14.15 GiB is allocated by PyTorch, and 260.75 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":229.138478778,"data":"[20:55:52] exit 1 after 7 s\n"}
+,{"stream_name":"stdout","time":229.138810909,"data":"\n"}
+,{"stream_name":"stdout","time":229.138824656,"data":"[20:55:52] $ /usr/bin/python3 /tmp/probe.py 8 2\u003e\u00261 | tee /kaggle/working/probe_8.txt\n"}
+,{"stream_name":"stdout","time":235.336754184,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stdout","time":235.336787521,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":236.050562655,"data":"optimizer muon: 87,736,320 parameters; peak_lr=0.0004; decay=0.1\n"}
+,{"stream_name":"stdout","time":236.050597934,"data":"optimizer adamw: 58,759,696 parameters; peak_lr=0.0003; decay=0.0\n"}
+,{"stream_name":"stdout","time":236.05197867,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":236.053585873,"data":"  File \"/tmp/probe.py\", line 25, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":236.053601539,"data":"    loss = model(x[:, :-1], x[:, 1:])\n"}
+,{"stream_name":"stdout","time":236.05360822,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":236.053614025,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":236.05361848,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":236.053622799,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":236.053628872,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":236.053634532,"data":"  File \"/tmp/miniple-challenge/model.py\", line 496, in forward\n"}
+,{"stream_name":"stdout","time":236.053640406,"data":"    hidden = self._decoder(input_ids)\n"}
+,{"stream_name":"stdout","time":236.053645544,"data":"  File \"/tmp/miniple-challenge/model.py\", line 378, in _decoder\n"}
+,{"stream_name":"stdout","time":236.053650886,"data":"    x = block(x, layer_ple, mask,\n"}
+,{"stream_name":"stdout","time":236.053655351,"data":"              kv_cache[index] if kv_cache is not None else None, cache_lengths)\n"}
+,{"stream_name":"stdout","time":236.053676856,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":236.053680358,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":236.053682747,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":236.053685156,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":236.053687692,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":236.053690134,"data":"  File \"/tmp/miniple-challenge/model.py\", line 271, in forward\n"}
+,{"stream_name":"stdout","time":236.053692782,"data":"    x = x + self.mlp(x).to(x.dtype)\n"}
+,{"stream_name":"stdout","time":236.053695216,"data":"            ~~~~~~~~^^^\n"}
+,{"stream_name":"stdout","time":236.053697601,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stdout","time":236.053700217,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":236.053702593,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":236.053705013,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stdout","time":236.053707528,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stdout","time":236.05370997,"data":"  File \"/tmp/miniple-challenge/model.py\", line 234, in forward\n"}
+,{"stream_name":"stdout","time":236.053713254,"data":"    h = F.relu(h).square()\n"}
+,{"stream_name":"stdout","time":236.053742935,"data":"torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 192.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 106.81 MiB is free. Including non-PyTorch memory, this process has 14.46 GiB memory in use. Of the allocated memory 14.12 GiB is allocated by PyTorch, and 214.01 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":236.805299128,"data":"[20:56:00] exit 1 after 8 s\n"}
+,{"stream_name":"stdout","time":236.805625765,"data":"\n"}
+,{"stream_name":"stdout","time":236.80563822,"data":"[20:56:00] $ /usr/bin/python3 /tmp/probe.py 5 2\u003e\u00261 | tee /kaggle/working/probe_5.txt\n"}
+,{"stream_name":"stdout","time":243.01519101,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stdout","time":243.015227088,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":248.565285847,"data":"optimizer muon: 87,736,320 parameters; peak_lr=0.0004; decay=0.1\n"}
+,{"stream_name":"stdout","time":248.565383663,"data":"optimizer adamw: 58,759,696 parameters; peak_lr=0.0003; decay=0.0\n"}
+,{"stream_name":"stdout","time":248.565392506,"data":"PROBE {\"micro_batch\": 5, \"peak_gib\": 12.987846374511719, \"seconds_per_micro_batch\": 1.8497865200042725, \"tokens_per_second_incl_optimizer\": 5535.7739335111755}\n"}
+,{"stream_name":"stdout","time":249.446980959,"data":"[20:56:12] exit 0 after 13 s\n"}
+,{"stream_name":"stdout","time":250.849270124,"data":"\n"}
+,{"stream_name":"stdout","time":250.849334173,"data":"[20:56:12] $ /usr/bin/python3 adapt_italian.py --italian-dir /kaggle/input/notebooks/francescopuliti/miniple-track-f-data-it/fineweb2_ita_3b --english-dir /tmp/ultrafineweb_3b --replay-share 0.2 --lr-scale 0.5 --warmup-tokens 1310720 --micro-batch 5 --eval-interval 8 --log-interval 1 --max-english-loss 3.5 --dtype fp16 --attn sdpa --out-dir /tmp/smoke/main --init-checkpoint baselines/50b/final_l3_mix.pt --init-sha256 957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898 --end-tokens 3932160 --branch-tokens 2621440 --save-interval 10\n"}
+,{"stream_name":"stdout","time":297.736322777,"data":"optimizer muon: 87,736,320 parameters; peak_lr=0.0004; decay=0.1\n"}
+,{"stream_name":"stdout","time":297.736374761,"data":"optimizer adamw: 58,759,696 parameters; peak_lr=0.0003; decay=0.0\n"}
+,{"stream_name":"stdout","time":297.736382765,"data":"fresh run: updates 0-\u003e24 (3,932,160 tokens), warmup 8, decay from 19, rows/update {'it': 64, 'l2': 8, 'qa': 4, 'style': 4}, peak LR Muon 4.00e-04 AdamW 3.00e-04, {'device': 'cuda', 'dtype': 'torch.float16', 'attention': 'sdpa', 'loss_backend': 'auto', 'micro_batch': 5, 'grad_accum': 16, 'compile': False, 'gpu_name': 'Tesla T4', 'torch_version': '2.11.0+cu130'}\n"}
+,{"stream_name":"stderr","time":297.93890387,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stderr","time":297.938938135,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":330.004166501,"data":"  eval @ 0: IT CE 4.2037 bpb 2.2107 | EN CE 2.7964\n"}
+,{"stream_name":"stdout","time":353.545106114,"data":"update      1/24 |      0.2M tok | loss 3.7957 | lr x0.125 | grad 1.43 | 6,960 tok/s | 12.76 GiB\n"}
+,{"stream_name":"stdout","time":377.580526861,"data":"update      2/24 |      0.3M tok | loss 3.9539 | lr x0.250 | grad 1.36 | 6,817 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":402.230759357,"data":"update      3/24 |      0.5M tok | loss 3.8515 | lr x0.375 | grad 1.11 | 6,647 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":426.603669761,"data":"update      4/24 |      0.7M tok | loss 3.7187 | lr x0.500 | grad 1.07 | 6,722 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":450.833036346,"data":"update      5/24 |      0.8M tok | loss 3.7145 | lr x0.625 | grad 1.26 | 6,762 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":475.190751133,"data":"update      6/24 |      1.0M tok | loss 3.6975 | lr x0.750 | grad 1.58 | 6,727 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":499.624818764,"data":"update      7/24 |      1.1M tok | loss 3.5253 | lr x0.875 | grad 1.89 | 6,706 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":524.013591887,"data":"update      8/24 |      1.3M tok | loss 3.5083 | lr x1.000 | grad 2.31 | 6,718 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":558.01219036,"data":"  eval @ 8: IT CE 3.8018 bpb 1.9994 | EN CE 2.8326\n"}
+,{"stream_name":"stdout","time":582.358135497,"data":"update      9/24 |      1.5M tok | loss 3.5216 | lr x1.000 | grad 2.09 | 2,808 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":606.745524796,"data":"update     10/24 |      1.6M tok | loss 3.5140 | lr x1.000 | grad 2.04 | 6,718 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":632.701227716,"data":"update     11/24 |      1.8M tok | loss 3.5350 | lr x1.000 | grad 1.85 | 6,312 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":657.146042849,"data":"update     12/24 |      2.0M tok | loss 3.4312 | lr x1.000 | grad 1.81 | 6,703 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":681.616099997,"data":"update     13/24 |      2.1M tok | loss 3.4485 | lr x1.000 | grad 2.09 | 6,696 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":683.321061817,"data":"  saved /tmp/smoke/main/stable_000013.pt\n"}
+,{"stream_name":"stdout","time":707.725129369,"data":"update     14/24 |      2.3M tok | loss 3.3098 | lr x1.000 | grad 1.72 | 6,275 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":732.13636266,"data":"update     15/24 |      2.5M tok | loss 3.3438 | lr x1.000 | grad 2.12 | 6,712 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":756.594210683,"data":"update     16/24 |      2.6M tok | loss 3.3712 | lr x1.000 | grad 1.80 | 6,699 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":790.501837331,"data":"  eval @ 16: IT CE 3.5414 bpb 1.8624 | EN CE 2.8928\n"}
+,{"stream_name":"stdout","time":814.849549684,"data":"update     17/24 |      2.8M tok | loss 3.3282 | lr x1.000 | grad 2.37 | 2,812 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":839.247863391,"data":"update     18/24 |      2.9M tok | loss 3.3945 | lr x1.000 | grad 1.80 | 6,715 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":863.661243956,"data":"update     19/24 |      3.1M tok | loss 3.2515 | lr x1.000 | grad 2.27 | 6,711 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":865.298044328,"data":"  saved /tmp/smoke/main/stable_000019.pt\n"}
+,{"stream_name":"stdout","time":889.691663983,"data":"update     20/24 |      3.3M tok | loss 3.2930 | lr x1.000 | grad 1.92 | 6,294 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":917.733329103,"data":"update     21/24 |      3.4M tok | loss 3.2615 | lr x0.750 | grad 2.06 | 5,843 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":942.148990145,"data":"update     22/24 |      3.6M tok | loss 3.3099 | lr x0.500 | grad 0.88 | 6,711 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":966.468919355,"data":"update     23/24 |      3.8M tok | loss 3.3487 | lr x0.250 | grad 0.84 | 6,737 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":990.788912978,"data":"update     24/24 |      3.9M tok | loss 3.2574 | lr x0.000 | grad 0.64 | 6,737 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":1024.705191971,"data":"  eval @ 24: IT CE 3.4139 bpb 1.7954 | EN CE 2.9091\n"}
+,{"stream_name":"stdout","time":1029.972928906,"data":"saved /tmp/smoke/main/final.pt\n"}
+,{"stream_name":"stdout","time":1030.863100002,"data":"[21:09:14] exit 0 after 781 s\n"}
+,{"stream_name":"stdout","time":1031.364985806,"data":"\n"}
+,{"stream_name":"stdout","time":1031.365023266,"data":"[21:09:14] $ /usr/bin/python3 adapt_italian.py --italian-dir /kaggle/input/notebooks/francescopuliti/miniple-track-f-data-it/fineweb2_ita_3b --english-dir /tmp/ultrafineweb_3b --replay-share 0.2 --lr-scale 0.5 --warmup-tokens 1310720 --micro-batch 5 --eval-interval 8 --log-interval 1 --max-english-loss 3.5 --dtype fp16 --attn sdpa --out-dir /tmp/smoke/resumed --resume /tmp/smoke/resumed/latest.pt --end-tokens 3932160 --save-interval 10\n"}
+,{"stream_name":"stdout","time":1068.816755187,"data":"optimizer muon: 87,736,320 parameters; peak_lr=0.0004; decay=0.1\n"}
+,{"stream_name":"stdout","time":1068.816798462,"data":"optimizer adamw: 58,759,696 parameters; peak_lr=0.0003; decay=0.0\n"}
+,{"stream_name":"stdout","time":1068.816819549,"data":"resume run: updates 20-\u003e24 (3,932,160 tokens), warmup 8, decay from 19, rows/update {'it': 64, 'l2': 8, 'qa': 4, 'style': 4}, peak LR Muon 4.00e-04 AdamW 3.00e-04, {'device': 'cuda', 'dtype': 'torch.float16', 'attention': 'sdpa', 'loss_backend': 'auto', 'micro_batch': 5, 'grad_accum': 16, 'compile': False, 'gpu_name': 'Tesla T4', 'torch_version': '2.11.0+cu130'}\n"}
+,{"stream_name":"stderr","time":1069.215227974,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stderr","time":1069.215285902,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":1093.327719197,"data":"update     21/24 |      3.4M tok | loss 3.2615 | lr x0.750 | grad 2.06 | 6,723 tok/s | 13.55 GiB\n"}
+,{"stream_name":"stdout","time":1117.893207984,"data":"update     22/24 |      3.6M tok | loss 3.3099 | lr x0.500 | grad 0.88 | 6,670 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":1142.548599232,"data":"update     23/24 |      3.8M tok | loss 3.3487 | lr x0.250 | grad 0.85 | 6,645 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":1166.743269322,"data":"update     24/24 |      3.9M tok | loss 3.2574 | lr x0.000 | grad 0.65 | 6,772 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":1200.725200224,"data":"  eval @ 24: IT CE 3.4139 bpb 1.7954 | EN CE 2.9091\n"}
+,{"stream_name":"stdout","time":1206.120485363,"data":"saved /tmp/smoke/resumed/final.pt\n"}
+,{"stream_name":"stdout","time":1206.929423859,"data":"[21:12:10] exit 0 after 176 s\n"}
+,{"stream_name":"stdout","time":1206.929767079,"data":"\n"}
+,{"stream_name":"stdout","time":1206.929780487,"data":"[21:12:10] $ /usr/bin/python3 adapt_italian.py --italian-dir /kaggle/input/notebooks/francescopuliti/miniple-track-f-data-it/fineweb2_ita_3b --english-dir /tmp/ultrafineweb_3b --replay-share 0.2 --lr-scale 0.5 --warmup-tokens 1310720 --micro-batch 5 --eval-interval 8 --log-interval 1 --max-english-loss 3.5 --dtype fp16 --attn sdpa --out-dir /tmp/smoke/branch --branch-from /tmp/smoke/main/stable_000013.pt --end-tokens 2621440 --save-interval 10\n"}
+,{"stream_name":"stdout","time":1241.595757709,"data":"optimizer muon: 87,736,320 parameters; peak_lr=0.0004; decay=0.1\n"}
+,{"stream_name":"stdout","time":1241.595789202,"data":"optimizer adamw: 58,759,696 parameters; peak_lr=0.0003; decay=0.0\n"}
+,{"stream_name":"stdout","time":1241.595799189,"data":"branch run: updates 13-\u003e16 (2,621,440 tokens), warmup 8, decay from 13, rows/update {'it': 64, 'l2': 8, 'qa': 4, 'style': 4}, peak LR Muon 4.00e-04 AdamW 3.00e-04, {'device': 'cuda', 'dtype': 'torch.float16', 'attention': 'sdpa', 'loss_backend': 'auto', 'micro_batch': 5, 'grad_accum': 16, 'compile': False, 'gpu_name': 'Tesla T4', 'torch_version': '2.11.0+cu130'}\n"}
+,{"stream_name":"stderr","time":1241.821126812,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::Half, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)\n"}
+,{"stream_name":"stderr","time":1241.82116436,"data":"  return torch.rms_norm(input, normalized_shape, weight, eps)\n"}
+,{"stream_name":"stdout","time":1266.000867937,"data":"update     14/16 |      2.3M tok | loss 3.3098 | lr x1.000 | grad 1.72 | 6,749 tok/s | 13.55 GiB\n"}
+,{"stream_name":"stdout","time":1290.714617739,"data":"update     15/16 |      2.5M tok | loss 3.3438 | lr x0.500 | grad 2.12 | 6,630 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":1315.265676528,"data":"update     16/16 |      2.6M tok | loss 3.3768 | lr x0.000 | grad 0.81 | 6,674 tok/s | 13.54 GiB\n"}
+,{"stream_name":"stdout","time":1348.996101441,"data":"  eval @ 16: IT CE 3.5712 bpb 1.8781 | EN CE 2.8832\n"}
+,{"stream_name":"stdout","time":1354.439927395,"data":"saved /tmp/smoke/branch/final.pt\n"}
+,{"stream_name":"stdout","time":1355.263425255,"data":"[21:14:38] exit 0 after 148 s\n"}
+,{"stream_name":"stdout","time":1364.126759696,"data":"{\n"}
+,{"stream_name":"stdout","time":1364.126797943,"data":"  \"chosen_micro_batch\": 5,\n"}
+,{"stream_name":"stdout","time":1364.12680317,"data":"  \"main\": {\n"}
+,{"stream_name":"stdout","time":1364.12680661,"data":"    \"updates\": 24,\n"}
+,{"stream_name":"stdout","time":1364.126809763,"data":"    \"first_loss\": 3.7957403659820557,\n"}
+,{"stream_name":"stdout","time":1364.126812901,"data":"    \"last_loss\": 3.257385492324829,\n"}
+,{"stream_name":"stdout","time":1364.126816011,"data":"    \"loss_by_update\": [\n"}
+,{"stream_name":"stdout","time":1364.126819454,"data":"      3.7957,\n"}
+,{"stream_name":"stdout","time":1364.126822504,"data":"      3.9539,\n"}
+,{"stream_name":"stdout","time":1364.126825325,"data":"      3.8515,\n"}
+,{"stream_name":"stdout","time":1364.126828421,"data":"      3.7187,\n"}
+,{"stream_name":"stdout","time":1364.12683124,"data":"      3.7145,\n"}
+,{"stream_name":"stdout","time":1364.126834383,"data":"      3.6975,\n"}
+,{"stream_name":"stdout","time":1364.126837284,"data":"      3.5253,\n"}
+,{"stream_name":"stdout","time":1364.1268405,"data":"      3.5083,\n"}
+,{"stream_name":"stdout","time":1364.126843499,"data":"      3.5216,\n"}
+,{"stream_name":"stdout","time":1364.126846464,"data":"      3.514,\n"}
+,{"stream_name":"stdout","time":1364.126849371,"data":"      3.535,\n"}
+,{"stream_name":"stdout","time":1364.126852285,"data":"      3.4312,\n"}
+,{"stream_name":"stdout","time":1364.126855745,"data":"      3.4485,\n"}
+,{"stream_name":"stdout","time":1364.126858586,"data":"      3.3098,\n"}
+,{"stream_name":"stdout","time":1364.126861483,"data":"      3.3438,\n"}
+,{"stream_name":"stdout","time":1364.1268646,"data":"      3.3712,\n"}
+,{"stream_name":"stdout","time":1364.12686789,"data":"      3.3282,\n"}
+,{"stream_name":"stdout","time":1364.126871138,"data":"      3.3945,\n"}
+,{"stream_name":"stdout","time":1364.126874469,"data":"      3.2515,\n"}
+,{"stream_name":"stdout","time":1364.126877547,"data":"      3.293,\n"}
+,{"stream_name":"stdout","time":1364.126880735,"data":"      3.2615,\n"}
+,{"stream_name":"stdout","time":1364.126883828,"data":"      3.3099,\n"}
+,{"stream_name":"stdout","time":1364.126887011,"data":"      3.3487,\n"}
+,{"stream_name":"stdout","time":1364.126890785,"data":"      3.2574\n"}
+,{"stream_name":"stdout","time":1364.126894126,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1364.126897371,"data":"    \"lr_factor_by_update\": [\n"}
+,{"stream_name":"stdout","time":1364.126900878,"data":"      0.125,\n"}
+,{"stream_name":"stdout","time":1364.126903964,"data":"      0.25,\n"}
+,{"stream_name":"stdout","time":1364.126906989,"data":"      0.375,\n"}
+,{"stream_name":"stdout","time":1364.126909982,"data":"      0.5,\n"}
+,{"stream_name":"stdout","time":1364.126913153,"data":"      0.625,\n"}
+,{"stream_name":"stdout","time":1364.126916337,"data":"      0.75,\n"}
+,{"stream_name":"stdout","time":1364.126919453,"data":"      0.875,\n"}
+,{"stream_name":"stdout","time":1364.126922359,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.12692574,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126928735,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126931981,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126934612,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.12693776,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126940755,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126944032,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126947368,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126955499,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126958742,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126961925,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126984705,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.126988154,"data":"      0.75,\n"}
+,{"stream_name":"stdout","time":1364.1269915,"data":"      0.5,\n"}
+,{"stream_name":"stdout","time":1364.126994592,"data":"      0.25,\n"}
+,{"stream_name":"stdout","time":1364.126997539,"data":"      0.0\n"}
+,{"stream_name":"stdout","time":1364.127001027,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1364.127004091,"data":"    \"tokens_per_second_median\": 6710.657178896745,\n"}
+,{"stream_name":"stdout","time":1364.12700735,"data":"    \"peak_memory_gib_max\": 13.535701751708984,\n"}
+,{"stream_name":"stdout","time":1364.127010426,"data":"    \"skipped_updates\": 0,\n"}
+,{"stream_name":"stdout","time":1364.127013625,"data":"    \"evaluations\": [\n"}
+,{"stream_name":"stdout","time":1364.127016686,"data":"      {\n"}
+,{"stream_name":"stdout","time":1364.127019679,"data":"        \"step\": 0,\n"}
+,{"stream_name":"stdout","time":1364.127023194,"data":"        \"italian_loss\": 4.203696556389332,\n"}
+,{"stream_name":"stdout","time":1364.127026397,"data":"        \"italian_bpb\": 2.2107330277940442,\n"}
+,{"stream_name":"stdout","time":1364.12702958,"data":"        \"english_loss\": 2.7963599115610123\n"}
+,{"stream_name":"stdout","time":1364.127032807,"data":"      },\n"}
+,{"stream_name":"stdout","time":1364.127035978,"data":"      {\n"}
+,{"stream_name":"stdout","time":1364.127039152,"data":"        \"step\": 8,\n"}
+,{"stream_name":"stdout","time":1364.127042219,"data":"        \"italian_loss\": 3.801815129816532,\n"}
+,{"stream_name":"stdout","time":1364.127045494,"data":"        \"italian_bpb\": 1.999382724301969,\n"}
+,{"stream_name":"stdout","time":1364.127048764,"data":"        \"english_loss\": 2.8326276242733\n"}
+,{"stream_name":"stdout","time":1364.127051726,"data":"      },\n"}
+,{"stream_name":"stdout","time":1364.127054955,"data":"      {\n"}
+,{"stream_name":"stdout","time":1364.127058585,"data":"        \"step\": 16,\n"}
+,{"stream_name":"stdout","time":1364.127062062,"data":"        \"italian_loss\": 3.541421353816986,\n"}
+,{"stream_name":"stdout","time":1364.127065026,"data":"        \"italian_bpb\": 1.862441079463396,\n"}
+,{"stream_name":"stdout","time":1364.127068239,"data":"        \"english_loss\": 2.8927630335092545\n"}
+,{"stream_name":"stdout","time":1364.127071649,"data":"      },\n"}
+,{"stream_name":"stdout","time":1364.127074594,"data":"      {\n"}
+,{"stream_name":"stdout","time":1364.127077534,"data":"        \"step\": 24,\n"}
+,{"stream_name":"stdout","time":1364.127080708,"data":"        \"italian_loss\": 3.4138577580451965,\n"}
+,{"stream_name":"stdout","time":1364.127084028,"data":"        \"italian_bpb\": 1.7953551110701187,\n"}
+,{"stream_name":"stdout","time":1364.127087614,"data":"        \"english_loss\": 2.9090761840343475\n"}
+,{"stream_name":"stdout","time":1364.127090735,"data":"      }\n"}
+,{"stream_name":"stdout","time":1364.127093966,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1364.12709685,"data":"    \"tokens_by_source\": {\n"}
+,{"stream_name":"stdout","time":1364.127100224,"data":"      \"it\": 3145728,\n"}
+,{"stream_name":"stdout","time":1364.127103309,"data":"      \"l2\": 393216,\n"}
+,{"stream_name":"stdout","time":1364.127106644,"data":"      \"qa\": 196608,\n"}
+,{"stream_name":"stdout","time":1364.127110266,"data":"      \"style\": 196608\n"}
+,{"stream_name":"stdout","time":1364.127118075,"data":"    }\n"}
+,{"stream_name":"stdout","time":1364.127121498,"data":"  },\n"}
+,{"stream_name":"stdout","time":1364.127124849,"data":"  \"resume\": {\n"}
+,{"stream_name":"stdout","time":1364.127128108,"data":"    \"max_abs_weight_difference_vs_uninterrupted\": 0.00016887299716472626,\n"}
+,{"stream_name":"stdout","time":1364.127131489,"data":"    \"max_abs_weight\": 15.638309478759766,\n"}
+,{"stream_name":"stdout","time":1364.127134666,"data":"    \"updates_run\": 4,\n"}
+,{"stream_name":"stdout","time":1364.127137729,"data":"    \"tokens_by_source_equal\": true\n"}
+,{"stream_name":"stdout","time":1364.127140875,"data":"  },\n"}
+,{"stream_name":"stdout","time":1364.127144184,"data":"  \"branch\": {\n"}
+,{"stream_name":"stdout","time":1364.127147213,"data":"    \"lr_factor_by_update\": [\n"}
+,{"stream_name":"stdout","time":1364.127150287,"data":"      1.0,\n"}
+,{"stream_name":"stdout","time":1364.127153382,"data":"      0.5,\n"}
+,{"stream_name":"stdout","time":1364.127156391,"data":"      0.0\n"}
+,{"stream_name":"stdout","time":1364.127159925,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1364.127162994,"data":"    \"final_evaluation\": {\n"}
+,{"stream_name":"stdout","time":1364.127168247,"data":"      \"italian_loss\": 3.5711707770824432,\n"}
+,{"stream_name":"stdout","time":1364.127171723,"data":"      \"italian_bpb\": 1.8780863649136048,\n"}
+,{"stream_name":"stdout","time":1364.127174867,"data":"      \"english_loss\": 2.883169487118721\n"}
+,{"stream_name":"stdout","time":1364.127178004,"data":"    }\n"}
+,{"stream_name":"stdout","time":1364.127181142,"data":"  },\n"}
+,{"stream_name":"stdout","time":1364.127184241,"data":"  \"estimates_at_this_speed\": {\n"}
+,{"stream_name":"stdout","time":1364.127187419,"data":"    \"pilot_run_30M_minutes\": 74.5,\n"}
+,{"stream_name":"stdout","time":1364.127190525,"data":"    \"full_3B_run_hours\": 124.2\n"}
+,{"stream_name":"stdout","time":1364.127193796,"data":"  }\n"}
+,{"stream_name":"stdout","time":1364.127197222,"data":"}\n"}
+,{"stream_name":"stderr","time":1366.687533748,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1366.687578982,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1366.914012749,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1366.914041234,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1367.71387412,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1368.684816363,"data":"[NbConvertApp] Writing 318938 bytes to __results__.html\n"}
+]

@@ -1,0 +1,13 @@
+{
+  "id": "francescopuliti/miniple-track-f-setup",
+  "title": "MiniPLE Track F setup",
+  "code_file": "setup_env.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["francescopuliti/miniple-trackf-code"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

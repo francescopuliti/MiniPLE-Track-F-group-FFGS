@@ -1,0 +1,180 @@
+{
+  "format_version": 1,
+  "kind": "track_f_italian_corpus",
+  "vocab_size": 32768,
+  "dtype": "uint16",
+  "bos_token_id": 32759,
+  "document_delimiter": "<|bos|>",
+  "tokenizer": {
+    "family": "nanochat",
+    "vocab_size": 32768,
+    "local_file": "tokenizer.json",
+    "sha256": "78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272"
+  },
+  "source": {
+    "repo_id": "HuggingFaceFW/fineweb-2",
+    "repo_type": "dataset",
+    "config": "ita_Latn",
+    "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+    "card": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/blob/af9c13333eb981300149d5ca60a8e9d659b276b9/README.md",
+    "license": "ODC-By 1.0; also subject to the Common Crawl terms of use",
+    "heldout_file": "data/ita_Latn/test/000_00000.parquet",
+    "heldout_sha256": "2daa4433781837cb71c9d2caa23ac89c0f6c2228fe4366ad54df3002b7e40c42",
+    "upstream_processing": "FineWeb2 pipeline: trafilatura extraction, GlotLID language ID, global per-language MinHash dedup, FineWeb filters, PII anonymization, FTFY",
+    "rehydration": "not applied: each kept document is used at most once"
+  },
+  "files": {
+    "train_it.bin": 3000000001,
+    "dev_it.bin": 5000541,
+    "test_it.bin": 5001665
+  },
+  "train_tokens": 3000000000,
+  "seed": 1337,
+  "splits": {
+    "train": {
+      "file": "train_it.bin",
+      "tokens": 3000000001,
+      "last_document_truncated_tokens": 1973,
+      "shuffle_window_row_groups": 32,
+      "document_order": "numpy default_rng([seed, file_index, window_start]).permutation per window",
+      "sources": [
+        {
+          "file": "data/ita_Latn/train/000_00000.parquet",
+          "sha256": "e7b3a64698dfaf1759f75513e62b8ed4b02286f4eb9083f81e894ed425006736",
+          "row_groups": 3333,
+          "row_group_order": "numpy default_rng([1337, 0]).permutation(3333)",
+          "row_groups_read": 2656
+        }
+      ],
+      "counts": {
+        "documents_read": 2645814,
+        "documents_written": 2610377,
+        "dropped_exact_duplicate_in_train": 4,
+        "dropped_exact_text_of_heldout": 0,
+        "dropped_url_of_heldout": 105,
+        "dropped_near_duplicate_of_heldout": 35282
+      }
+    },
+    "dev": {
+      "file": "dev_it.bin",
+      "index": "dev_it_docs.jsonl",
+      "tokens": 5000541,
+      "documents": 4099
+    },
+    "test": {
+      "file": "test_it.bin",
+      "index": "test_it_docs.jsonl",
+      "tokens": 5001665,
+      "documents": 4134
+    },
+    "heldout_selection": {
+      "source_documents": 41029,
+      "order": "numpy default_rng(1337).permutation over source rows",
+      "skipped": {
+        "duplicate_within_split": 0,
+        "test_leaks_into_dev": {
+          "near_duplicate": 20
+        }
+      }
+    }
+  },
+  "leakage_protection": {
+    "protected_documents": 41029,
+    "protected_scope": "every document of data/ita_Latn/test/000_00000.parquet, used or not",
+    "normalization": "NFKC, lowercase, whitespace collapsed",
+    "rules": [
+      "same normalized text",
+      "same normalized URL (scheme/www/case/trailing slash ignored)",
+      "shares >= 50 distinct word 13-grams, or >= 50% of its own 13-grams"
+    ],
+    "test_vs_dev": "test excludes documents leaking into dev by the same rules",
+    "train_internal": "exact normalized-text duplicates dropped"
+  },
+  "packing": {
+    "document_delimiter": "<|bos|>",
+    "train": "last document truncated so the file holds exactly train_tokens + 1",
+    "heldout": "whole documents only; per-document offsets in *_docs.jsonl"
+  },
+  "tokenizer_stats": {
+    "dev": {
+      "documents": 4099,
+      "tokens_excluding_bos": 4996442,
+      "utf8_bytes": 13745023,
+      "characters": 13564378,
+      "whitespace_words": 2104119,
+      "bytes_per_token": 2.750962184690626,
+      "characters_per_token": 2.7148074569863914,
+      "tokens_per_word": 2.3746004859991285,
+      "document_tokens": {
+        "mean": 1218.941693095877,
+        "median": 698.0,
+        "p10": 209.0,
+        "p90": 2543.800000000004,
+        "max": 64223,
+        "fraction_over_2048": 0.13832642107831178
+      }
+    },
+    "test": {
+      "documents": 4134,
+      "tokens_excluding_bos": 4997531,
+      "utf8_bytes": 13735385,
+      "characters": 13552383,
+      "whitespace_words": 2100840,
+      "bytes_per_token": 2.748434176796502,
+      "characters_per_token": 2.7118156945899887,
+      "tokens_per_word": 2.3788251366120217,
+      "document_tokens": {
+        "mean": 1208.885099177552,
+        "median": 683.0,
+        "p10": 209.0,
+        "p90": 2497.700000000003,
+        "max": 68877,
+        "fraction_over_2048": 0.137155297532656
+      }
+    },
+    "train": {
+      "documents": 2610377,
+      "tokens_excluding_bos": 2997391597,
+      "utf8_bytes": 8249860847,
+      "characters": 8131004391,
+      "whitespace_words": 1261064074,
+      "bytes_per_token": 2.7523466921229245,
+      "characters_per_token": 2.712693396197574,
+      "tokens_per_word": 2.3768749414076162,
+      "document_tokens": {
+        "mean": 1148.2600394502404,
+        "median": 689.0,
+        "p10": 208.0,
+        "p90": 2299.0,
+        "max": 239612,
+        "fraction_over_2048": 0.1209147184487145
+      }
+    }
+  },
+  "preparation": {
+    "packages": {
+      "python": "3.13.18",
+      "numpy": "2.1.3",
+      "pyarrow": "23.0.1",
+      "tokenizers": "0.23.3",
+      "huggingface_hub": "1.33.0",
+      "tqdm": "4.67.3"
+    },
+    "argv": [
+      "--out-dir",
+      "/kaggle/working/fineweb2_ita_3b",
+      "--cache-dir",
+      "/tmp/fineweb2_ita_cache",
+      "--train-tokens",
+      "3000000000",
+      "--dev-tokens",
+      "5000000",
+      "--test-tokens",
+      "5000000",
+      "--seed",
+      "1337"
+    ],
+    "encode_batch_size": 256,
+    "remote_read": false
+  }
+}

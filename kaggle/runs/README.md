@@ -1,0 +1,49 @@
+# Run records
+
+One folder per execution, never overwritten. A failed attempt keeps its own folder.
+Each folder has:
+
+- `RUN.md`: the record card (purpose, code version, exact commands, inputs, result, decision);
+- `notebook_source.py`: the exact notebook code that ran, as downloaded from Kaggle;
+- the reports, logs and metrics written by the notebook.
+
+All runs listed here are **development runs** (Kaggle T4 or CPU). Their numbers are never mixed with the final RTX 3090 results.
+
+## How to recover the exact code of a run
+
+The working folder is a local git repository. Each Kaggle code version is a commit tagged `kaggle-code-vN`. Its content is verified to be identical, file by file, to version N of the Kaggle dataset `francescopuliti/miniple-trackf-code`. `upstream-99aa2da` is the unmodified course repository.
+
+```bash
+git show kaggle-code-v5 --stat                        # what that version changed
+git diff upstream-99aa2da kaggle-code-v5 -- miniple-challenge   # all our changes to the course code at that point
+git worktree add /tmp/code_v5 kaggle-code-v5         # a separate checkout of that exact code
+```
+
+From the pilot onwards, every launch also gets a tag `run/<folder name>`. The tag marks the commit that holds both the code and the notebook source used.
+
+## Index
+
+| Run | Date (UTC) | Kind | Code | Notebook version | Time | Status | Ledger row |
+|---|---|---|---|---|---|---|---|
+| [setup_v1](setup_v1/RUN.md) | 2026-12-02 | T4 | `kaggle-code-v1` | setup v1 | 3 min | Done | setup (Kaggle T4) |
+| [data_it_v1_failed](data_it_v1_failed/RUN.md) | 2026-12-02 | CPU | `kaggle-code-v1` | data-it v1 | < 2 min | Failed | data_it v1 |
+| [data_it_v2](data_it_v2/RUN.md) | 2026-12-02 | CPU | `kaggle-code-v1` | data-it v2 | 1.93 h | Done | data_it v2 |
+| [eval_before_v1](eval_before_v1/RUN.md) | 2026-12-02 | T4 | `kaggle-code-v2` | eval-before v1 | 16 min | Done | eval_before |
+| [bench_before_v1](bench_before_v1/RUN.md) | 2026-12-02 | T4 | `kaggle-code-v3` | bench-before v1 | < 2 min | Failed | bench_before v1–v2 |
+| [bench_before_v2](bench_before_v2/RUN.md) | 2026-12-02 | T4 | `kaggle-code-v3` (stale) | bench-before v2 | < 2 min | Failed | bench_before v1–v2 |
+| [bench_before_v3](bench_before_v3/RUN.md) | 2026-12-02 | T4 | `kaggle-code-v4` | bench-before v3 | 7 min | Done | bench_before v3 |
+| [smoke_adapt_v1](smoke_adapt_v1/RUN.md) | 2026-12-05 | T4 | `kaggle-code-v5` | smoke-adapt v1 | 23 min | Done | smoke test |
+
+Times are from the notebook's own start and end. The Kaggle queue is not included.
+
+## Reconstruction note (6 December 2026)
+
+Git was introduced on 6 December 2026, after the runs above. Their history was rebuilt and verified as follows:
+
+- the course repository was cloned at `99aa2da1d9`, and its tree hash matches the first commit;
+- all five versions of the Kaggle code dataset were downloaded, committed in order and compared file by file (0 differences);
+- every version of every notebook was downloaded from Kaggle and stored as `notebook_source.py`.
+
+The run-to-version mapping comes from the notebooks' sha256 checks (bench_before_v3, smoke_adapt_v1), from the failing test visible in the logs (bench_before_v1/v2), and from which files each run needed and when they first appeared (setup, data_it, eval_before).
+
+New cards start from [RUN_TEMPLATE.md](RUN_TEMPLATE.md).

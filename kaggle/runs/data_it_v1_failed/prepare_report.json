@@ -1,0 +1,35 @@
+{
+  "started_utc": "2026-12-02T16:41:50Z",
+  "steps": [
+    {
+      "cmd": "df -h /tmp /kaggle/working | cat",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "free -g | cat",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "grep -v -E '^torch' requirements.txt > /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 7.9
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest tests.test_prepare_italian_data -v",
+      "returncode": 1,
+      "seconds": 0.2
+    }
+  ],
+  "code_source": "/kaggle/input/datasets/francescopuliti/miniple-trackf-code",
+  "machine": {
+    "cpus": 4,
+    "python": "3.13.18"
+  }
+}

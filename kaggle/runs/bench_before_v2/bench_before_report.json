@@ -1,0 +1,42 @@
+{
+  "started_utc": "2026-12-02T21:14:58Z",
+  "steps": [
+    {
+      "cmd": "nvidia-smi",
+      "returncode": 0,
+      "seconds": 0.4
+    },
+    {
+      "cmd": "grep -v -E '^torch' requirements.txt > /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 5.1
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r requirements-eval.txt",
+      "returncode": 0,
+      "seconds": 36.6
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip freeze | grep -i -E '^(torch|lm.eval|datasets|tokenizers|numpy)' | tee /kaggle/working/versions.txt",
+      "returncode": 0,
+      "seconds": 1.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -c \"import torch; assert torch.cuda.is_available(), 'no CUDA GPU'; print('GPU:', torch.cuda.get_device_name(0))\"",
+      "returncode": 0,
+      "seconds": 10.5
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_evaluate.py -v",
+      "returncode": 1,
+      "seconds": 13.3
+    }
+  ],
+  "note": "development run on Kaggle T4 (sdpa, fp16); not comparable with final RTX 3090 numbers",
+  "code_source": "/kaggle/input/datasets/francescopuliti/miniple-trackf-code"
+}

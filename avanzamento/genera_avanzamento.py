@@ -1,0 +1,634 @@
+"""Genera "Avanzamento step_by_step.pdf" sulla Scrivania.
+
+Diario dei passi del progetto MiniPLE Track F. Si aggiorna modificando il contenuto qui sotto
+(una sezione per passo, piu' la tabella "Mappa dei passi" e il registro in fondo) e rilanciando:
+    python genera_avanzamento.py ["~/Desktop/Avanzamento step_by_step.pdf"]
+Richiede reportlab (pip install reportlab).
+"""
+from pathlib import Path
+import sys
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.pdfmetrics import registerFontFamily
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak, Paragraph, SimpleDocTemplate,
+                                Spacer, Table, TableStyle)
+
+OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
+AGGIORNATO = "6 dicembre 2026"
+
+pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
+pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
+pdfmetrics.registerFont(TTFont("Body-Italic", "/System/Library/Fonts/Supplemental/Arial Italic.ttf"))
+pdfmetrics.registerFont(TTFont("Body-BoldItalic", "/System/Library/Fonts/Supplemental/Arial Bold Italic.ttf"))
+registerFontFamily("Body", normal="Body", bold="Body-Bold", italic="Body-Italic", boldItalic="Body-BoldItalic")
+
+NAVY = colors.HexColor("#1f2d3d")
+TEAL = colors.HexColor("#0f7f7a")
+LIGHT = colors.HexColor("#e8f3f2")
+GREY = colors.HexColor("#6b7680")
+RULE = colors.HexColor("#c9d6d5")
+
+title = ParagraphStyle("t", fontName="Body-Bold", fontSize=22, leading=27, textColor=NAVY, spaceAfter=2)
+subtitle = ParagraphStyle("st", fontName="Body", fontSize=12, leading=16, textColor=TEAL, spaceAfter=14)
+h1 = ParagraphStyle("h1", fontName="Body-Bold", fontSize=15, leading=19, textColor=NAVY, spaceBefore=10, spaceAfter=6)
+h2 = ParagraphStyle("h2", fontName="Body-Bold", fontSize=11.5, leading=15, textColor=TEAL, spaceBefore=8, spaceAfter=4)
+body = ParagraphStyle("b", fontName="Body", fontSize=10, leading=14.2, alignment=TA_LEFT, spaceAfter=5)
+note = ParagraphStyle("n", parent=body, fontName="Body-Italic", textColor=GREY, fontSize=9.3, leading=13)
+cell = ParagraphStyle("c", fontName="Body", fontSize=8.9, leading=11.6)
+cell_head = ParagraphStyle("ch", parent=cell, fontName="Body-Bold", textColor=colors.white)
+cell_num = ParagraphStyle("cn", parent=cell, alignment=2)
+callout = ParagraphStyle("co", parent=body, fontSize=9.6, leading=13.4, spaceAfter=0)
+
+
+def T(*pieces):
+    """Token pieces in monospace, separated by thin bars."""
+    return ' <font color="#0f7f7a">|</font> '.join(f'<font face="Courier">{p}</font>' for p in pieces)
+
+
+def P(text, style=body):
+    return Paragraph(text, style)
+
+
+def bullets(items):
+    return ListFlowable([ListItem(P(i), leftIndent=12, value="circle") for i in items], bulletType="bullet",
+                        start="•", leftIndent=14, bulletColor=TEAL, bulletFontSize=9, spaceAfter=4)
+
+
+def numbered(items):
+    return ListFlowable([ListItem(P(i), leftIndent=14) for i in items], bulletType="1", leftIndent=16,
+                        bulletFontName="Body-Bold", bulletColor=TEAL, bulletFontSize=9.5, spaceAfter=4)
+
+
+def table(rows, widths, numeric_cols=()):
+    data = [[P(c, cell_head) for c in rows[0]]]
+    for r in rows[1:]:
+        data.append([P(c, cell_num if j in numeric_cols else cell) for j, c in enumerate(r)])
+    t = Table(data, colWidths=[w * mm for w in widths], repeatRows=1)
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), TEAL),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT]),
+        ("GRID", (0, 0), (-1, -1), 0.4, RULE),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    return t
+
+
+def box(text):
+    t = Table([[P(text, callout)]], colWidths=[170 * mm])
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), LIGHT), ("LINEBEFORE", (0, 0), (0, -1), 3, TEAL),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                           ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+    return t
+
+
+def footer(canvas, doc):
+    canvas.saveState()
+    canvas.setFont("Body", 8)
+    canvas.setFillColor(GREY)
+    canvas.drawString(20 * mm, 12 * mm, f"MiniPLE Challenge — Track F · Avanzamento step by step · aggiornato al {AGGIORNATO}")
+    canvas.drawRightString(190 * mm, 12 * mm, str(doc.page))
+    canvas.restoreState()
+
+
+FATTO, PROSSIMO, DA_FARE = "<b>Completato</b>", "<b>Prossimo</b>", "Da fare"
+s = []
+
+# ============================================================================================= #
+# PAGINA 1: RIEPILOGO
+s += [P("Avanzamento step by step", title),
+      P("MiniPLE Challenge — Track F: un modello che parla italiano", subtitle),
+      box("<b>In breve</b><br/>"
+          "• <b>Obiettivo:</b> far imparare l'italiano al modello inglese 50B della challenge senza fargli "
+          "dimenticare l'inglese. L'unica cosa che facciamo variare è la quota di inglese rimescolata "
+          "nell'addestramento (il <i>replay</i>).<br/>"
+          "• <b>Fatto finora (passi 0–2):</b> ambiente di prova gratuito su Kaggle, corpus italiano da 3 "
+          "miliardi di token, misura del punto di partenza del 50B.<br/>"
+          "• <b>Risultato principale:</b> in italiano il 50B ha loss 4,22, in inglese 2,80 (più bassa è, "
+          "meglio è). La GPU gratuita di Kaggle (T4) riproduce i numeri della RTX 3090, quindi le prove su "
+          "Kaggle sono affidabili.<br/>"
+          "• <b>In corso:</b> passo 3, il codice che fa ripartire il 50B sull'italiano. Decisioni prese, "
+          "script scritto e provato con il 50B vero su Kaggle. Prossimo: il pilota (scelta del learning rate), impostazione decisa il 6 dicembre, non ancora lanciato."),
+      Spacer(1, 8),
+      P("Regole di lavoro concordate", h2),
+      bullets([
+          "<b>I numeri da consegnare si misurano solo sulla RTX 3090 a noleggio.</b> Le prove su altre schede "
+          "(Kaggle, Mac) sono ammesse dalle regole, ma vanno annotate con scheda e impostazioni e tenute "
+          "separate dai risultati finali.",
+          "<b>La versione di riferimento del codice è quella sul Mac.</b> Kaggle ne riceve una copia; ogni "
+          "modifica si fa prima in locale.",
+          "<b>La parte di test dei dati si usa una sola volta</b>, alla fine. Durante il lavoro si usa il dev.",
+          "<b>Ogni modifica alla repo e ogni esecuzione partono solo dopo un sì del gruppo.</b>",
+          "Le credenziali (token di Kaggle) non si scrivono mai in file, log o report.",
+          "<b>Ogni scelta va tracciata</b> (nella proposta e in questo documento) e per ogni esecuzione "
+          "dev'essere possibile ritrovare il codice e il contesto esatti di quel momento.",
+      ]),
+      P("Il progetto in breve", h2),
+      P("La challenge fornisce il modello <b>50B</b>: circa 146 milioni di parametri, addestrato su 50 "
+        "miliardi di token di inglese. Lo facciamo continuare ad addestrarsi su testo italiano (<i>continued "
+        "pretraining</i>). Il rischio è che dimentichi l'inglese. Il rimedio che studiamo è il replay: "
+        "mescolare un po' di inglese all'italiano. Confrontiamo 0% e 20% di inglese, più 10% e 40% come prova "
+        "aggiuntiva, a parità di tutto il resto. Il termine di confronto è il 50B originale. Il tokenizer, che "
+        "spezza il testo in token, è fissato dalle regole e non si può cambiare."),
+      P("Mappa dei passi", h2),
+      table([["#", "Passo", "Stato"],
+             ["0", "Ambiente di prova su Kaggle", FATTO],
+             ["1", "Corpus italiano (train 3 miliardi di token, dev e test separati)", FATTO],
+             ["2", "Punto di partenza del 50B: loss italiana, loss inglese, 4 benchmark inglesi",
+              FATTO + " (su Kaggle)"],
+             ["3", "Codice di adattamento: 50B + optimizer nuovo + dati italiano/inglese + learning rate",
+              FATTO + " (provato su Kaggle)"],
+             ["4", "Pilota corto su Kaggle", PROSSIMO + " (impostazione decisa)"],
+             ["5", "Scelta dei benchmark italiani", DA_FARE],
+             ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, prove 10% / 40%)", DA_FARE],
+             ["7", "PROPOSAL.md, report, consegna", DA_FARE]],
+            [10, 120, 40]),
+      PageBreak()]
+
+# ============================================================================================= #
+s += [P("Decisioni prese e perché", h1),
+      table([["Decisione", "Perché"],
+             ["<b>Corpus FineWeb2</b>, parte italiana, a una versione fissata",
+              "Confrontato con Clean mC4: col nostro tokenizer rendono uguale, ma FineWeb2 è più recente (fino "
+              "al 2024) e ha una parte di test ufficiale da cui ricavare dev e test. La versione fissata rende "
+              "il lavoro ripetibile da chiunque."],
+             ["<b>3 miliardi di token</b> di train",
+              "Il tokenizer è fatto per l'inglese e spezza l'italiano in molti pezzi (circa 2,75 byte per "
+              "token contro circa 5), quindi 1 miliardo sarebbe poco testo. Con 3 miliardi possiamo misurare "
+              "una curva: fermarci a 0,5 / 1 / 2 / 3 miliardi e vedere quanto italiano si guadagna e quanto "
+              "inglese si perde."],
+             ["<b>Dev e test da circa 5 milioni di token</b>, dalla parte di test ufficiale",
+              "Abbastanza per una misura stabile, misurabili in pochi minuti."],
+             ["<b>Mescolamento con seme fisso</b> (1337)",
+              "Il file di FineWeb2 è in ordine cronologico: prendendone solo l'inizio mancherebbero le pagine "
+              "recenti. Con il seme fisso il mescolamento dà sempre lo stesso risultato."],
+             ["<b>Prove su Kaggle, risultati finali sulla 3090</b>",
+              "Il Mac non ha una GPU NVIDIA. Kaggle offre una GPU T4 gratis (circa 30 ore a settimana); la "
+              "3090 costa a ore. Abbiamo verificato che la T4 dà gli stessi numeri (passo 2)."],
+             ["<b>Sulla T4: precisione fp16 e attenzione sdpa</b>",
+              "La T4 non supporta FlashAttention né la precisione bf16 della 3090. Abbiamo verificato che "
+              "questo non cambia i risultati in modo rilevante."],
+             ["<b>Anche i bits per byte</b>, oltre alla loss",
+              "Lo stesso testo richiede più token in italiano che in inglese. I bits per byte misurano "
+              "l'errore per carattere e permettono un confronto onesto tra le due lingue."]],
+            [52, 118]),
+      Spacer(1, 6)]
+
+# ============================================================================================= #
+s += [P("Passo 0 — Ambiente di prova su Kaggle", h1),
+      P("<b>Che cosa abbiamo fatto.</b> Abbiamo caricato su Kaggle una copia privata del codice; lo script "
+        "<i>kaggle/sync_code.sh</i> la aggiorna. Poi abbiamo creato un notebook di controllo che installa "
+        "tutto, lancia i test della repo, scarica il 50B e ne misura la loss inglese."),
+      P("<b>Risultati.</b> 51 test su 51 superati, checkpoint 50B identico all'originale, loss inglese 2,7964 "
+        "sulla T4 contro 2,7997 sulla 3090. <b>Deduzione:</b> l'ambiente è affidabile, ma i numeri non sono "
+        "identici a quelli della 3090, quindi le prove restano separate dai risultati finali."),
+
+      P("Passo 1 — Corpus italiano", h1),
+      P("<b>Che cosa serve.</b> Testo italiano diviso in tre parti che non devono sovrapporsi: <b>train</b> "
+        "(per addestrare), <b>dev</b> (per controllare i progressi, si usa spesso) e <b>test</b> (per il voto "
+        "finale, si usa una volta). Se un testo del dev o del test finisse nel train, il modello lo avrebbe già "
+        "visto e sembrerebbe più bravo del vero."),
+      P("<b>Come.</b> Nuovo script <i>prepare_italian_data.py</i>. Quando lo si lancia:"),
+      numbered([
+          "scarica FineWeb2 alla versione fissata e controlla che i file siano integri (impronta sha256);",
+          "costruisce dev e test dalla parte di test ufficiale, senza doppioni tra loro;",
+          "costruisce il train e scarta ogni documento uguale o <b>quasi uguale</b> a uno di dev o test, cioè "
+          "con almeno 50 sequenze di 13 parole in comune, oppure almeno metà delle proprie. Scarta anche i "
+          "documenti con lo stesso indirizzo web;",
+          "trasforma il testo in token col tokenizer della challenge, nello stesso formato dei dati originali, "
+          "e salva i file con le loro impronte e un file che descrive come sono stati costruiti.",
+      ]),
+      P("<b>Controlli.</b> 7 test automatici verificano, tra l'altro, che dal file si ricostruisca esattamente "
+        "il testo, che nel train non ci sia niente di dev e test e che lo stesso seme dia lo stesso risultato. "
+        "Per verificare che i test servano davvero, abbiamo disattivato una protezione alla volta: ogni volta "
+        "almeno un test è fallito. Prima del lancio completo abbiamo fatto una prova ridotta sul Mac."),
+      P("<b>Esecuzione.</b> Notebook Kaggle su CPU, perché preparare il testo non usa la GPU: 1 ora e 55 minuti. "
+        "Il primo tentativo era fallito subito per un problema di configurazione (vedi “Problemi incontrati”)."),
+      table([["Risultato", "Valore"],
+             ["Train", "3.000.000.001 token, 2.610.377 documenti"],
+             ["Dev / Test", "5.000.541 token (4.099 documenti) / 5.001.665 token (4.134 documenti)"],
+             ["Documenti scartati dal train", "35.282 quasi uguali a dev o test (1,33%), 105 con lo stesso URL, "
+                                              "0 copie esatte"],
+             ["Resa del tokenizer sull'italiano", "2,75 byte per token, 2,38 token per parola"],
+             ["Testo reale nel train", "circa 8,3 GB, circa 1,26 miliardi di parole"]],
+            [50, 120]),
+      Spacer(1, 4),
+      P("<b>Che cosa ne deduciamo.</b>"),
+      bullets([
+          "Il corpus è valido e <b>riproducibile</b>: dev e test prodotti su Kaggle sono identici byte per byte "
+          "a quelli prodotti sul Mac.",
+          "Il filtro serviva: senza, circa 35 mila documenti quasi uguali a dev e test sarebbero finiti nel "
+          "train e avrebbero falsato le misure.",
+          "Abbiamo usato l'80% del primo file di FineWeb2: se servissero più dati, ci sono.",
+          "Sulla 3090 non conviene ripreparare il corpus, perché si pagherebbe la GPU ferma: si scaricano i "
+          "file pronti e se ne controllano le impronte.",
+      ]),
+      P("Come il tokenizer spezza l'italiano", h2),
+      P("Il tokenizer della challenge (di tipo <i>BPE</i>) è stato costruito su testo <b>inglese</b>: le "
+        "sequenze di lettere più frequenti sono diventate un pezzo unico (token), fino a 32.768 pezzi. Per "
+        "ogni testo usa i pezzi più lunghi che conosce. Le parole inglesi frequenti sono quindi quasi sempre "
+        "un token solo, mentre quelle italiane, rare nel testo su cui è stato costruito, vengono "
+        "<b>spezzate in frammenti</b>. Esempi reali (il simbolo · indica lo spazio, che fa parte del token):"),
+      table([["Inglese", "Token", "Italiano", "Token"],
+             ["house", T("house") + " (1)", "casa", T("c", "asa") + " (2)"],
+             ["development", T("development") + " (1)", "sviluppo", T("s", "vil", "upp", "o") + " (4)"],
+             ["why", T("why") + " (1)", "perché", T("per", "ch", "é") + " (3)"],
+             ["they would have done", T("they", "·would", "·have", "·done") + " (4)", "avrebbero fatto", T("av", "re", "b", "ber", "o", "·fat", "to") + " (7)"],
+             ["unfortunately", T("un", "fortunately") + " (2)", "sfortunatamente",
+              T("s", "fortun", "at", "ament", "e") + " (5)"],
+             ["<i>The weather is nice today and we are going to the beach.</i>", "<b>13</b>, quasi uno per parola",
+              "<i>Oggi il tempo è bello e stiamo andando al mare.</i>", "<b>20</b>, anche se la frase è più corta"]],
+            [34, 46, 34, 56]),
+      Spacer(1, 4),
+      bullets([
+          "<b>Desinenze e coniugazioni vengono staccate:</b> " + T("·bell", "o") + ", " + T("·st", "iam", "o") + ", "
+          + T("ved", "rem", "o") + ". L'italiano cambia la fine delle parole; l'inglese quasi no.",
+          "<b>Le lettere accentate costano di più:</b> à, è, é… occupano 2 byte. A volte esiste un token per "
+          "loro (la “è” da sola), altre volte no: in “tempo è bello” lo spazio con la “è” diventa 2 frammenti "
+          "di byte che da soli non sono nemmeno una lettera.",
+          "<b>In media</b> servono circa il 70–80% di token in più per lo stesso testo: circa 2,75 byte per token "
+          "e 2,4 token per parola in italiano, contro circa 4,7 byte e 1,3 token per parola in inglese.",
+      ]),
+      P("<b>Perché ci interessa.</b>"),
+      bullets([
+          "La loss per token non è confrontabile tra le due lingue: per questo riportiamo anche i bits per byte.",
+          "3 miliardi di token italiani sono circa 1,26 miliardi di parole, contro i circa 2,3 miliardi che "
+          "avremmo in inglese: è uno dei motivi per cui abbiamo scelto 3B e non 1B.",
+          "La finestra del modello (2.048 token) contiene circa 1.500 parole inglesi ma solo circa 860 italiane.",
+          "Il modello deve imparare a ricomporre le parole dai frammenti, quindi l'italiano è più difficile da "
+          "imparare.",
+          "Il tokenizer è fissato dalle regole e non si può cambiare: è un limite da dichiarare nel report.",
+      ]),
+      PageBreak()]
+
+# ============================================================================================= #
+s += [P("Passo 2 — Punto di partenza del 50B", h1),
+      P("<b>Perché.</b> Prima di addestrare dobbiamo sapere da dove parte il modello: quanto va male in "
+        "italiano e quanto va in inglese. In più dovevamo verificare che la T4 di Kaggle dia gli stessi numeri "
+        "della 3090. Tutte le misure qui sotto sono prove di sviluppo fatte sulla T4, in fp16 con attenzione "
+        "sdpa."),
+      P("<b>Modifica necessaria allo script dei benchmark.</b> <i>scripts/evaluate.py</i>, lo script "
+        "ufficiale dei 4 benchmark inglesi, usava sempre le impostazioni della 3090 (FlashAttention e bf16), "
+        "che la T4 non supporta: si fermava con un errore. Abbiamo aggiunto due opzioni, <i>--attn</i> e "
+        "<i>--dtype</i>, per scegliere attenzione e precisione su <b>qualsiasi scheda</b>. "
+        "<b>Se non si passa nessuna opzione, lo script fa esattamente quello che faceva prima</b>, quindi i "
+        "numeri della 3090 restano confrontabili con quelli ufficiali. Le impostazioni usate vengono scritte "
+        "nei risultati. Il nuovo test (<i>tests/test_evaluate.py</i>) controlla che le impostazioni di "
+        "default siano quelle ufficiali, che i punteggi siano corretti e, sulla GPU vera, che fp16 dia gli "
+        "stessi punteggi di fp32. È stato verificato anche inserendo errori apposta."),
+      P("Loss sul dev italiano e sul validation inglese", h2),
+      table([["Misura", "fp16", "fp32", "Riferimento 3090"],
+             ["Loss italiana (dev completo, 2.441 finestre)", "4,22108", "4,22105", "—"],
+             ["Bits per byte italiano", "2,21544", "2,21542", "—"],
+             ["Loss inglese", "2,79636", "2,79629", "2,79972"]],
+            [76, 28, 28, 38], numeric_cols=(1, 2, 3)),
+      Spacer(1, 4),
+      P("Come leggere la loss italiana", h2),
+      P("<b>Il 50B non è stato addestrato sull'italiano.</b> Lo abbiamo usato così come lo fornisce la challenge "
+        "e gli abbiamo fatto solo <b>leggere</b> il dev italiano, testo che non ha mai visto, per vedere quanto "
+        "lo capisce: è come un compito in una lingua mai studiata, che misura il livello di partenza senza "
+        "cambiare lo studente. Il train da 3 miliardi di token non è ancora stato usato: servirà dal passo 3."),
+      P("<b>Come funziona.</b> Il modello legge il testo un token alla volta e, prima di vedere il successivo, "
+        "assegna una probabilità a ciascuno dei 32.768 token possibili. La loss misura quanta probabilità ha "
+        "dato al token giusto (poca → loss alta) ed è la media su tutto il dev."),
+      table([["", "Italiano (dev)", "Inglese (validation)", "Tirando a caso"],
+             ["Loss (più bassa è meglio)", "<b>4,22</b>", "2,80", "10,40"],
+             ["Probabilità media data al token giusto", "<b>1,5%</b>", "6,1%", "0,003%"],
+             ["Tra quante possibilità è “indeciso” (perplexity)", "<b>circa 68</b>", "circa 16", "32.768"],
+             ["Bits per byte (errore per carattere)", "<b>2,22</b>", "circa 0,87", "—"]],
+            [64, 34, 38, 34], numeric_cols=(1, 2, 3)),
+      Spacer(1, 4),
+      bullets([
+          "<b>In italiano il modello va molto peggio che in inglese:</b> per ogni token esita tra circa 68 "
+          "possibilità invece che tra circa 16.",
+          "<b>Il divario reale è ancora più grande.</b> Un token italiano è più corto di uno inglese (in media "
+          "2,75 caratteri contro 4,66), quindi la loss per token lo sottostima. Misurato per carattere (bits per "
+          "byte), il modello sbaglia circa <b>2,6 volte di più</b> in italiano.",
+          "<b>Qualcosa di italiano lo sa già:</b> 4,22 è molto meglio di 10,4. Nei suoi 50 miliardi di token "
+          "inglesi c'erano quasi certamente frammenti di italiano, e le due lingue hanno in comune alfabeto, "
+          "numeri, nomi propri e molte radici di parole.",
+          "<b>A che cosa serve:</b> è il punto di partenza. Dopo l'addestramento la loss italiana sullo stesso dev "
+          "deve scendere, mentre loss e benchmark inglesi devono restare il più possibile uguali. Il confronto "
+          "tra 0%, 10%, 20% e 40% di replay dirà quale quota dà il miglior compromesso.",
+      ]),
+      P("I bits per byte dell'inglese (circa 0,87) sono una stima: sono calcolati con la lunghezza media dei "
+        "token di tutto il file di validation, mentre la loss ufficiale usa 128 sequenze di quel file.", note),
+      P("4 benchmark inglesi (risposte giuste su domande a scelta multipla, set completi)", h2),
+      table([["Benchmark", "Domande", "T4", "3090", "Differenza", "Margine d'errore"],
+             ["HellaSwag", "10.042", "0,3906", "0,3923", "−0,0017", "± 0,0049"],
+             ["PIQA", "1.838", "0,6779", "0,6795", "−0,0016", "± 0,0109"],
+             ["ARC-Easy", "2.376", "0,5829", "0,5838", "−0,0008", "± 0,0101"],
+             ["ARC-Challenge", "1.172", "0,2782", "0,2765", "+0,0017", "± 0,0131"]],
+            [36, 22, 22, 22, 30, 38], numeric_cols=(1, 2, 3, 4, 5)),
+      Spacer(1, 3),
+      P("0,39 = 39% di risposte giuste. Per ogni benchmark usiamo la stessa misura dei valori ufficiali "
+        "(acc_norm per HellaSwag e ARC-Challenge, acc per gli altri).", note),
+      P("<b>Verifica con i valori ufficiali (5 dicembre).</b> I valori della 3090 vengono dalla repo: "
+        "<i>README.md</i>, <i>docs/BASELINE.md</i> e <i>baselines/50b/evaluation.json</i>. Sono identici byte "
+        "per byte a quelli attuali su GitHub, la cui ultima modifica è del 27 novembre. Abbiamo confrontato anche "
+        "la seconda misura che i benchmark riportano (acc o acc_norm): tutte e 8 le misure differiscono al massimo "
+        "di 0,0033, cioè meno di mezzo margine d'errore. La loss inglese ufficiale (2,79972) è misurata in "
+        "bf16 con batch 20; la nostra (2,79636 in fp16, 2,79629 in fp32) è più bassa di 0,0034, cioè dello 0,12%. "
+        "Poiché fp16 e fp32 coincidono tra loro, la differenza viene quasi certamente dalla precisione bf16 "
+        "della 3090, come prevede <i>docs/PROTOCOL.md</i>. Per i confronti finali useremo le stesse impostazioni "
+        "su entrambi i modelli."),
+      P("<b>Che cosa ne deduciamo.</b>"),
+      bullets([
+          "<b>In italiano il 50B va molto peggio</b> (loss 4,22 contro 2,80; per carattere circa 2,6 volte "
+          "peggio), ma qualcosa lo sa già: è il margine che l'addestramento deve recuperare.",
+          "<b>La T4 riproduce la 3090:</b> sui benchmark le differenze sono sotto 0,002, molto dentro il margine "
+          "d'errore; sulla loss inglese la differenza è circa 0,003. Le prove su Kaggle sono affidabili.",
+          "<b>fp16 non falsa le misure:</b> la differenza con fp32 è 0,00002, e fp16 è più del doppio più "
+          "veloce.",
+          "<b>Le misure sono rapide</b> (4 minuti il dev, 6 minuti i benchmark): potremo ripeterle spesso durante "
+          "l'addestramento.",
+      ]),
+      P("<b>Questi sono i valori “prima”.</b> Dopo l'addestramento la loss italiana deve scendere, mentre la "
+        "loss inglese e i benchmark dovrebbero restare il più vicino possibile a questi. I valori ufficiali di "
+        "partenza si rimisureranno sulla 3090.", note),
+      Spacer(1, 4)]
+
+# ============================================================================================= #
+s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
+      P("<b>Che cosa deve fare.</b> Caricare il 50B e farlo continuare ad addestrarsi su testo italiano con una "
+        "quota fissa di inglese (replay), misurando lungo la strada quanto migliora in italiano e quanto "
+        "peggiora in inglese. <i>train.py</i> non basta così com'è: la sua opzione di ripresa (<i>--resume</i>) "
+        "serve a continuare lo stesso addestramento e rifiuta dati, learning rate e durata diversi; conosce "
+        "solo i file inglesi del corso e misura solo la loss inglese."),
+      P("<b>Tempi.</b> Una run completa da 3 miliardi di token richiederebbe circa 120 ore sulla T4 (stima), "
+        "cioè circa 4 settimane del limite di Kaggle (circa 30 ore di GPU a settimana), contro circa 11–14 ore "
+        "sulla 3090. Le run complete si fanno quindi solo sulla 3090. Su Kaggle si fanno una <b>prova di "
+        "funzionamento</b> (5–10 minuti: il programma va dall'inizio alla fine senza errori e si misurano "
+        "velocità e memoria reali) e un <b>pilota</b> (addestramenti veri ma corti, circa 30 milioni di token "
+        "ciascuno, per scegliere il learning rate e vedere i primi segnali; circa 5 ore in tutto). Il pilota "
+        "indica quale impostazione è migliore, ma non prevede i numeri finali."),
+      P("Decisioni (le prendiamo una alla volta)", h2),
+      table([["#", "Decisione", "Scelta", "Perché"],
+             ["1", "Script nuovo oppure modificare <i>train.py</i>", "<b>Script nuovo</b> che riusa i pezzi di "
+              "<i>train.py</i> senza modificarlo", "L'addestramento ufficiale resta intatto e il nostro codice è "
+              "più semplice da leggere e spiegare"],
+             ["2", "Da dove parte il modello", "<b>Solo i pesi del 50B, optimizer nuovo</b> dello stesso tipo "
+              "(Muon + AdamW), stessi token per passo (163.840)", "Lo chiede la Track F; lo “slancio” "
+              "dell'optimizer verso l'inglese non serve e può disturbare; più facile da verificare con un test"],
+             ["3", "Che inglese usare per il replay", "<b>Lo stesso mix finale del 50B</b>: 50% web, 25% "
+              "domande-risposte, 25% stile (corpus inglese del corso, mai il validation)", "Il replay ripropone "
+              "esattamente l'inglese con cui il 50B si era fermato: l'unica novità è l'italiano. Su Kaggle i dati "
+              "si scaricano in una cartella temporanea (la licenza vieta di ripubblicarli)"],
+             ["4", "Come contare i token", "<b>Stesso totale</b>: 3 miliardi di token per ogni prova; l'inglese "
+              "prende il posto di una parte dell'italiano (20% = 2,4 miliardi di italiano + 0,6 di inglese)",
+              "Ogni prova costa uguale, i dati inglesi bastano anche al 40%, risponde alla domanda pratica; i punti "
+              "intermedi permettono anche un confronto a parità di italiano letto"],
+             ["5", "Curva del learning rate (quanto è grande ogni correzione dei pesi)", "<b>Riscaldamento</b> "
+              "di 10 milioni di token, <b>tratto costante</b>, <b>discesa finale</b> fino a 0 sull'ultimo 20%; "
+              "<b>valore massimo</b> scelto nel pilota fra 1×, ½× e ¼× quello del 50B; calcolo completo delle "
+              "probabilità (niente scorciatoia <i>sampled softmax</i>)", "Passi troppo grandi fanno dimenticare "
+              "l'inglese, troppo piccoli insegnano poco italiano: il valore giusto si misura. Il 20% di discesa è "
+              "un compromesso fra qualità e costo (ogni punto intermedio ha la sua discesa)"]],
+            [8, 50, 52, 60]),
+      Spacer(1, 4),
+      P("Piano delle prove (base condivisa)", h2),
+      table([["Prova", "Replay", "Composizione inglese", "Lunghezza", "Ruolo"],
+             ["50B originale", "—", "—", "—", "punto di partenza (fatto)"],
+             ["A", "0%", "—", "3 miliardi (punti a 0,5 / 1 / 2)", "principale: senza replay"],
+             ["B", "20%", "50 / 25 / 25", "3 miliardi (punti a 0,5 / 1 / 2)", "principale: con replay"],
+             ["C1, C2", "10%, 40%", "50 / 25 / 25", "1 miliardo", "aggiuntiva: <i>quanto</i> replay"],
+             ["D", "20%", "solo web", "1 miliardo", "aggiuntiva: <i>quale</i> inglese"]],
+            [24, 20, 36, 46, 44]),
+      Spacer(1, 3),
+      P("Si cambia una cosa alla volta. Costo stimato sulla 3090: circa 44–52 ore. Ogni prova si fa con un solo "
+        "seme, quindi i risultati sono preliminari e le differenze piccolissime possono essere casuali.", note),
+      P("<b>Proposta scritta.</b> Il modello del professore <i>templates/PROPOSAL.md</i> è compilato (in inglese, "
+        "come il modello e la repo). Contiene domanda, ipotesi con criterio di successo, controllo e trattamento, "
+        "dati con le loro impronte, budget, piano delle prove, controlli di correttezza, condizioni di arresto, "
+        "uso del test e registro delle esecuzioni. Restano da completare i nomi del gruppo e la scelta dei "
+        "benchmark italiani; il valore massimo del learning rate si fisserà nel pilota.", note),
+      P("Come funziona la curva del learning rate (decisione 5)", h2),
+      P("Il learning rate è la grandezza di ogni correzione che il modello fa ai suoi pesi dopo aver letto un "
+        "pezzo di testo. Non resta fisso, ma segue tre fasi, come un'auto che parte, viaggia e parcheggia: "
+        "<b>riscaldamento</b> (si parte da zero e si sale piano, perché l'optimizer è nuovo e all'inizio sbaglia "
+        "direzione), <b>tratto costante</b> (dove si impara di più) e <b>discesa finale</b> fino a zero (con passi "
+        "sempre più corti il modello si assesta nel punto migliore invece di “rimbalzarci” intorno). Il 50B aveva "
+        "già finito la sua discesa: per insegnargli l'italiano si riparte con una nuova curva."),
+      P("Per vedere il modello a 0,5 / 1 / 2 miliardi di token si fa una <b>copia</b> che scende a parte mentre "
+        "l'originale prosegue: per esempio il punto a 1 miliardo parte dalla copia salvata a 0,8 miliardi. Ogni "
+        "discesa costa testo in più (circa 0,7 miliardi di token, circa 2,6 ore sulla 3090 per ogni prova "
+        "principale)."),
+      P("<b>Il pilota sulla T4.</b> Tre prove corte (circa 30 milioni di token, circa 70 minuti ciascuna: 10 di "
+        "riscaldamento, 14 costanti, 6 di discesa), una per valore massimo, tutte con 20% di replay. Regola fissata "
+        "prima di vedere i risultati: vince il valore con i bits per byte italiani più bassi; se due valori distano "
+        "meno di 0,01 si sceglie il più piccolo (fa dimenticare meno l'inglese); un valore che porta la loss inglese "
+        "oltre 3,5 (oggi è 2,8) viene scartato. Poi un confronto veloce 0% contro 20% al valore scelto. Circa 5 ore "
+        "di GPU su Kaggle in tutto. Il pilota è l'1% di una run vera: dà un'indicazione, non una garanzia.", note),
+      P("Lo script di adattamento (scritto il 5 dicembre)", h2),
+      P("<b>Che cosa fa.</b> <i>adapt_italian.py</i> riusa i pezzi di <i>train.py</i> (che resta intatto) e, "
+        "in ordine: (1) controlla le impronte di tutti i dati e si rifiuta di partire se un file di verifica "
+        "(dev, test, validation inglese) finirebbe nell'addestramento o se i dati non bastano per tutta la prova; "
+        "(2) carica solo i pesi del 50B con un optimizer nuovo; (3) compone ogni aggiornamento con 80 sequenze "
+        "secondo uno schema fisso (al 20%: 64 italiane, 8 web, 4 domande-risposte, 4 stile), leggendo ogni fonte "
+        "dall'inizio e in ordine; (4) applica la curva del learning rate; (5) ogni 250 aggiornamenti misura "
+        "italiano (256 sequenze del dev, in bits per byte) e inglese (le 128 sequenze del validation); "
+        "(6) salva le copie del tratto costante, una copia di sicurezza ogni 1.000 aggiornamenti e il modello "
+        "finale; (7) si ferma da solo se la loss diventa non valida o, nel pilota, se l'inglese supera 3,5."),
+      P("<b>Mescolare sequenza per sequenza</b> (scelta concordata): l'inglese è distribuito dentro ogni "
+        "aggiornamento, non a blocchi. Così la T4 e la 3090 leggono esattamente gli stessi dati, anche se la T4 "
+        "deve lavorare a pezzi più piccoli per la memoria. Può anche <b>riprendere</b> dopo un'interruzione "
+        "(<i>--resume</i>) e fare i <b>rami</b> con la loro discesa (<i>--branch-from</i>)."),
+      table([["Test (9, sul Mac, modello minuscolo e dati finti)", "Esito"],
+             ["Quote esatte di 0%, 10%, 20%, 40% e “solo web”; quote impossibili rifiutate", "passa"],
+             ["Curva del learning rate con i numeri veri (riscaldamento 62 aggiornamenti; discesa da 14.648 su "
+              "18.310 per 3 miliardi; da 4.882 per 1 miliardo; da 146 nel pilota)", "passa"],
+             ["Partenza: pesi identici al 50B, optimizer vuoto, valore massimo scalato", "passa"],
+             ["Ogni sequenza letta viene dal file giusto, nell'ordine giusto; mai dev, test o validation; "
+              "stessi dati con blocchi da 20 o da 5", "passa"],
+             ["L'italiano letto con il 20% di replay è l'inizio di quello letto con lo 0%", "passa"],
+             ["Rifiuti prima di partire: dati insufficienti, dev travestito da train, file modificati, "
+              "inglese diverso dal manifest del corso, prova troppo corta", "passa"],
+             ["Ripresa dopo un'interruzione = corsa senza interruzioni (anche cambiando la grandezza dei blocchi)",
+              "passa"],
+             ["Un ramo dà esattamente lo stesso modello di una prova pianificata con quella lunghezza", "passa"],
+             ["Arresti: inglese oltre la soglia, loss non valida", "passa"]],
+            [140, 30]),
+      P("Prova dei test: abbiamo rotto apposta lo script in 12 modi (mix sbagliato, niente discesa, ripresa "
+        "senza posizioni dei dati o senza optimizer, niente controllo dei file di verifica…): i test se ne "
+        "accorgono in 11 casi; il dodicesimo (ordine delle fonti dentro un blocco) non cambia il risultato. "
+        "Tutti i 70 test della repo passano. Il checkpoint 50B e il corpus stanno su Kaggle: la prova con il "
+        "modello vero è la prova di funzionamento, da lanciare solo dopo il via del gruppo.", note),
+      KeepTogether([P("Prova di funzionamento su Kaggle (5 dicembre)", h2),
+      P("<b>Che cosa abbiamo fatto.</b> Una prova corta con il 50B vero sulla T4 (circa 23 minuti di GPU): "
+        "24 aggiornamenti (circa 3,9 milioni di token) con 20% di replay e valore massimo ½×, poi una ripresa "
+        "dall'aggiornamento 20 e un ramo dall'aggiornamento 13 fino al 16. <b>Non è un esperimento</b>: serve "
+        "a vedere che tutto funziona e a misurare velocità e memoria per il pilota. Il notebook è rimasto "
+        "<b>in coda circa 8 ore e mezza</b> (T4 molto richieste il sabato) prima di partire.")]),
+      table([["Controllo", "Risultato", "Che cosa vuol dire"],
+             ["Grandezza dei blocchi", "5 sequenze per blocco (16 blocchi per aggiornamento); 8 o più non "
+              "entrano", "Sulla T4 (14,6 GB) si lavora a pezzi piccoli; i dati restano identici alla 3090"],
+             ["Memoria", "13,5 GB al massimo", "Circa 1 GB di margine"],
+             ["Velocità", "circa 6.700 token al secondo", "Una prova del pilota (30 milioni) dura circa "
+              "75 minuti; una run completa da 3 miliardi sulla T4 circa 124 ore"],
+             ["Precisione fp16", "0 aggiornamenti saltati, loss sempre valida", "La T4 regge l'addestramento"],
+             ["Mix dei dati", "esatto: 3.145.728 token italiani, 393.216 web, 196.608 + 196.608 sintetici",
+              "Proprio 64 / 8 / 4 / 4 sequenze per aggiornamento"],
+             ["Curva del learning rate", "sale in 8 passi, costante, scende a 0 negli ultimi 5", "Come previsto"],
+             ["Ripresa", "stesse misure finali (fino alla 4ª cifra), stessi dati letti; pesi uguali entro "
+              "0,0002", "Sulla GPU i calcoli non sono identici al bit, ma la differenza è trascurabile"],
+             ["Ramo", "learning rate 1 → 0,5 → 0 in 3 passi", "I rami funzionano"]],
+            [32, 62, 76]),
+      Spacer(1, 3),
+      table([["Misura (sottoinsiemi fissi)", "Inizio (50B)", "Dopo 8", "Dopo 16", "Dopo 24 (con discesa)"],
+             ["Italiano, bits per byte (↓ meglio)", "2,211", "1,999", "1,862", "1,795"],
+             ["Inglese, loss (↓ meglio)", "2,796", "2,833", "2,893", "2,909"]],
+            [50, 28, 28, 28, 36]),
+      P("Già dopo 4 milioni di token l'italiano migliora molto (−19% di bits per byte) mentre l'inglese "
+        "peggiora un po' (+0,11): è proprio il compromesso che l'esperimento deve misurare. Sono numeri di una "
+        "prova di 24 aggiornamenti, non risultati. Il valore iniziale inglese (2,7964) coincide con quello "
+        "misurato al passo 2: lo script misura come gli strumenti già verificati.", note),
+      Spacer(1, 6),
+      KeepTogether([P("Passo 4 — Pilota (impostazione decisa il 6 dicembre, non ancora lanciato)", h2),
+      P("<b>A che cosa serve.</b> Fissa l'unico numero che non ereditiamo dal 50B: il valore massimo del "
+        "learning rate, che poi entra in tutte le prove sulla 3090 (circa 45–50 ore a pagamento). Serve anche "
+        "da assicurazione: se un valore fa crollare l'inglese lo scopriamo con ore gratuite di Kaggle. "
+        "<b>Non prevede i risultati finali.</b>")]),
+      table([["Scelta", "Che cosa vuol dire"],
+             ["Tre prove: 1×, ½×, ¼× il valore del 50B", "20% di replay, circa 30 milioni di token (183 "
+              "aggiornamenti) ciascuna, stessi dati nello stesso ordine; circa 75 minuti l'una"],
+             ["Regola di scelta (fissata prima)", "scartato chi porta l'inglese sopra 3,5; vince l'italiano più "
+              "basso a fine discesa; quasi pari (sotto 0,01) → vince il valore più basso"],
+             ["Tolto il confronto 0% / 20%", "Non cambierebbe nessuna decisione: A (0%) e B (20%) si fanno "
+              "comunque sulla 3090"],
+             ["Aggiunta a: misure ogni 25 aggiornamenti", "Si legge anche la tendenza: se il valore basso sta "
+              "recuperando, su 3 miliardi probabilmente andrebbe meglio"],
+             ["Aggiunta b: misura completa anche prima della discesa", "Dice quanto rende la discesa finale "
+              "(circa 12 minuti in più)"],
+             ["Aggiunta c: 4 benchmark inglesi sui 3 modelli finali", "Primo legame fra loss e capacità; prova "
+              "generale della valutazione sui modelli adattati (circa 18 minuti in più)"],
+             ["Aggiunta d: i 3 modelli finali salvati su Kaggle", "Serviranno a provare i benchmark italiani "
+              "(passo 5) senza addestrare di nuovo"]],
+            [62, 108]),
+      P("Totale circa 5 ore di GPU, un solo notebook. Limiti noti: la prova è l'1% di quella vera, quindi "
+        "tende a favorire il valore più alto; un solo seme (differenze sotto 0,01 non contano); T4 in fp16 "
+        "invece della 3090 in bf16.", note),
+      Spacer(1, 6)]
+
+s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
+      table([["Problema", "Causa", "Soluzione / lezione"],
+             ["Notebook del corpus fallito subito", "Kaggle ha già installato un pacchetto chiamato "
+              "<i>tests</i> che nascondeva i nostri test", "Cercare i test per percorso "
+              "(<i>unittest discover -s tests</i>)"],
+             ["Il log del corpus sembrava fermo a 0%", "La barra di avanzamento si aggiorna sulla stessa riga e "
+              "Kaggle non la mostra", "Nei notebook stampiamo righe normali con l'ora"],
+             ["Preparazione del corpus lenta (quasi 2 ore)", "La CPU di Kaggle è circa 4 volte più lenta del "
+              "Mac", "Non ripreparare i dati sulla 3090: scaricarli e controllare le impronte"],
+             ["Benchmark, 1° tentativo fermato dai test", "Il test era stato provato solo sul Mac, senza GPU",
+              "Test corretto e provato anche simulando una GPU; aggiunto un test che usa la GPU vera"],
+             ["Benchmark, 2° tentativo fermato dai test", "Kaggle ha dato al notebook la versione precedente "
+              "del codice, appena caricata", "Il notebook controlla le impronte del codice prima di partire"],
+             ["Un notebook lanciato senza il via del gruppo", "Il prossimo passo era stato indicato, ma non "
+              "autorizzato", "Ogni esecuzione parte solo dopo un sì esplicito"],
+             ["Prova di funzionamento in coda per 8 ore e mezza", "Le T4 gratuite erano tutte occupate (sabato "
+              "pomeriggio)", "L'attesa non consuma ore di GPU; Kaggle non dice quanto manca. Per il pilota "
+              "conviene lanciare presto e non aspettare risultati in giornata"]],
+            [45, 62, 63])]),
+      Spacer(1, 3),
+      P("In tutti i casi le protezioni hanno funzionato: nessun numero è stato prodotto con codice non "
+        "verificato.", note),
+
+      P("Codice aggiunto o modificato nella repo", h1),
+      table([["File", "Nuovo / modificato", "A che cosa serve", "Test (in <i>tests/</i>)"],
+             ["<i>prepare_italian_data.py</i>", "nuovo", "costruisce il corpus italiano",
+              "7 test"],
+             ["<i>scripts/evaluate_loss_it.py</i>", "nuovo", "loss e bits per byte sul dev italiano (il test "
+              "solo con <i>--allow-test</i>); con <i>--english</i> anche la loss inglese",
+              "5 test"],
+             ["<i>scripts/evaluate.py</i>", "modificato", "opzioni <i>--attn</i> e <i>--dtype</i> per i benchmark "
+              "su qualsiasi scheda; default invariati", "5 test"],
+             ["<i>adapt_italian.py</i>", "nuovo", "fa ripartire il 50B sull'italiano con la quota di inglese "
+              "scelta (decisioni 1–5 del passo 3)", "9 test"],
+             ["<i>docs/SETUP.md</i>", "modificato", "due righe che spiegano le nuove opzioni", "—"],
+             ["<i>templates/PROPOSAL.md</i>", "compilato", "la proposta dell'esperimento per il professore", "—"]],
+            [50, 26, 70, 24]),
+      Spacer(1, 3),
+      P("I file originali della challenge che non compaiono qui non sono stati toccati. Tutti i test della "
+        "repo passano.", note),
+
+      KeepTogether([P("Dove trovare le cose", h1),
+      table([["Che cosa", "Dove"],
+             ["Codice (versione di riferimento)", "<i>MiniPLE-TrackF/miniple-challenge/</i> sul Mac"],
+             ["Notebook Kaggle (sorgenti)", "<i>MiniPLE-TrackF/kaggle/</i>: <i>setup</i>, <i>data_it</i> (corpus), "
+              "<i>eval_before</i> (loss), <i>bench_before</i> (benchmark)"],
+             ["Log e risultati di ogni esecuzione", "<i>MiniPLE-TrackF/kaggle/runs/</i>, una cartella per "
+              "tentativo, compresi quelli falliti"],
+             ["Corpus italiano (circa 6 GB)", "output del notebook Kaggle <i>miniple-track-f-data-it</i>"],
+             ["Questo documento", "generato da <i>MiniPLE-TrackF/avanzamento/genera_avanzamento.py</i>"]],
+            [55, 115])]),
+      PageBreak()]
+
+# ============================================================================================= #
+s += [P("Glossario", h1),
+      table([["Parola", "Significato"],
+             ["Token / tokenizer", "Il pezzetto di testo che il modello legge (una parola o un pezzo di parola) "
+                                   "e lo strumento che spezza il testo in token."],
+             ["Loss", "Quanto il modello sbaglia nell'indovinare il token successivo. Più bassa è, meglio è."],
+             ["Bits per byte", "La loss contata per carattere invece che per token: serve a confrontare le lingue."],
+             ["Checkpoint", "Il file del modello salvato."],
+             ["Train / dev / test", "Dati per addestrare / per controllare durante il lavoro / per il voto "
+                                    "finale (si usa una volta)."],
+             ["Learning rate", "Quanto è grande ogni correzione dei pesi. Segue una curva: riscaldamento (sale), "
+              "tratto costante, discesa finale fino a zero."],
+             ["Replay", "Testo inglese rimescolato all'italiano per non far dimenticare l'inglese."],
+             ["Benchmark", "Domande a scelta multipla con risposta nota; il punteggio è la quota di risposte "
+                           "giuste."],
+             ["Impronta (sha256)", "Codice calcolato dal contenuto di un file: se cambia anche un byte, cambia. "
+                                   "Dimostra che due file sono identici."],
+             ["Seme", "Numero di partenza delle scelte casuali: stesso seme, stesso risultato."],
+             ["fp32 / fp16 / bf16", "Precisione dei calcoli: fp32 è la più precisa e lenta; bf16 è quella della "
+                                    "3090, fp16 quella che la T4 sa fare bene."],
+             ["FlashAttention / sdpa", "Due modi di calcolare l'attenzione del modello: il primo è più veloce ma "
+                                       "solo su schede recenti, il secondo funziona ovunque."],
+             ["Kaggle: notebook / dataset", "Programma eseguito sulle macchine di Kaggle / file caricati su "
+                                            "Kaggle."]],
+            [42, 128]),
+      Spacer(1, 6),
+      KeepTogether([
+          P("Registro degli aggiornamenti", h1),
+          table([["Data", "Modifica"],
+                 ["2 dicembre 2026", "Passi 0, 1 e 2 completati e documentati (passo 2 come prova su Kaggle). "
+                                     "Documento riorganizzato per chi non ha seguito il lavoro passo per passo."],
+                 ["5 dicembre 2026", "Verificati i valori inglesi ufficiali del 50B su GitHub e confrontati con "
+                                     "i nostri: tutto coincide entro il margine d'errore. Aggiunte le spiegazioni della loss italiana "
+                                     "e di come il tokenizer spezza l'italiano."],
+                 ["5 dicembre 2026", "Passo 3 avviato (discussione): stime dei tempi, prova di funzionamento e "
+                                     "pilota spiegati; decisione 1 presa: script nuovo. Decisione 2 presa: pesi del 50B, "
+                                     "optimizer nuovo. Decisione 3 presa: replay con il mix finale del 50B."],
+                 ["5 dicembre 2026", "Decisione 4 presa: stesso totale di token. Piano delle prove condiviso. "
+                                     "Compilata la proposta in templates/PROPOSAL.md."],
+                 ["5 dicembre 2026", "Decisione 5 presa: curva del learning rate con riscaldamento di 10 milioni di "
+                                     "token, discesa sull'ultimo 20%, valore massimo scelto nel pilota (1×, ½×, ¼×), "
+                                     "calcolo completo delle probabilità. Stima 3090 aggiornata a circa 44–52 ore. "
+                                     "Proposta (templates/PROPOSAL.md) aggiornata di conseguenza."],
+                 ["5 dicembre 2026", "Piano dello script approvato (mescolare sequenza per sequenza; misure veloci "
+                                     "su 256 sequenze italiane e 128 inglesi). Scritti adapt_italian.py e 9 test, "
+                                     "verificati sul Mac (70 test della repo tutti passati). "
+                                     "Proposta corretta: mix sequenza per sequenza, riscaldamento di 62 aggiornamenti."],
+                 ["5 dicembre 2026", "Prova di funzionamento su Kaggle riuscita (dopo 8 ore e mezza di coda): "
+                                     "blocchi da 5, 13,5 GB, circa 6.700 token/s, fp16 senza problemi, ripresa e "
+                                     "ramo funzionanti. Passo 3 completato."],
+                 ["6 dicembre 2026", "Proposta aggiornata con i risultati della prova di funzionamento (memoria, "
+                                     "velocità, ore di GPU usate: circa 0,8 su Kaggle) e tempo stimato del pilota "
+                                     "(circa 75 minuti per prova)."],
+                 ["6 dicembre 2026", "Pilota impostato: tre valori del learning rate (1×, ½×, ¼×) con le "
+                                     "aggiunte a–d, senza il confronto 0% / 20%; circa 5 ore di GPU. Non ancora "
+                                     "lanciato. Nuova regola: ogni scelta tracciata e codice/contesto di ogni "
+                                     "esecuzione ricostruibili."]],
+                [35, 135])])]
+doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
+                        bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",
+                        author="Gruppo Track F")
+doc.build(s, onFirstPage=footer, onLaterPages=footer)
+print(OUT)

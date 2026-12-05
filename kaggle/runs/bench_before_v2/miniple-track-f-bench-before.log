@@ -1,0 +1,114 @@
+[{"stream_name":"stdout","time":10.009100207,"data":"\n"}
+,{"stream_name":"stdout","time":10.009151785,"data":"[21:15:07] $ nvidia-smi\n"}
+,{"stream_name":"stdout","time":10.042695229,"data":"Wed Dec  2 21:15:07 2026       \n"}
+,{"stream_name":"stdout","time":10.042715211,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":10.042720249,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":10.04272474,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":10.042728829,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":10.042732912,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":10.042736919,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":10.042744215,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":10.092838767,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":10.092859994,"data":"| N/A   49C    P8             11W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":10.092868726,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":10.092890303,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":10.092895596,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":10.092900918,"data":"| N/A   48C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":10.092906304,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":10.092911695,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":10.093620024,"data":"\n"}
+,{"stream_name":"stdout","time":10.093635289,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":10.093639928,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":10.093645295,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":10.093650794,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":10.093656304,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":10.095240406,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":10.095254723,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":10.419872348,"data":"[21:15:08] exit 0 after 0 s\n"}
+,{"stream_name":"stdout","time":10.419899249,"data":"\n"}
+,{"stream_name":"stdout","time":10.419903924,"data":"[21:15:08] $ grep -v -E '^torch' requirements.txt \u003e /tmp/requirements_no_torch.txt\n"}
+,{"stream_name":"stdout","time":10.447914494,"data":"[21:15:08] exit 0 after 0 s\n"}
+,{"stream_name":"stdout","time":10.447935957,"data":"\n"}
+,{"stream_name":"stdout","time":10.447941339,"data":"[21:15:08] $ /usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt\n"}
+,{"stream_name":"stdout","time":15.594836682,"data":"[21:15:13] exit 0 after 5 s\n"}
+,{"stream_name":"stdout","time":15.594880596,"data":"\n"}
+,{"stream_name":"stdout","time":15.594885719,"data":"[21:15:13] $ /usr/bin/python3 -m pip install -q -r requirements-eval.txt\n"}
+,{"stream_name":"stdout","time":52.219393117,"data":"[21:15:50] exit 0 after 37 s\n"}
+,{"stream_name":"stdout","time":52.219444445,"data":"\n"}
+,{"stream_name":"stdout","time":52.219450534,"data":"[21:15:50] $ /usr/bin/python3 -m pip freeze | grep -i -E '^(torch|lm.eval|datasets|tokenizers|numpy)' | tee /kaggle/working/versions.txt\n"}
+,{"stream_name":"stdout","time":53.208830777,"data":"datasets==5.0.1\n"}
+,{"stream_name":"stdout","time":53.208856457,"data":"lm_eval @ git+https://github.com/EleutherAI/lm-evaluation-harness.git@d6de81643928d653435c431bae19945d41d32520\n"}
+,{"stream_name":"stdout","time":53.208862702,"data":"numpy==2.1.3\n"}
+,{"stream_name":"stdout","time":53.208867764,"data":"tokenizers==0.23.3\n"}
+,{"stream_name":"stdout","time":53.208872498,"data":"torch==2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":53.208876796,"data":"torchao==0.10.0\n"}
+,{"stream_name":"stdout","time":53.208887516,"data":"torchaudio==2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":53.208890674,"data":"torchcodec==0.11.0+cu130\n"}
+,{"stream_name":"stdout","time":53.208893828,"data":"torchdata==0.11.0\n"}
+,{"stream_name":"stdout","time":53.20889657,"data":"torchinfo==1.8.0\n"}
+,{"stream_name":"stdout","time":53.208899287,"data":"torchmetrics==1.9.0\n"}
+,{"stream_name":"stdout","time":53.20890212,"data":"torchsummary==1.5.1\n"}
+,{"stream_name":"stdout","time":53.208904854,"data":"torchtune==0.6.1\n"}
+,{"stream_name":"stdout","time":53.208907708,"data":"torchvision==0.26.0+cu130\n"}
+,{"stream_name":"stdout","time":53.209683998,"data":"[21:15:51] exit 0 after 1 s\n"}
+,{"stream_name":"stdout","time":53.209702722,"data":"\n"}
+,{"stream_name":"stdout","time":53.209707487,"data":"[21:15:51] $ /usr/bin/python3 -c \"import torch; assert torch.cuda.is_available(), 'no CUDA GPU'; print('GPU:', torch.cuda.get_device_name(0))\"\n"}
+,{"stream_name":"stdout","time":60.80300025,"data":"GPU: Tesla T4\n"}
+,{"stream_name":"stdout","time":63.69630763,"data":"[21:16:01] exit 0 after 10 s\n"}
+,{"stream_name":"stdout","time":63.696340078,"data":"\n"}
+,{"stream_name":"stdout","time":63.69717856,"data":"[21:16:01] $ /usr/bin/python3 -m unittest discover -s tests -p test_evaluate.py -v\n"}
+,{"stream_name":"stderr","time":74.892633264,"data":"test_defaults_are_the_reference_settings (test_evaluate.EvaluatePrecisionTests.test_defaults_are_the_reference_settings) ... ok\n"}
+,{"stream_name":"stderr","time":74.892831246,"data":"test_explicit_settings_for_other_gpus (test_evaluate.EvaluatePrecisionTests.test_explicit_settings_for_other_gpus) ... ok\n"}
+,{"stream_name":"stderr","time":75.288835635,"data":"test_impossible_combinations_are_rejected_before_loading (test_evaluate.EvaluatePrecisionTests.test_impossible_combinations_are_rejected_before_loading) ... ERROR\n"}
+,{"stream_name":"stderr","time":75.910843288,"data":"test_scores_match_the_model_and_dtype_reaches_autocast (test_evaluate.EvaluatePrecisionTests.test_scores_match_the_model_and_dtype_reaches_autocast) ... FAIL\n"}
+,{"stream_name":"stderr","time":75.921934043,"data":"\n"}
+,{"stream_name":"stderr","time":75.921956426,"data":"======================================================================\n"}
+,{"stream_name":"stderr","time":75.921960412,"data":"ERROR: test_impossible_combinations_are_rejected_before_loading (test_evaluate.EvaluatePrecisionTests.test_impossible_combinations_are_rejected_before_loading)\n"}
+,{"stream_name":"stderr","time":75.921978919,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":75.922378622,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":75.922395772,"data":"  File \"/tmp/miniple-challenge/tests/test_evaluate.py\", line 58, in test_impossible_combinations_are_rejected_before_loading\n"}
+,{"stream_name":"stderr","time":75.9224,"data":"    E.main([\"--checkpoint\", \"missing.pt\", \"--data-dir\", str(TOKENIZER_DIR), \"--attn\", \"flash\"])\n"}
+,{"stream_name":"stderr","time":75.92240384,"data":"    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":75.922407896,"data":"  File \"/tmp/miniple-challenge/scripts/evaluate.py\", line 157, in main\n"}
+,{"stream_name":"stderr","time":75.922411228,"data":"    model = MiniPLEHarness(args.checkpoint, args.data_dir, args.batch_size, args.attn, args.dtype)\n"}
+,{"stream_name":"stderr","time":75.922426436,"data":"  File \"/tmp/miniple-challenge/scripts/evaluate.py\", line 60, in __init__\n"}
+,{"stream_name":"stderr","time":75.922429937,"data":"    state = torch.load(checkpoint, map_location=\"cpu\", weights_only=False)\n"}
+,{"stream_name":"stderr","time":75.92243329,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/serialization.py\", line 1530, in load\n"}
+,{"stream_name":"stderr","time":75.922437157,"data":"    with _open_file_like(f, \"rb\") as opened_file:\n"}
+,{"stream_name":"stderr","time":75.922440993,"data":"         ~~~~~~~~~~~~~~~^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":75.922444613,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/serialization.py\", line 795, in _open_file_like\n"}
+,{"stream_name":"stderr","time":75.922448613,"data":"    return _open_file(name_or_buffer, mode)\n"}
+,{"stream_name":"stderr","time":75.922452235,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/serialization.py\", line 776, in __init__\n"}
+,{"stream_name":"stderr","time":75.922456469,"data":"    super().__init__(open(name, mode))  # noqa: SIM115\n"}
+,{"stream_name":"stderr","time":75.922460148,"data":"                     ~~~~^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":75.922464248,"data":"FileNotFoundError: [Errno 2] No such file or directory: 'missing.pt'\n"}
+,{"stream_name":"stderr","time":75.922468167,"data":"\n"}
+,{"stream_name":"stderr","time":75.922472203,"data":"======================================================================\n"}
+,{"stream_name":"stderr","time":75.922475881,"data":"FAIL: test_scores_match_the_model_and_dtype_reaches_autocast (test_evaluate.EvaluatePrecisionTests.test_scores_match_the_model_and_dtype_reaches_autocast)\n"}
+,{"stream_name":"stderr","time":75.92248015,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":75.922483916,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":75.922487662,"data":"  File \"/tmp/miniple-challenge/tests/test_evaluate.py\", line 74, in test_scores_match_the_model_and_dtype_reaches_autocast\n"}
+,{"stream_name":"stderr","time":75.922491645,"data":"    self.assertEqual((default.attn_backend, default.autocast_dtype), (\"sdpa\", None))\n"}
+,{"stream_name":"stderr","time":75.92250323,"data":"    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":75.922516368,"data":"AssertionError: Tuples differ: ('flash', torch.bfloat16) != ('sdpa', None)\n"}
+,{"stream_name":"stderr","time":75.9225198,"data":"\n"}
+,{"stream_name":"stderr","time":75.922523092,"data":"First differing element 0:\n"}
+,{"stream_name":"stderr","time":75.922527963,"data":"'flash'\n"}
+,{"stream_name":"stderr","time":75.922531183,"data":"'sdpa'\n"}
+,{"stream_name":"stderr","time":75.922534135,"data":"\n"}
+,{"stream_name":"stderr","time":75.922537527,"data":"- ('flash', torch.bfloat16)\n"}
+,{"stream_name":"stderr","time":75.92254133,"data":"+ ('sdpa', None)\n"}
+,{"stream_name":"stderr","time":75.922545348,"data":"\n"}
+,{"stream_name":"stderr","time":75.922563465,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":75.922566967,"data":"Ran 4 tests in 5.344s\n"}
+,{"stream_name":"stderr","time":75.922570131,"data":"\n"}
+,{"stream_name":"stderr","time":75.922573272,"data":"FAILED (failures=1, errors=1)\n"}
+,{"stream_name":"stdout","time":76.983856236,"data":"[21:16:14] exit 1 after 13 s\n"}
+,{"stream_name":"stderr","time":76.9840016,"data":"FAILED (1): /usr/bin/python3 -m unittest discover -s tests -p test_evaluate.py -v\n"}
+,{"stream_name":"stderr","time":79.158698904,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":79.158728104,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":79.413416391,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":79.413444598,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":80.334917055,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":81.360917615,"data":"[NbConvertApp] Writing 292913 bytes to __results__.html\n"}
+]

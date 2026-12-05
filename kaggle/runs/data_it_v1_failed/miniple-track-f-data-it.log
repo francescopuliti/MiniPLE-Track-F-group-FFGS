@@ -1,0 +1,40 @@
+[{"stream_name":"stdout","time":12.018815036,"data":"\n"}
+,{"stream_name":"stdout","time":12.018946549,"data":"$ df -h /tmp /kaggle/working | cat\n"}
+,{"stream_name":"stdout","time":12.046997894,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":12.047028892,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":12.047032503,"data":"/dev/loop2       20G  120K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":12.047753818,"data":"\n"}
+,{"stream_name":"stdout","time":12.047776763,"data":"$ free -g | cat\n"}
+,{"stream_name":"stdout","time":12.091004979,"data":"               total        used        free      shared  buff/cache   available\n"}
+,{"stream_name":"stdout","time":12.091041535,"data":"Mem:              31           0          26           0           4          30\n"}
+,{"stream_name":"stdout","time":12.091046658,"data":"Swap:              0           0           0\n"}
+,{"stream_name":"stdout","time":12.093878571,"data":"\n"}
+,{"stream_name":"stdout","time":12.093906698,"data":"$ grep -v -E '^torch' requirements.txt \u003e /tmp/requirements_no_torch.txt\n"}
+,{"stream_name":"stdout","time":12.105737048,"data":"\n"}
+,{"stream_name":"stdout","time":12.105762033,"data":"$ /usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt\n"}
+,{"stream_name":"stdout","time":19.979512039,"data":"\n"}
+,{"stream_name":"stdout","time":19.979549856,"data":"$ /usr/bin/python3 -m unittest tests.test_prepare_italian_data -v\n"}
+,{"stream_name":"stderr","time":20.142839126,"data":"test_prepare_italian_data (unittest.loader._FailedTest.test_prepare_italian_data) ... ERROR\n"}
+,{"stream_name":"stderr","time":20.142906164,"data":"\n"}
+,{"stream_name":"stderr","time":20.142923414,"data":"======================================================================\n"}
+,{"stream_name":"stderr","time":20.142927745,"data":"ERROR: test_prepare_italian_data (unittest.loader._FailedTest.test_prepare_italian_data)\n"}
+,{"stream_name":"stderr","time":20.142931332,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":20.14293489,"data":"ImportError: Failed to import test module: test_prepare_italian_data\n"}
+,{"stream_name":"stderr","time":20.142938749,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":20.142942384,"data":"  File \"/usr/lib/python3.13/unittest/loader.py\", line 141, in loadTestsFromName\n"}
+,{"stream_name":"stderr","time":20.142946332,"data":"    module = __import__(module_name)\n"}
+,{"stream_name":"stderr","time":20.142949769,"data":"ModuleNotFoundError: No module named 'tests.test_prepare_italian_data'\n"}
+,{"stream_name":"stderr","time":20.14295344,"data":"\n"}
+,{"stream_name":"stderr","time":20.1429565,"data":"\n"}
+,{"stream_name":"stderr","time":20.142963902,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":20.142967658,"data":"Ran 1 test in 0.000s\n"}
+,{"stream_name":"stderr","time":20.142971005,"data":"\n"}
+,{"stream_name":"stderr","time":20.142974454,"data":"FAILED (errors=1)\n"}
+,{"stream_name":"stderr","time":20.174243236,"data":"FAILED (1): /usr/bin/python3 -m unittest tests.test_prepare_italian_data -v\n"}
+,{"stream_name":"stderr","time":23.150938001,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":23.15097766,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":23.590851183,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":23.590899136,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":24.848966001,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":26.413186556,"data":"[NbConvertApp] Writing 291355 bytes to __results__.html\n"}
+]

@@ -1,0 +1,16 @@
+# MiniPLE Track F working folder: code, notebook sources, run records and the progress diary.
+# Never versioned: data, checkpoints, caches, environments, credentials.
+.DS_Store
+__pycache__/
+*.py[cod]
+*.pt
+*.bin
+*.zip
+.venv/
+venv*/
+# Credentials (Kaggle token and config) must never be stored here.
+.kaggle/
+kaggle_cfg/
+.kaggle_token
+access_token
+kaggle.json

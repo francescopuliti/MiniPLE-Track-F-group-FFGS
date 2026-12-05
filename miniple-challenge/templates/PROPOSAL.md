@@ -17,7 +17,7 @@
   - Held fixed: starting weights, fresh optimizer and its settings, total token budget, learning-rate schedule, batch geometry, the Italian document order (B reads a prefix of the same Italian stream as A), replay composition, seed 1337, evaluation protocol, hardware and precision.
 - Parameters: total / trainable / active / auxiliary; expected peak VRAM:
   - Parameters: 146,496,016 total = trainable = active; no auxiliary heads or experts; architecture unchanged.
-  - Expected peak VRAM: the reference training used 19.25 GiB on the RTX 3090 (micro-batch 20, full softmax, BF16, FlashAttention), and we keep the same model and batch. On the Kaggle T4 (16 GB) we use a smaller micro-batch with more gradient accumulation and the same tokens per update. Exact values will be measured in the smoke test.
+  - Expected peak VRAM: the reference training used 19.25 GiB on the RTX 3090 (micro-batch 20, full softmax, BF16, FlashAttention), and we keep the same model and batch. On the Kaggle T4 (16 GB) we use a smaller micro-batch with more gradient accumulation and the same tokens per update. Measured in the smoke test: micro-batch 5 (16 micro-batches per update) peaks at 13.5 GiB; micro-batch 8 or more runs out of memory.
 - Starting seed or checkpoint SHA256 and inherited training budget:
   - Starting checkpoint: `baselines/50b/final_l3_mix.pt`, SHA256 `957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898`.
   - Inherited budget: 49,999,872,000 English training tokens, ending with LR = 0.
@@ -66,7 +66,7 @@
     | Evaluations, including the 50B re-measurement | — | — | ~2–3 |
     | **Total** | | | **~44–52 GPU-hours** |
 
-  - Kaggle T4: about 0.5 GPU-hours used so far, plus about 1.9 CPU-hours for corpus preparation. Planned smoke test and pilot: ≤ 7 GPU-hours.
+  - Kaggle T4: about 0.8 GPU-hours used so far (smoke test included), plus about 1.9 CPU-hours for corpus preparation. Planned pilot: about 5–6 GPU-hours.
 - Pilot, correctness check, and ablation:
   - Correctness checks: CPU unit tests on a tiny model, before any GPU run. They check that:
     - the loaded weights are identical to the 50B and the optimizer state is fresh;
@@ -75,8 +75,12 @@
     - the LR schedule has the intended shape at warmup, constant and decay boundaries;
     - stopping and resuming gives the same result as an uninterrupted run;
     - token accounting is correct.
-  - Smoke test: about 10 minutes on Kaggle. It runs end-to-end, keeps the loss finite in fp16, saves and resumes, and measures throughput and memory.
-  - Pilot on Kaggle T4: about 30M tokens per setting (10M warmup, 14M constant, 6M decay), about 70 minutes each. Every pilot run includes the decay, so that different peak LRs are compared fairly.
+  - Smoke test (done on 5 December, 23 minutes on a Kaggle T4 after a queue of about 8.5 hours): 24 updates on the real 50B with 20% replay and ½× peak LR.
+    - Micro-batch 5 fits (13.5 GiB peak); throughput about 6,700 tokens/s; fp16 skipped no update and the loss stayed finite.
+    - The mixture was exact (64/8/4/4 sequences per update) and the LR followed the planned warmup, constant and decay shape.
+    - Resuming from the update-20 checkpoint read the same data and matched the uninterrupted run: evaluations equal to 4 decimals, weights within 0.0002 (GPU non-determinism; on CPU the match is exact).
+    - Branching from a stable checkpoint gave the intended decay to the new endpoint.
+  - Pilot on Kaggle T4: about 30M tokens per setting (10M warmup, 14M constant, 6M decay), about 75 minutes each at the measured speed. Every pilot run includes the decay, so that different peak LRs are compared fairly.
     - Three peak LRs with 20% replay, to choose the LR.
     - Then a first look at 0% against 20% at the chosen LR.
     - The pilot selects settings only. It is too short to predict final values.
@@ -133,7 +137,7 @@
 | eval_before (Kaggle T4) | 50B before adaptation: Italian dev + English validation | — | eval only | 0.26 T4 | Done: Italian CE 4.2211 / 2.2154 bpb; English CE 2.7964 | Starting point recorded |
 | bench_before v1–v2 (Kaggle T4) | 4 English benchmarks on the 50B | — | eval only | 0.04 T4 | Stopped by tests: v1 test assumed no GPU; v2 Kaggle served stale code | Fix test; check code hashes in the notebook |
 | bench_before v3 (Kaggle T4) | 4 English benchmarks on the 50B | — | eval only | 0.12 T4 | Done: within 0.0033 of the 3090 reference | T4 trusted for development |
-| smoke test (Kaggle T4) | Adaptation script runs end-to-end | 1337 | ~1–2M | ~0.2 T4 | Planned | Measure throughput and memory |
+| smoke test (Kaggle T4) | Adaptation script runs end-to-end | 1337 | 3.9M (+ resume and branch) | 0.4 T4 | Done: micro-batch 5 at 13.5 GiB; ~6,700 tok/s; no fp16 skips; resume and branch as planned | Pilot with micro-batch 5 (~75 min per run) |
 | pilot (Kaggle T4) | Peak LR: 1, ½, ¼ × the 50B peak (20% replay); then 0% vs 20% | 1337 | ~30M each | ~5 T4 | Planned | Fix the peak LR |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |

@@ -121,7 +121,8 @@ s += [P("Avanzamento step by step", title),
       bullets([
           "<b>I numeri da consegnare si misurano solo sulla RTX 3090 a noleggio.</b> Le prove su altre schede "
           "(Kaggle, Mac) sono ammesse dalle regole, ma vanno annotate con scheda e impostazioni e tenute "
-          "separate dai risultati finali.",
+          "separate dai risultati finali. <b>Il professore ha confermato</b> che le prove sulla T4 vanno bene, "
+          "purché i risultati finali siano fatti su una 3090.",
           "<b>La versione di riferimento del codice è quella sul Mac.</b> Kaggle ne riceve una copia; ogni "
           "modifica si fa prima in locale.",
           "<b>La parte di test dei dati si usa una sola volta</b>, alla fine. Durante il lavoro si usa il dev.",
@@ -469,7 +470,8 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
       table([["Controllo", "Risultato", "Che cosa vuol dire"],
              ["Grandezza dei blocchi", "5 sequenze per blocco (16 blocchi per aggiornamento); 8 o più non "
               "entrano", "Sulla T4 (14,6 GB) si lavora a pezzi piccoli; i dati restano identici alla 3090"],
-             ["Memoria", "13,5 GB al massimo", "Circa 1 GB di margine"],
+             ["Memoria", "13,5 GB al massimo (memoria usata)", "Il margine reale è un po' meno di 1 GB: la memoria "
+              "riservata (sempre un po' di più) non era misurata; dal pilota sì"],
              ["Velocità", "circa 6.700 token al secondo", "Una prova del pilota (30 milioni) dura circa "
               "75 minuti; una run completa da 3 miliardi sulla T4 circa 124 ore"],
              ["Precisione fp16", "0 aggiornamenti saltati, loss sempre valida", "La T4 regge l'addestramento"],
@@ -553,7 +555,7 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
              ["<i>scripts/evaluate.py</i>", "modificato", "opzioni <i>--attn</i> e <i>--dtype</i> per i benchmark "
               "su qualsiasi scheda; default invariati", "5 test"],
              ["<i>adapt_italian.py</i>", "nuovo", "fa ripartire il 50B sull'italiano con la quota di inglese "
-              "scelta (decisioni 1–5 del passo 3)", "9 test"],
+              "scelta (decisioni 1–5 del passo 3)", "10 test"],
              ["<i>docs/SETUP.md</i>", "modificato", "due righe che spiegano le nuove opzioni", "—"],
              ["<i>templates/PROPOSAL.md</i>", "compilato", "la proposta dell'esperimento per il professore", "—"]],
             [50, 26, 70, 24]),
@@ -639,7 +641,11 @@ s += [P("Glossario", h1),
                                      "esecuzioni con comandi esatti e sorgente del notebook, script di caricamento "
                                      "che accetta solo codice salvato. Proposta: cartelle delle esecuzioni nel "
                                      "registro, articoli citati con la versione esatta, limite sulla messa a punto "
-                                     "del learning rate dichiarato. Riletta tutta la documentazione del corso."]],
+                                     "del learning rate dichiarato. Riletta tutta la documentazione del corso."],
+                 ["6 dicembre 2026", "Il professore conferma: T4 per le prove, risultati finali su 3090. Lo script "
+                                     "registra anche la memoria riservata (10 test). Proposta aggiornata: pilota "
+                                     "come deciso, strumento ufficiale per la loss inglese sulla 3090, benchmark "
+                                     "italiani nativi e controllati contro il corpus, sezione dei cambi di piano."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

@@ -260,6 +260,20 @@ def parse_args(argv=None):
     return args
 
 
+def peak_memory(device) -> dict:
+    """GPU memory peaks since the previous call, in GiB, then reset (docs/PROTOCOL.md asks for both).
+
+    peak_memory_gib: allocated by tensors. peak_reserved_gib: held by PyTorch's caching allocator
+    (always >= allocated; the GPU runs out of memory when this cannot grow). Empty off CUDA.
+    """
+    if device.type != "cuda":
+        return {}
+    stats = {"peak_memory_gib": torch.cuda.max_memory_allocated() / 2**30,
+             "peak_reserved_gib": torch.cuda.max_memory_reserved() / 2**30}
+    torch.cuda.reset_peak_memory_stats()
+    return stats
+
+
 def quick_eval(model, data, byte_lengths, args, device, dtype) -> dict:
     """Fixed Italian dev subset (CE and exact bits per byte) and the English validation."""
     dev = data[ITALIAN_DEV]
@@ -472,10 +486,7 @@ def run(args) -> dict:
             if device.type == "cuda":
                 torch.cuda.synchronize()
             elapsed = time.perf_counter() - window_start
-            extra = {}
-            if device.type == "cuda":
-                extra["peak_memory_gib"] = torch.cuda.max_memory_allocated() / 2**30
-                torch.cuda.reset_peak_memory_stats()
+            extra = peak_memory(device)
             tok_s = window_steps * tokens_per_update / max(elapsed, 1e-9)
             log_metrics(args.out_dir, "train", step=done, tokens=done * tokens_per_update,
                         tokens_by_source=mixture.tokens_read(), loss=window_loss / window_steps,
@@ -486,7 +497,8 @@ def run(args) -> dict:
                         **extra, **optimizer.diagnostics())
             print(f"update {done:6d}/{end_steps} | {done * tokens_per_update / 1e6:8.1f}M tok | "
                   f"loss {window_loss / window_steps:.4f} | lr x{factor:.3f} | grad {grad_norm:.2f} | "
-                  f"{tok_s:,.0f} tok/s" + (f" | {extra['peak_memory_gib']:.2f} GiB" if extra else ""),
+                  f"{tok_s:,.0f} tok/s" + (f" | {extra['peak_memory_gib']:.2f} GiB allocated, "
+                                           f"{extra['peak_reserved_gib']:.2f} GiB reserved" if extra else ""),
                   flush=True)
             window_loss, window_steps, window_start = 0.0, 0, time.perf_counter()
         if done % args.eval_interval == 0 or done == end_steps:

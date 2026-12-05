@@ -330,6 +330,17 @@ class AdaptItalianTests(unittest.TestCase):
         self.assertEqual(self.events(out, "stopped")[0]["reason"], "non-finite training loss")
         self.assertFalse((out / "final.pt").exists())
 
+    def test_peak_memory_reports_allocated_and_reserved(self):
+        # No GPU needed: the CUDA memory counters are simulated.
+        gib = 2**30
+        with patch.object(torch.cuda, "max_memory_allocated", return_value=13 * gib), \
+                patch.object(torch.cuda, "max_memory_reserved", return_value=14 * gib), \
+                patch.object(torch.cuda, "reset_peak_memory_stats") as reset:
+            stats = A.peak_memory(torch.device("cuda"))
+        self.assertEqual(stats, {"peak_memory_gib": 13.0, "peak_reserved_gib": 14.0})
+        reset.assert_called_once()  # each logged window has its own peak
+        self.assertEqual(A.peak_memory(torch.device("cpu")), {})
+
 
 if __name__ == "__main__":
     unittest.main()

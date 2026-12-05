@@ -105,39 +105,43 @@
   - Italian benchmarks: a fixed set from ItaEval / Evalita-LLM with original prompts and metrics. The list will be fixed and documented before the final runs.
   - The report will also include representative Italian errors.
 - Primary references and code revisions:
-  - Course repository `spindro/miniple-challenge`, upstream `main` at `99aa2da1d9`.
+  - Course repository `spindro/miniple-challenge`, upstream `main` at `99aa2da1d91f8873be886a2662cdc4d8d21f2547`.
   - Our changes:
     - new `prepare_italian_data.py`;
     - new `scripts/evaluate_loss_it.py`;
-    - `scripts/evaluate.py` with new `--attn/--dtype` options (defaults unchanged);
-    - a planned new adaptation script that reuses `train.py` without modifying it;
+    - `scripts/evaluate.py` with new `--attn/--dtype` options (defaults unchanged), and a note in `docs/SETUP.md`;
+    - new `adapt_italian.py`, which reuses `train.py` functions without modifying `train.py`;
     - tests for each change.
+  - Code versions: our working folder is a local git repository whose first commit is the unmodified upstream tree (tag `upstream-99aa2da`). Every code version uploaded to Kaggle is a tagged commit (`kaggle-code-v1` … `kaggle-code-v5`), verified file by file against the Kaggle dataset. `git diff upstream-99aa2da <tag>` gives the exact patch at any point.
   - References:
-    - Ibrahim et al., *Simple and Scalable Strategies to Continually Pre-train Large Language Models*, arXiv:2403.08763 (re-warming, re-decaying and replay);
-    - FineWeb2 dataset card at the pinned revision;
-    - Ultra-FineWeb and Ultra-FineWeb-L3 dataset cards at the pinned revisions;
-    - the ItaEval / TweetyIta paper for Italian evaluation.
+    - Ibrahim et al., *Simple and Scalable Strategies to Continually Pre-train Large Language Models*, arXiv:2403.08763v4 (4 September 2024): LR re-warming, LR re-decaying and replay of previous data, including an English → German shift;
+    - FineWeb2 (`HuggingFaceFW/fineweb-2`, config `ita_Latn`) dataset card at revision `af9c13333eb981300149d5ca60a8e9d659b276b9`;
+    - Ultra-FineWeb (`openbmb/Ultra-FineWeb`) at revision `02c85641e3d19a854be2e09139c25adaa9518063` and Ultra-FineWeb-L3 (`openbmb/Ultra-FineWeb-L3`) at revision `bc3b1ba986fcaef6871b9790a413b16267c2de0f`, as pinned in `baselines/3b/`;
+    - Attanasio et al., *ItaEval and TweetyIta: A New Extensive Benchmark and Efficiency-First Language Model for Italian*, CLiC-it 2024 (Pisa, 4–6 December 2024), code at `github.com/RiTA-nlp/ita-eval`. The code revision will be pinned when the Italian benchmarks are chosen.
 - Known risks or uncertainties:
   - Each arm is run with a single seed, so results are preliminary and small differences may be noise.
   - The tokenizer is inefficient on Italian: 3B tokens are only about 1.26B Italian words, and the 2,048-token context holds about 860 Italian words.
   - The pilot is short (about 1% of a final run) and cannot predict final values.
   - fp16 on the T4 may overflow in training (mitigated by the gradient scaler).
-  - Time estimates are not yet measured for our script.
+  - RTX 3090 time estimates are extrapolated from the reference throughput; our script was measured only on the T4 (about 6,700 tokens/s).
   - The replay data overlaps the 50B's own training sources.
+  - Tuning budget: the peak LR is selected once, in the pilot with 20% replay, and then used for every arm, including the 0% control. All arms therefore share one tuning budget instead of each arm being tuned separately. This is a deliberate simplification: the LR is fixed before the final runs and is not a setting given to one arm only. It is reported as a limitation.
   - The Italian benchmarks are not yet chosen.
   - Cost depends on rental prices and availability.
 
 ## Experiment ledger
 
+Each row names its record folder in the Track F working repository: `kaggle/runs/<record>/RUN.md` holds the purpose, the code version (git tag), the exact commands with exit codes and durations, the inputs with their hashes, the result and the decision. `notebook_source.py` in the same folder holds the exact notebook code that ran. All rows so far are development runs (Kaggle T4 or CPU).
+
 | Run | Change / hypothesis | Seed | Tokens | GPU-hours | Result / status | Next decision |
 |---|---|---:|---:|---:|---|---|
-| setup (Kaggle T4) | Environment check, 50B English validation CE | — | eval only | 0.02 T4 | Done: 51/51 tests; CE fp16 2.79636 / fp32 2.79629 | Use T4 with fp16 + sdpa for development |
-| data_it v1 (Kaggle CPU) | Italian corpus preparation | 1337 | — | CPU | Failed: a `tests` package on Kaggle shadowed the repo tests | Discover tests by path |
-| data_it v2 (Kaggle CPU) | Italian corpus preparation | 1337 | 3.0B / 5.0M / 5.0M | 1.92 CPU | Done: hashes verified; dev/test identical to the Mac trial | Corpus frozen |
-| eval_before (Kaggle T4) | 50B before adaptation: Italian dev + English validation | — | eval only | 0.26 T4 | Done: Italian CE 4.2211 / 2.2154 bpb; English CE 2.7964 | Starting point recorded |
-| bench_before v1–v2 (Kaggle T4) | 4 English benchmarks on the 50B | — | eval only | 0.04 T4 | Stopped by tests: v1 test assumed no GPU; v2 Kaggle served stale code | Fix test; check code hashes in the notebook |
-| bench_before v3 (Kaggle T4) | 4 English benchmarks on the 50B | — | eval only | 0.12 T4 | Done: within 0.0033 of the 3090 reference | T4 trusted for development |
-| smoke test (Kaggle T4) | Adaptation script runs end-to-end | 1337 | 3.9M (+ resume and branch) | 0.4 T4 | Done: micro-batch 5 at 13.5 GiB; ~6,700 tok/s; no fp16 skips; resume and branch as planned | Pilot with micro-batch 5 (~75 min per run) |
+| setup (Kaggle T4), `setup_v1` | Environment check, 50B English validation CE | — | eval only | 0.02 T4 | Done: 51/51 tests; CE fp16 2.79636 / fp32 2.79629 | Use T4 with fp16 + sdpa for development |
+| data_it v1 (Kaggle CPU), `data_it_v1_failed` | Italian corpus preparation | 1337 | — | CPU | Failed: a `tests` package on Kaggle shadowed the repo tests | Discover tests by path |
+| data_it v2 (Kaggle CPU), `data_it_v2` | Italian corpus preparation | 1337 | 3.0B / 5.0M / 5.0M | 1.92 CPU | Done: hashes verified; dev/test identical to the Mac trial | Corpus frozen |
+| eval_before (Kaggle T4), `eval_before_v1` | 50B before adaptation: Italian dev + English validation | — | eval only | 0.26 T4 | Done: Italian CE 4.2211 / 2.2154 bpb; English CE 2.7964 | Starting point recorded |
+| bench_before v1–v2 (Kaggle T4), `bench_before_v1`, `bench_before_v2` | 4 English benchmarks on the 50B | — | eval only | 0.04 T4 | Stopped by tests: v1 test assumed no GPU; v2 Kaggle served stale code | Fix test; check code hashes in the notebook |
+| bench_before v3 (Kaggle T4), `bench_before_v3` | 4 English benchmarks on the 50B | — | eval only | 0.12 T4 | Done: within 0.0033 of the 3090 reference | T4 trusted for development |
+| smoke test (Kaggle T4), `smoke_adapt_v1` | Adaptation script runs end-to-end | 1337 | 3.9M (+ resume and branch) | 0.4 T4 | Done: micro-batch 5 at 13.5 GiB; ~6,700 tok/s; no fp16 skips; resume and branch as planned | Pilot with micro-batch 5 (~75 min per run) |
 | pilot (Kaggle T4) | Peak LR: 1, ½, ¼ × the 50B peak (20% replay); then 0% vs 20% | 1337 | ~30M each | ~5 T4 | Planned | Fix the peak LR |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |

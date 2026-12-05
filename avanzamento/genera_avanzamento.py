@@ -529,6 +529,10 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "Test corretto e provato anche simulando una GPU; aggiunto un test che usa la GPU vera"],
              ["Benchmark, 2° tentativo fermato dai test", "Kaggle ha dato al notebook la versione precedente "
               "del codice, appena caricata", "Il notebook controlla le impronte del codice prima di partire"],
+             ["Mancava la storia del codice (scoperto il 6 dicembre)", "La cartella non era sotto controllo "
+              "di versione; nel registro mancavano comandi e versione del codice, richiesti dal corso", "Archivio "
+              "git ricostruito e verificato file per file con Kaggle; una scheda per esecuzione; si carica su "
+              "Kaggle solo codice salvato"],
              ["Un notebook lanciato senza il via del gruppo", "Il prossimo passo era stato indicato, ma non "
               "autorizzato", "Ogni esecuzione parte solo dopo un sì esplicito"],
              ["Prova di funzionamento in coda per 8 ore e mezza", "Le T4 gratuite erano tutte occupate (sabato "
@@ -560,10 +564,14 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
       KeepTogether([P("Dove trovare le cose", h1),
       table([["Che cosa", "Dove"],
              ["Codice (versione di riferimento)", "<i>MiniPLE-TrackF/miniple-challenge/</i> sul Mac"],
+             ["Storia del codice", "archivio git locale in <i>MiniPLE-TrackF/</i>: etichetta <i>upstream-99aa2da</i> "
+              "= codice del corso; <i>kaggle-code-v1…v5</i> = ogni versione caricata su Kaggle; dal pilota "
+              "<i>run/&lt;nome&gt;</i> per ogni lancio"],
              ["Notebook Kaggle (sorgenti)", "<i>MiniPLE-TrackF/kaggle/</i>: <i>setup</i>, <i>data_it</i> (corpus), "
-              "<i>eval_before</i> (loss), <i>bench_before</i> (benchmark)"],
+              "<i>eval_before</i> (loss), <i>bench_before</i> (benchmark), <i>smoke_adapt</i> (prova)"],
              ["Log e risultati di ogni esecuzione", "<i>MiniPLE-TrackF/kaggle/runs/</i>, una cartella per "
-              "tentativo, compresi quelli falliti"],
+              "tentativo, compresi quelli falliti, con la scheda <i>RUN.md</i> (scopo, versione del codice, "
+              "comandi esatti, risultato, decisione) e il sorgente esatto del notebook"],
              ["Corpus italiano (circa 6 GB)", "output del notebook Kaggle <i>miniple-track-f-data-it</i>"],
              ["Questo documento", "generato da <i>MiniPLE-TrackF/avanzamento/genera_avanzamento.py</i>"]],
             [55, 115])]),
@@ -625,7 +633,13 @@ s += [P("Glossario", h1),
                  ["6 dicembre 2026", "Pilota impostato: tre valori del learning rate (1×, ½×, ¼×) con le "
                                      "aggiunte a–d, senza il confronto 0% / 20%; circa 5 ore di GPU. Non ancora "
                                      "lanciato. Nuova regola: ogni scelta tracciata e codice/contesto di ogni "
-                                     "esecuzione ricostruibili."]],
+                                     "esecuzione ricostruibili."],
+                 ["6 dicembre 2026", "Tracciabilità sistemata: archivio git locale ricostruito (codice del corso + "
+                                     "le 5 versioni caricate su Kaggle, verificate file per file), schede delle 8 "
+                                     "esecuzioni con comandi esatti e sorgente del notebook, script di caricamento "
+                                     "che accetta solo codice salvato. Proposta: cartelle delle esecuzioni nel "
+                                     "registro, articoli citati con la versione esatta, limite sulla messa a punto "
+                                     "del learning rate dichiarato. Riletta tutta la documentazione del corso."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

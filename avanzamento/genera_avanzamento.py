@@ -645,7 +645,10 @@ s += [P("Glossario", h1),
                  ["6 dicembre 2026", "Il professore conferma: T4 per le prove, risultati finali su 3090. Lo script "
                                      "registra anche la memoria riservata (10 test). Proposta aggiornata: pilota "
                                      "come deciso, strumento ufficiale per la loss inglese sulla 3090, benchmark "
-                                     "italiani nativi e controllati contro il corpus, sezione dei cambi di piano."]],
+                                     "italiani nativi e controllati contro il corpus, sezione dei cambi di piano."],
+                 ["6 dicembre 2026", "Notebook del pilota scritto (kaggle/pilot_lr/) e provato sul Mac senza GPU "
+                                     "con 6 prove (regola di scelta e flusso completo simulato). Non ancora "
+                                     "lanciato: serve il via del gruppo."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

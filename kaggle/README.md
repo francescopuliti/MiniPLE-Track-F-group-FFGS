@@ -14,6 +14,7 @@ del report. Ogni prova va comunque segnata nel registro delle corse come "svilup
 | Notebook valutazione | `francescopuliti/miniple-track-f-eval-before` | `eval_before/` | loss italiana (dev) e inglese del 50B |
 | Notebook benchmark | `francescopuliti/miniple-track-f-bench-before` | `bench_before/` | 4 benchmark inglesi del 50B |
 | Notebook prova di funzionamento | `francescopuliti/miniple-track-f-smoke-adapt` | `smoke_adapt/` | `adapt_italian.py` sul 50B vero (avvio, ripresa, ramo) |
+| Notebook pilota | `francescopuliti/miniple-track-f-pilot-lr` | `pilot_lr/` | 3 valori del learning rate, valutazioni, scelta con la regola; `test_pilot_lr.py` lo prova sul Mac senza GPU |
 
 Le esecuzioni, con scheda, sorgente esatto del notebook e risultati, sono in [runs/](runs/README.md).
 

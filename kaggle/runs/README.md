@@ -33,6 +33,7 @@ From the pilot onwards, every launch also gets a tag `run/<folder name>`. The ta
 | [bench_before_v2](bench_before_v2/RUN.md) | 2026-12-02 | T4 | `kaggle-code-v3` (stale) | bench-before v2 | < 2 min | Failed | bench_before v1–v2 |
 | [bench_before_v3](bench_before_v3/RUN.md) | 2026-12-02 | T4 | `kaggle-code-v4` | bench-before v3 | 7 min | Done | bench_before v3 |
 | [smoke_adapt_v1](smoke_adapt_v1/RUN.md) | 2026-12-05 | T4 | `kaggle-code-v5` | smoke-adapt v1 | 23 min | Done | smoke test |
+| [pilot_lr_v1](pilot_lr_v1/RUN.md) | 2026-12-06 | T4 | `run/pilot_lr_v1` = `kaggle-code-v6` | pilot-lr v1 | ~5 h (expected) | Running | pilot |
 
 Times are from the notebook's own start and end. The Kaggle queue is not included.
 

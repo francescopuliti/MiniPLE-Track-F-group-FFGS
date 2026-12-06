@@ -155,7 +155,7 @@ Each row names its record folder in the Track F working repository: `kaggle/runs
 | bench_before v1–v2 (Kaggle T4), `bench_before_v1`, `bench_before_v2` | 4 English benchmarks on the 50B | — | eval only | 0.04 T4 | Stopped by tests: v1 test assumed no GPU; v2 Kaggle served stale code | Fix test; check code hashes in the notebook |
 | bench_before v3 (Kaggle T4), `bench_before_v3` | 4 English benchmarks on the 50B | — | eval only | 0.12 T4 | Done: within 0.0033 of the 3090 reference | T4 trusted for development |
 | smoke test (Kaggle T4), `smoke_adapt_v1` | Adaptation script runs end-to-end | 1337 | 3.9M (+ resume and branch) | 0.4 T4 | Done: micro-batch 5 at 13.5 GiB allocated; ~6,700 tok/s; no fp16 skips; resume and branch as planned | Pilot with micro-batch 5 (~75 min per run) |
-| pilot (Kaggle T4) | Peak LR: 1, ½, ¼ × the 50B peak, 20% replay; trend every 25 updates, full dev before and after the decay, English benchmarks | 1337 | ~30M each | ~5 T4 | Planned | Fix the peak LR |
+| pilot (Kaggle T4), `pilot_lr_v1` | Peak LR: 1, ½, ¼ × the 50B peak, 20% replay; trend every 25 updates, full dev before and after the decay, English benchmarks | 1337 | ~30M each | ~5 T4 | Running (launched 6 Dec 2026, 00:13 UTC; code `run/pilot_lr_v1`) | Fix the peak LR |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |
 | C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | ~4–5 each | Planned | — |

@@ -115,7 +115,7 @@ s += [P("Avanzamento step by step", title),
           "meglio è). La GPU gratuita di Kaggle (T4) riproduce i numeri della RTX 3090, quindi le prove su "
           "Kaggle sono affidabili.<br/>"
           "• <b>In corso:</b> passo 3, il codice che fa ripartire il 50B sull'italiano. Decisioni prese, "
-          "script scritto e provato con il 50B vero su Kaggle. Prossimo: il pilota (scelta del learning rate), impostazione decisa il 6 dicembre, non ancora lanciato."),
+          "script scritto e provato con il 50B vero su Kaggle. Prossimo: il pilota (scelta del learning rate), lanciato su Kaggle il 6 dicembre all'01:13 (circa 5 ore)."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -146,7 +146,7 @@ s += [P("Avanzamento step by step", title),
               FATTO + " (su Kaggle)"],
              ["3", "Codice di adattamento: 50B + optimizer nuovo + dati italiano/inglese + learning rate",
               FATTO + " (provato su Kaggle)"],
-             ["4", "Pilota corto su Kaggle", PROSSIMO + " (impostazione decisa)"],
+             ["4", "Pilota corto su Kaggle", "<b>In corso</b> (lanciato il 6 dicembre)"],
              ["5", "Scelta dei benchmark italiani", DA_FARE],
              ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, prove 10% / 40%)", DA_FARE],
              ["7", "PROPOSAL.md, report, consegna", DA_FARE]],
@@ -492,7 +492,7 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "prova di 24 aggiornamenti, non risultati. Il valore iniziale inglese (2,7964) coincide con quello "
         "misurato al passo 2: lo script misura come gli strumenti già verificati.", note),
       Spacer(1, 6),
-      KeepTogether([P("Passo 4 — Pilota (impostazione decisa il 6 dicembre, non ancora lanciato)", h2),
+      KeepTogether([P("Passo 4 — Pilota (lanciato il 6 dicembre, all'01:13)", h2),
       P("<b>A che cosa serve.</b> Fissa l'unico numero che non ereditiamo dal 50B: il valore massimo del "
         "learning rate, che poi entra in tutte le prove sulla 3090 (circa 45–50 ore a pagamento). Serve anche "
         "da assicurazione: se un valore fa crollare l'inglese lo scopriamo con ore gratuite di Kaggle. "
@@ -648,7 +648,12 @@ s += [P("Glossario", h1),
                                      "italiani nativi e controllati contro il corpus, sezione dei cambi di piano."],
                  ["6 dicembre 2026", "Notebook del pilota scritto (kaggle/pilot_lr/) e provato sul Mac senza GPU "
                                      "con 6 prove (regola di scelta e flusso completo simulato). Non ancora "
-                                     "lanciato: serve il via del gruppo."]],
+                                     "lanciato: serve il via del gruppo."],
+                 ["6 dicembre 2026", "Nomi del gruppo nella proposta (Francesco Puliti, Sara Marini); la proposta "
+                                     "non viene caricata su Kaggle (dati personali). Nuovo token Kaggle. Controlli "
+                                     "finali passati (77 test, nessun segreto nell'archivio). Codice caricato come "
+                                     "versione 6 e verificato; pilota lanciato all'01:13 senza coda (etichetta "
+                                     "run/pilot_lr_v1)."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

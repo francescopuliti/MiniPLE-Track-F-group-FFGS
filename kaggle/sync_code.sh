@@ -8,7 +8,8 @@
 # Traceability rules (since 6 December 2026):
 #   - only committed code is uploaded: the script refuses if miniple-challenge/ has uncommitted changes;
 #   - the upload is exactly `git archive HEAD miniple-challenge` plus CODE_VERSION.txt (commit, tag, date),
-#     which every notebook copies into its report;
+#     which every notebook copies into its report, minus templates/PROPOSAL.md: it holds the team's names
+#     and student IDs, which stay off Kaggle (no notebook needs it);
 #   - after a successful upload the commit is tagged kaggle-code-vN (N = Kaggle dataset version).
 #     If a version was ever created outside this script, fix N by hand before tagging.
 set -euo pipefail
@@ -36,12 +37,13 @@ fi
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 # Code, docs and frozen references exactly as committed (data, runs and checkpoints are not tracked).
-git archive "$COMMIT" miniple-challenge | tar -x -C "$STAGE"
+git archive "$COMMIT" miniple-challenge ':(exclude)miniple-challenge/templates/PROPOSAL.md' | tar -x -C "$STAGE"
 cat > "$STAGE/miniple-challenge/CODE_VERSION.txt" <<EOF
 commit $COMMIT
 tag $TAG
 uploaded_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)
 message $MESSAGE
+excluded templates/PROPOSAL.md (personal data)
 EOF
 cat > "$STAGE/dataset-metadata.json" <<EOF
 {"title": "MiniPLE Track F code", "id": "$DATASET_ID", "licenses": [{"name": "other"}]}

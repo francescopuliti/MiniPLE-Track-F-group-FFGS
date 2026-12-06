@@ -1,6 +1,6 @@
 # Experiment proposal
 
-- Team / authors: [to be completed: names and student IDs]
+- Team / authors: Francesco Puliti, Sara Marini
 - Primary track (A/B/C/D/E/F; specify D objective or F starting condition): **F — Italian model, starting condition 1: continued pretraining of the supplied 50B English base model** (not scratch training, no SFT).
 - One-sentence research question: When the 50B model is adapted to Italian with a fixed budget of 3B training tokens, how much English replay (0–40% of the tokens, drawn from the 50B's final English data mixture) is needed to limit English forgetting, and how much Italian quality does it cost?
 - Hypothesis and mechanism: Continued pretraining on Italian alone reuses the model's limited capacity (146.5M parameters) for a strongly shifted distribution, so English quality degrades (catastrophic forgetting). Mixing a fixed share of the English data the model last trained on rehearses that distribution and should reduce forgetting, at the cost of fewer Italian tokens. Measurable prediction at 3B tokens: 20% replay (B) reduces the rise in English validation CE over the unmodified 50B by at least half compared with 0% replay (A), while B's Italian dev bits-per-byte is at most 2% worse than A's. The hypothesis is rejected if B's English retention is not clearly better than A's, or if B's Italian cost exceeds 2%. The thresholds are fixed before the final runs and are not changed afterwards.

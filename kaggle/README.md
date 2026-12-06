@@ -23,7 +23,7 @@ Le esecuzioni, con scheda, sorgente esatto del notebook e risultati, sono in [ru
 La cartella `MiniPLE-TrackF` è un archivio git **locale** (non caricato da nessuna parte).
 
 1. Ogni modifica approvata si salva con un commit che dice quale decisione l'ha causata.
-2. `sync_code.sh` carica su Kaggle **solo codice già salvato nei commit** (rifiuta se ci sono modifiche non salvate). Aggiunge `CODE_VERSION.txt` con il commit e mette l'etichetta `kaggle-code-vN`, dove N è la versione del dataset su Kaggle.
+2. `sync_code.sh` carica su Kaggle **solo codice già salvato nei commit** (rifiuta se ci sono modifiche non salvate). Aggiunge `CODE_VERSION.txt` con il commit e mette l'etichetta `kaggle-code-vN`, dove N è la versione del dataset su Kaggle. Non carica `templates/PROPOSAL.md`, che contiene nomi e matricole del gruppo.
 3. Ogni notebook controlla l'impronta (sha256) dei file che usa e copia `CODE_VERSION.txt` e l'elenco completo dei pacchetti (`pip freeze`) nel suo rapporto.
 4. Prima di ogni lancio: commit del notebook e etichetta `run/<nome cartella>`. Dopo l'esecuzione: cartella in `runs/` con `RUN.md` (dal modello `runs/RUN_TEMPLATE.md`) e `notebook_source.py`, riga nel registro di `PROPOSAL.md`, voce nel diario.
 

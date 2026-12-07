@@ -413,12 +413,13 @@ def build_heldout(docs: list[dict], tok: Tokenizer, out: Path, args, stats: dict
             if key in seen_text or (url and url in seen_url):
                 skipped["duplicate_within_split"] += 1
                 continue
-            if exclusions is not None and exclusions.check(doc, normalize_text(doc["text"]), "heldout_source"):
-                skipped["benchmark_match"] = skipped.get("benchmark_match", 0) + 1
-                continue
             seen_text.add(key)
             if url:
                 seen_url.add(url)
+            # After the bookkeeping: copies of an excluded document stay out too, as without the option.
+            if exclusions is not None and exclusions.check(doc, normalize_text(doc["text"]), "heldout_source"):
+                skipped["benchmark_match"] = skipped.get("benchmark_match", 0) + 1
+                continue
             yield doc
 
     stream = unique_docs()

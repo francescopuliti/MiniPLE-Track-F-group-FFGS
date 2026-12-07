@@ -339,6 +339,24 @@ class BenchmarkDecontaminationTests(PrepareFixture):
         for name in (P.TRAIN_BIN, P.DEV_BIN, P.TEST_BIN, P.DEV_INDEX, P.TEST_INDEX, P.EXCLUDED_FILE):
             self.assertEqual((out / name).read_bytes(), (again / name).read_bytes(), name)
 
+    def test_heldout_copies_of_an_excluded_document_stay_out(self):
+        order = np.random.default_rng(1337).permutation(len(self.heldout))
+        first, later = self.heldout[int(order[0])], self.heldout[int(order[1])]
+        # A page with the URL of the first dev document: a duplicate without the option, so it must stay
+        # out with it too, even if its text holds no benchmark item.
+        self.heldout[int(order[1])] = {**later, "url": first["url"]}
+        self.files[P.TEST_FILE] = write_parquet(self.root / "same_url.parquet", self.heldout, 8)
+        texts = write_items(self.root / "items.jsonl", [("x", " ".join(self.words(first["text"])[10:30]))])
+        plain, _, _ = self.run_prepare("plain")
+        checked, _, meta = self.run_prepare("checked", **{"--benchmark-texts": texts})
+        load = lambda out, name: [__import__("json").loads(l)["id"] for l in (out / name).read_text().splitlines()]
+        plain_dev, checked_dev = load(plain, P.DEV_INDEX), load(checked, P.DEV_INDEX)
+        self.assertNotIn(later["id"], plain_dev + load(plain, P.TEST_INDEX))
+        self.assertNotIn(later["id"], checked_dev + load(checked, P.TEST_INDEX))
+        kept = [i for i in plain_dev if i != first["id"]]
+        self.assertEqual(checked_dev[:len(kept)], kept)
+        self.assertEqual(meta["benchmark_decontamination"]["excluded_documents"], {"heldout_source": 1})
+
     def test_items_matching_nothing_leave_the_output_unchanged(self):
         plain, _, plain_meta = self.run_prepare("plain")
         texts = write_items(self.root / "none.jsonl", [("x", "frase inventata che non compare in nessun testo")])

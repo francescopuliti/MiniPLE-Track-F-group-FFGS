@@ -70,7 +70,9 @@ def split_documents(arr, bos):
     return [arr[s + 1:e] for s, e in zip(starts, ends)]
 
 
-class PrepareItalianDataTests(unittest.TestCase):
+class PrepareFixture(unittest.TestCase):
+    """Tiny held-out and train sources with disguised leaks; no tests of its own."""
+
     def setUp(self):
         progress = patch.object(P, "tqdm", _SilentProgress)
         progress.start()
@@ -118,7 +120,8 @@ class PrepareItalianDataTests(unittest.TestCase):
         metadata = P.prepare(P.parse_args(argv), tok, tok_path, FixtureSource(self.files))
         return out, tok, metadata
 
-    # ------------------------------------------------------------------ #
+
+class PrepareItalianDataTests(PrepareFixture):
     def test_heldout_round_trip_and_document_layout(self):
         out, tok, metadata = self.run_prepare("prep")
         bos = tok.token_to_id(P.BOS_TOKEN)
@@ -208,6 +211,157 @@ class PrepareItalianDataTests(unittest.TestCase):
             (out / "metadata.json").write_text("{}")
             with self.assertRaises(FileExistsError):
                 P.main(["--out-dir", str(out)])
+
+
+def write_items(path, items):
+    """Benchmark items in the format of scripts/collect_benchmark_texts.py."""
+    with path.open("w", encoding="utf-8") as handle:
+        for i, (name, text) in enumerate(items):
+            handle.write(__import__("json").dumps({"benchmark": name, "index": i, "text": text}) + "\n")
+    return path
+
+
+def contains(sequence, part):
+    return any(sequence[i:i + len(part)] == part for i in range(len(sequence) - len(part) + 1))
+
+
+class BenchmarkDecontaminationTests(PrepareFixture):
+    """--benchmark-texts: documents containing a benchmark item leave every split (templates/PROPOSAL.md)."""
+
+    def words(self, text):
+        return P._WORD.findall(P.normalize_text(text))
+
+    def test_match_rule_on_word_sequences(self):
+        text = self.clean[0]["text"]
+        w = self.words(text)
+        items = [
+            {"benchmark": "long", "index": 0, "text": " ".join(w[20:33])},                     # 13 shared words
+            {"benchmark": "twelve", "index": 1, "text": "zebra " + " ".join(w[40:52]) + " zebra"},  # only 12
+            {"benchmark": "short", "index": 2, "text": " ".join(w[60:63]).upper() + "!"},     # whole short item
+            {"benchmark": "scattered", "index": 3, "text": f"{w[70]} {w[72]} {w[74]}"},      # not contiguous
+            {"benchmark": "empty", "index": 4, "text": " ... "},
+        ]
+        found = P.BenchmarkSet(items, 13)
+        hits = {items[i]["benchmark"] for i in found.matches(P.normalize_text(text))}
+        self.assertIn("long", hits)
+        self.assertIn("short", hits)
+        self.assertNotIn("twelve", hits)
+        self.assertNotIn("empty", hits)
+        self.assertEqual(found.short_items, 2)
+        self.assertEqual(found.empty_items, 1)
+        if not contains(w, [w[70], w[72], w[74]]):
+            self.assertNotIn("scattered", hits)
+        # One item found in two documents: two excluded documents, one matched item.
+        exclusions = P.Exclusions(found)
+        for doc_id in ("a", "b"):
+            self.assertTrue(exclusions.check({"id": doc_id}, P.normalize_text(text), "train"))
+        self.assertFalse(exclusions.check({"id": "c"}, "testo pulito", "train"))
+        summary = exclusions.summary()
+        self.assertEqual(summary["excluded_documents"], {"train": 2})
+        self.assertEqual(summary["documents_per_benchmark"], {"long": 2, "short": 2})
+        self.assertEqual(summary["matched_items_per_benchmark"], {"long": 1, "short": 1})
+        # Case, punctuation and either apostrophe are ignored: words are \w+ on both sides.
+        apostrophe = P.BenchmarkSet([{"benchmark": "a", "index": 0, "text": "Dell'anno, PROSSIMO"}], 13)
+        self.assertEqual(apostrophe.matches(P.normalize_text("Il bilancio dell’anno prossimo")), [0])
+        self.assertEqual(apostrophe.matches(P.normalize_text("Il bilancio dell'anno prossimo.")), [0])
+        self.assertEqual(apostrophe.matches(P.normalize_text("Il bilancio dell'anno scorso.")), [])
+
+    def test_matches_agree_with_brute_force(self):
+        rng = np.random.default_rng(3)
+        vocabulary = WORDS[:12]          # small vocabulary: many accidental partial overlaps
+        docs = [" ".join(rng.choice(vocabulary, int(rng.integers(0, 60)))) for _ in range(60)]
+        items = []
+        for i in range(80):
+            if i % 2:
+                source = self.words(docs[int(rng.integers(len(docs)))])
+                start = int(rng.integers(0, max(1, len(source))))
+                part = source[start:start + int(rng.integers(1, 20))]
+            else:
+                part = list(rng.choice(vocabulary, int(rng.integers(1, 20))))
+            items.append({"benchmark": "x", "index": i, "text": " ".join(part)})
+        for n in (13, 4):
+            found = P.BenchmarkSet(items, n)
+            for text in docs:
+                w = self.words(text)
+                expected = []
+                for i, item in enumerate(items):
+                    iw = self.words(item["text"])
+                    if not iw:
+                        continue
+                    if len(iw) < n:
+                        hit = contains(w, iw)
+                    else:
+                        hit = any(contains(w, iw[j:j + n]) for j in range(len(iw) - n + 1))
+                    if hit:
+                        expected.append(i)
+                self.assertEqual(found.matches(P.normalize_text(text)), expected, (n, text))
+
+    def test_contaminated_documents_leave_every_split_and_sizes_hold(self):
+        tok = self.tokenizer(self.root)[0]
+        first_dev = self.heldout[int(np.random.default_rng(1337).permutation(len(self.heldout))[0])]
+        victim = self.clean[3]
+        texts = write_items(self.root / "items.jsonl", [
+            ("evalita_sa", " ".join(self.words(first_dev["text"])[30:50])),
+            ("xcopa_it", " ".join(self.words(victim["text"])[5:25])),
+            ("arc_challenge_it", "nessun documento contiene questa frase inventata"),
+        ])
+        victim_tokens = len(tok.encode(victim["text"], add_special_tokens=False).ids) + 1
+        out, tok, metadata = self.run_prepare(
+            "decon", **{"--benchmark-texts": texts, "--train-tokens": self.clean_tokens(tok) - victim_tokens - 1})
+
+        load = lambda name: [__import__("json").loads(l)["id"] for l in (out / name).read_text().splitlines()]
+        heldout_ids = set(load(P.DEV_INDEX)) | set(load(P.TEST_INDEX))
+        self.assertNotIn(first_dev["id"], heldout_ids)
+        for name in (P.DEV_BIN, P.TEST_BIN):
+            self.assertGreaterEqual(np.fromfile(out / name, dtype=np.uint16).size, 2000)
+
+        arr = np.fromfile(out / P.TRAIN_BIN, dtype=np.uint16)
+        self.assertEqual(arr.size, metadata["train_tokens"] + 1)
+        train_texts = [tok.decode(d.tolist(), skip_special_tokens=False)
+                       for d in split_documents(arr, tok.token_to_id(P.BOS_TOKEN))]
+        self.assertEqual(sorted(train_texts), sorted(d["text"] for d in self.clean if d is not victim))
+
+        manifest = [__import__("json").loads(l) for l in (out / P.EXCLUDED_FILE).read_text().splitlines()]
+        self.assertEqual({(r["split"], r["id"]) for r in manifest},
+                         {("heldout_source", first_dev["id"]), ("train", victim["id"])})
+        self.assertEqual(metadata["splits"]["train"]["counts"]["dropped_benchmark_match"], 1)
+        self.assertEqual(metadata["splits"]["heldout_selection"]["skipped"]["benchmark_match"], 1)
+        report = metadata["benchmark_decontamination"]
+        self.assertEqual(report["excluded_documents"], {"heldout_source": 1, "train": 1})
+        self.assertEqual(report["matched_items_per_benchmark"], {"evalita_sa": 1, "xcopa_it": 1})
+        self.assertEqual(report["benchmark_texts"]["items"], 3)
+        self.assertEqual(report["benchmark_texts"]["sha256"], hashlib.sha256(texts.read_bytes()).hexdigest())
+        self.assertEqual(report["manifest"]["sha256"],
+                         hashlib.sha256((out / P.EXCLUDED_FILE).read_bytes()).hexdigest())
+
+        again, _, _ = self.run_prepare(
+            "decon2", **{"--benchmark-texts": texts, "--train-tokens": self.clean_tokens(tok) - victim_tokens - 1})
+        for name in (P.TRAIN_BIN, P.DEV_BIN, P.TEST_BIN, P.DEV_INDEX, P.TEST_INDEX, P.EXCLUDED_FILE):
+            self.assertEqual((out / name).read_bytes(), (again / name).read_bytes(), name)
+
+    def test_items_matching_nothing_leave_the_output_unchanged(self):
+        plain, _, plain_meta = self.run_prepare("plain")
+        texts = write_items(self.root / "none.jsonl", [("x", "frase inventata che non compare in nessun testo")])
+        checked, _, checked_meta = self.run_prepare("checked", **{"--benchmark-texts": texts})
+        for name in (P.TRAIN_BIN, P.DEV_BIN, P.TEST_BIN, P.DEV_INDEX, P.TEST_INDEX):
+            self.assertEqual((plain / name).read_bytes(), (checked / name).read_bytes(), name)
+        self.assertFalse((plain / P.EXCLUDED_FILE).exists())
+        self.assertNotIn("benchmark_decontamination", plain_meta)
+        self.assertNotIn("dropped_benchmark_match", plain_meta["splits"]["train"]["counts"])
+        self.assertEqual((checked / P.EXCLUDED_FILE).read_bytes(), b"")
+        self.assertEqual(checked_meta["benchmark_decontamination"]["excluded_documents"], {})
+
+    def test_cli_rejects_missing_or_malformed_benchmark_texts(self):
+        with patch.object(P, "HubSource", side_effect=AssertionError("Hub must not be contacted")):
+            with self.assertRaises(FileNotFoundError):
+                P.main(["--out-dir", str(self.root / "cli"), "--benchmark-texts", str(self.root / "missing.jsonl")])
+        bad = self.root / "bad.jsonl"
+        bad.write_text('{"benchmark": "x", "text": "manca index"}\n')
+        with self.assertRaisesRegex(ValueError, "benchmark, index and text"):
+            P.load_benchmark_set(bad, 13)
+        (self.root / "empty.jsonl").write_text("\n")
+        with self.assertRaisesRegex(ValueError, "no benchmark items"):
+            P.load_benchmark_set(self.root / "empty.jsonl", 13)
 
 
 if __name__ == "__main__":

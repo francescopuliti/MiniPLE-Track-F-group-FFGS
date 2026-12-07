@@ -22,6 +22,15 @@ whether or not it ends up in dev/test. A train document is dropped when it has
 the same normalized text or URL as a protected document, or shares many word
 n-grams with them. Test documents are checked the same way against dev. Exact
 duplicates inside train are dropped as well.
+
+Benchmark decontamination (optional, --benchmark-texts). The file comes from
+scripts/collect_benchmark_texts.py: one benchmark item per line (input fields and
+correct answer, normalized). A document of any split is excluded when it shares
+one word --ngram-gram with an item of at least --ngram words, or contains the whole
+word sequence of a shorter item. Train replaces excluded documents with the next
+documents of the same seeded stream, so it keeps its exact size; dev and test take
+the next documents of the official test split. Every excluded document is listed
+in excluded_benchmark_docs.jsonl. Without the option the output is unchanged.
 """
 from __future__ import annotations
 
@@ -56,6 +65,7 @@ FORMAT_VERSION = 1
 
 TRAIN_BIN, DEV_BIN, TEST_BIN = "train_it.bin", "dev_it.bin", "test_it.bin"
 DEV_INDEX, TEST_INDEX = "dev_it_docs.jsonl", "test_it_docs.jsonl"
+EXCLUDED_FILE = "excluded_benchmark_docs.jsonl"
 
 
 def parse_args(argv=None):
@@ -83,6 +93,9 @@ def parse_args(argv=None):
     p.add_argument("--encode-batch-size", type=int, default=256)
     p.add_argument("--remote-read", action="store_true",
                    help="Read row groups over HTTP instead of downloading whole files (quick checks only)")
+    p.add_argument("--benchmark-texts", type=Path, default=None,
+                   help="JSON Lines from scripts/collect_benchmark_texts.py: exclude every document of any "
+                        "split that contains a benchmark item (see the module docstring)")
     return p.parse_args(argv)
 
 
@@ -117,13 +130,17 @@ def url_key(url: str | None) -> str:
     return f"{host}{path}?{parts.query}" if parts.query else f"{host}{path}"
 
 
+def word_values(words: list[str]) -> np.ndarray:
+    """Stable nonzero 64-bit value of each word (input of the n-gram hashes)."""
+    return np.fromiter((zlib.crc32(w.encode("utf-8")) + 1 for w in words), dtype=np.uint64, count=len(words))
+
+
 def ngram_hashes(normalized: str, n: int) -> np.ndarray:
     """Distinct stable 64-bit hashes of the word n-grams of an already normalized text."""
     words = _WORD.findall(normalized)
     if len(words) < n:
         return np.empty(0, dtype=np.uint64)
-    values = np.fromiter((zlib.crc32(w.encode("utf-8")) + 1 for w in words),
-                         dtype=np.uint64, count=len(words))
+    values = word_values(words)
     count = len(words) - n + 1
     hashes = np.zeros(count, dtype=np.uint64)
     with np.errstate(over="ignore"):
@@ -181,6 +198,103 @@ class ProtectedSet:
                              args.near_dup_min_shared, args.near_dup_min_fraction):
             return "near_duplicate"
         return None
+
+
+def _members(hashes: np.ndarray, keys: np.ndarray) -> np.ndarray:
+    """Distinct values of ``hashes`` present in the sorted array ``keys``."""
+    if hashes.size == 0 or keys.size == 0:
+        return np.empty(0, dtype=np.uint64)
+    position = np.searchsorted(keys, hashes)
+    position[position == keys.size] = 0
+    return np.unique(hashes[keys[position] == hashes])
+
+
+class BenchmarkSet:
+    """Benchmark items that no split may contain (docs/PROTOCOL.md, "Data and benchmark integrity").
+
+    An item of at least ``ngram`` words matches a document sharing one of its word n-grams; a shorter
+    item matches a document containing its whole word sequence. Hashes are those of ``ngram_hashes``.
+    """
+
+    def __init__(self, items: list[dict], ngram: int):
+        self.ngram = ngram
+        self.items = items
+        self.per_benchmark: dict[str, int] = {}
+        self.short_items = 0
+        self.empty_items = 0
+        self._owners: dict[int, dict[int, list[int]]] = {}   # length -> hash -> item indices
+        for index, item in enumerate(items):
+            self.per_benchmark[item["benchmark"]] = self.per_benchmark.get(item["benchmark"], 0) + 1
+            normalized = normalize_text(item["text"])
+            length = len(_WORD.findall(normalized))
+            if length == 0:
+                self.empty_items += 1
+                continue
+            if length < ngram:
+                self.short_items += 1
+            key_length = min(length, ngram)
+            owners = self._owners.setdefault(key_length, {})
+            for value in ngram_hashes(normalized, key_length):
+                owners.setdefault(int(value), []).append(index)
+        self._keys = {length: np.array(sorted(owners), dtype=np.uint64) for length, owners in self._owners.items()}
+
+    def matches(self, normalized: str) -> list[int]:
+        """Indices of the items contained in an already normalized document text."""
+        values = word_values(_WORD.findall(normalized))
+        found: set[int] = set()
+        hashes = np.zeros(values.size, dtype=np.uint64)
+        with np.errstate(over="ignore"):
+            for length in range(1, min(self.ngram, values.size) + 1):
+                # hashes[i] becomes the hash of words i .. i+length-1 (same polynomial as ngram_hashes).
+                hashes = hashes[:values.size - length + 1] * _HASH_MULTIPLIER + values[length - 1:]
+                keys = self._keys.get(length)
+                if keys is None:
+                    continue
+                for value in _members(hashes, keys):
+                    found.update(self._owners[length][int(value)])
+        return sorted(found)
+
+    def describe(self, indices: list[int]) -> list[dict]:
+        return [{"benchmark": self.items[i]["benchmark"], "index": self.items[i]["index"]} for i in indices]
+
+
+def load_benchmark_set(path: Path, ngram: int) -> BenchmarkSet:
+    items = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    for item in items:
+        if not {"benchmark", "index", "text"} <= item.keys():
+            raise ValueError(f"{path}: every line needs benchmark, index and text")
+    if not items:
+        raise ValueError(f"{path} holds no benchmark items")
+    return BenchmarkSet(items, ngram)
+
+
+class Exclusions:
+    """Documents excluded because they contain benchmark items; written as the filtering manifest."""
+
+    def __init__(self, benchmarks: BenchmarkSet):
+        self.benchmarks = benchmarks
+        self.records: list[dict] = []
+
+    def check(self, doc: dict, normalized: str, split: str) -> bool:
+        found = self.benchmarks.matches(normalized)
+        if found:
+            self.records.append({"split": split, "id": doc.get("id"), "url": doc.get("url"),
+                                 "dump": doc.get("dump"), "matches": self.benchmarks.describe(found)})
+        return bool(found)
+
+    def summary(self) -> dict:
+        documents: dict[str, int] = {}
+        per_benchmark_docs: dict[str, int] = {}
+        items: dict[str, set] = {}
+        for record in self.records:
+            documents[record["split"]] = documents.get(record["split"], 0) + 1
+            names = {m["benchmark"] for m in record["matches"]}
+            for name in names:
+                per_benchmark_docs[name] = per_benchmark_docs.get(name, 0) + 1
+            for m in record["matches"]:
+                items.setdefault(m["benchmark"], set()).add(m["index"])
+        return {"excluded_documents": documents, "documents_per_benchmark": per_benchmark_docs,
+                "matched_items_per_benchmark": {k: len(v) for k, v in items.items()}}
 
 
 # --------------------------------------------------------------------------- #
@@ -284,7 +398,8 @@ def write_heldout(docs: Iterable[dict], tok: Tokenizer, bin_path: Path, index_pa
     raise RuntimeError(f"{bin_path.name}: source ran out at {written:,}/{min_tokens:,} tokens")
 
 
-def build_heldout(docs: list[dict], tok: Tokenizer, out: Path, args, stats: dict) -> tuple[dict, ProtectedSet]:
+def build_heldout(docs: list[dict], tok: Tokenizer, out: Path, args, stats: dict,
+                  exclusions: Exclusions | None = None) -> tuple[dict, ProtectedSet]:
     """Dev and test from the official test split; returns a report and the protected set."""
     order = np.random.default_rng(args.seed).permutation(len(docs))
     seen_text: set[int] = set()
@@ -297,6 +412,9 @@ def build_heldout(docs: list[dict], tok: Tokenizer, out: Path, args, stats: dict
             key, url = text_key(normalize_text(doc["text"])), url_key(doc["url"])
             if key in seen_text or (url and url in seen_url):
                 skipped["duplicate_within_split"] += 1
+                continue
+            if exclusions is not None and exclusions.check(doc, normalize_text(doc["text"]), "heldout_source"):
+                skipped["benchmark_match"] = skipped.get("benchmark_match", 0) + 1
                 continue
             seen_text.add(key)
             if url:
@@ -341,7 +459,8 @@ def build_heldout(docs: list[dict], tok: Tokenizer, out: Path, args, stats: dict
     return report, protected
 
 
-def write_train(source, tok: Tokenizer, path: Path, protected: ProtectedSet, args, stats: SplitStats) -> dict:
+def write_train(source, tok: Tokenizer, path: Path, protected: ProtectedSet, args, stats: SplitStats,
+                exclusions: Exclusions | None = None) -> dict:
     """Write exactly ``train_tokens + 1`` tokens from shuffled train row groups."""
     bos = tok.token_to_id(BOS_TOKEN)
     target = args.train_tokens + 1
@@ -350,6 +469,8 @@ def write_train(source, tok: Tokenizer, path: Path, protected: ProtectedSet, arg
     counts = {"documents_read": 0, "documents_written": 0, "dropped_exact_duplicate_in_train": 0,
               "dropped_exact_text_of_heldout": 0, "dropped_url_of_heldout": 0,
               "dropped_near_duplicate_of_heldout": 0}
+    if exclusions is not None:
+        counts["dropped_benchmark_match"] = 0
     files: list[dict] = []
     truncated = 0
     progress = tqdm(total=target, unit="tok", unit_scale=True, desc=path.name)
@@ -406,6 +527,9 @@ def write_train(source, tok: Tokenizer, path: Path, protected: ProtectedSet, arg
                                          args.near_dup_min_shared, args.near_dup_min_fraction):
                         counts["dropped_near_duplicate_of_heldout"] += 1
                         continue
+                    if exclusions is not None and exclusions.check(doc, normalized, "train"):
+                        counts["dropped_benchmark_match"] += 1
+                        continue
                     seen.add(key)
                     batch.append(doc)
                     if len(batch) >= args.encode_batch_size:
@@ -445,17 +569,24 @@ def prepare(args, tok: Tokenizer, tokenizer_path: Path, source) -> dict:
     out = args.out_dir
     stats = {"dev": SplitStats(), "test": SplitStats(), "train": SplitStats()}
 
+    exclusions = None
+    if args.benchmark_texts is not None:
+        benchmarks = load_benchmark_set(args.benchmark_texts, args.ngram)
+        exclusions = Exclusions(benchmarks)
+        print(f"benchmark items: {len(benchmarks.items):,} ({benchmarks.short_items:,} shorter than "
+              f"{args.ngram} words)", flush=True)
+
     test_pf = source.open(TEST_FILE)
     heldout_docs = [d for g in range(test_pf.metadata.num_row_groups) for d in row_group_documents(test_pf, g)]
-    heldout, protected = build_heldout(heldout_docs, tok, out, args, stats)
+    heldout, protected = build_heldout(heldout_docs, tok, out, args, stats, exclusions)
     del heldout_docs
     print(f"dev: {heldout['dev']['tokens']:,} tokens / {heldout['dev']['documents']:,} docs; "
           f"test: {heldout['test']['tokens']:,} tokens / {heldout['test']['documents']:,} docs; "
           f"protected docs: {protected.documents:,}", flush=True)
 
-    train = write_train(source, tok, out / TRAIN_BIN, protected, args, stats["train"])
+    train = write_train(source, tok, out / TRAIN_BIN, protected, args, stats["train"], exclusions)
 
-    return {
+    metadata = {
         "format_version": FORMAT_VERSION,
         "kind": "track_f_italian_corpus",
         "vocab_size": tok.get_vocab_size(),
@@ -497,6 +628,25 @@ def prepare(args, tok: Tokenizer, tokenizer_path: Path, source) -> dict:
         "preparation": {"packages": package_versions(), "argv": sys.argv[1:],
                         "encode_batch_size": args.encode_batch_size, "remote_read": args.remote_read},
     }
+    if exclusions is not None:
+        with (out / EXCLUDED_FILE).open("x", encoding="utf-8") as handle:
+            for record in exclusions.records:
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        benchmarks = exclusions.benchmarks
+        metadata["benchmark_decontamination"] = {
+            "benchmark_texts": {"file": args.benchmark_texts.name, "sha256": sha256_file(args.benchmark_texts),
+                                "items": len(benchmarks.items), "items_per_benchmark": benchmarks.per_benchmark,
+                                "items_shorter_than_ngram": benchmarks.short_items,
+                                "empty_items": benchmarks.empty_items},
+            "rule": f"a document of any split is excluded if it shares one word {args.ngram}-gram with an item of "
+                    f">= {args.ngram} words, or contains the whole word sequence of a shorter item "
+                    f"(normalization: NFKC, lowercase, words = \\w+)",
+            "replacement": "train: next documents of the same seeded stream (exact size kept); "
+                           "dev/test: next documents of the official test split",
+            "manifest": {"file": EXCLUDED_FILE, "sha256": sha256_file(out / EXCLUDED_FILE)},
+            **exclusions.summary(),
+        }
+    return metadata
 
 
 def main(argv=None):
@@ -509,6 +659,8 @@ def main(argv=None):
             raise ValueError(f"--{name.replace('_', '-')} must be positive")
     if args.max_train_files > len(TRAIN_FILES):
         raise ValueError(f"--max-train-files is at most {len(TRAIN_FILES)}")
+    if args.benchmark_texts is not None and not args.benchmark_texts.is_file():
+        raise FileNotFoundError(f"--benchmark-texts {args.benchmark_texts} does not exist")
     verify_tokenizer_reference(args.tokenizer_json)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -532,6 +684,10 @@ def main(argv=None):
                "heldout_skipped": metadata["splits"]["heldout_selection"]["skipped"],
                "tokenizer_stats": {k: {m: v.get(m) for m in ("documents", "bytes_per_token", "tokens_per_word")}
                                    for k, v in metadata["tokenizer_stats"].items()}}
+    if "benchmark_decontamination" in metadata:
+        summary["benchmark_decontamination"] = {
+            k: metadata["benchmark_decontamination"][k]
+            for k in ("excluded_documents", "documents_per_benchmark", "matched_items_per_benchmark")}
     print(json.dumps(summary, indent=2))
 
 

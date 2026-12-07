@@ -1,0 +1,58 @@
+{
+  "checkpoint": "/tmp/pilot/lr_1/final.pt",
+  "step": 183,
+  "zero_shot": true,
+  "limit": null,
+  "dataset_revisions": {
+    "Rowan/hellaswag": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+    "baber/piqa": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453"
+  },
+  "truncated_requests": 0,
+  "environment": {
+    "device": "cuda:0",
+    "gpu_name": "Tesla T4",
+    "attention_backend": "sdpa",
+    "dtype": "torch.float16",
+    "batch_size": 8,
+    "torch_version": "2.11.0+cu130"
+  },
+  "results": {
+    "hellaswag": {
+      "name": "hellaswag",
+      "alias": "hellaswag",
+      "sample_len": 10042,
+      "acc,none": 0.3071101374228241,
+      "acc_stderr,none": 0.004603527017558399,
+      "acc_norm,none": 0.3450507866958773,
+      "acc_norm_stderr,none": 0.0047441328253914885
+    },
+    "piqa": {
+      "name": "piqa",
+      "alias": "piqa",
+      "sample_len": 1838,
+      "acc,none": 0.6300326441784548,
+      "acc_stderr,none": 0.011264415223415222,
+      "acc_norm,none": 0.6343852013057671,
+      "acc_norm_stderr,none": 0.01123657167900628
+    },
+    "arc_easy": {
+      "name": "arc_easy",
+      "alias": "arc_easy",
+      "sample_len": 2376,
+      "acc,none": 0.49747474747474746,
+      "acc_stderr,none": 0.010259652668783547,
+      "acc_norm,none": 0.4743265993265993,
+      "acc_norm_stderr,none": 0.01024624966559114
+    },
+    "arc_challenge": {
+      "name": "arc_challenge",
+      "alias": "arc_challenge",
+      "sample_len": 1172,
+      "acc,none": 0.22013651877133106,
+      "acc_stderr,none": 0.01210812488346088,
+      "acc_norm,none": 0.24744027303754265,
+      "acc_norm_stderr,none": 0.01261035266329266
+    }
+  }
+}

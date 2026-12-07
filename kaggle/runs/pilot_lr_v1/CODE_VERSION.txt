@@ -1,0 +1,5 @@
+commit 676feeb73d6a579df8296b128d857260d2aa93cb
+tag kaggle-code-v6
+uploaded_utc 2026-12-06T00:12:32Z
+message pilot_lr_v1: reserved-memory logging in adapt_italian.py; pilot notebook
+excluded templates/PROPOSAL.md (personal data)

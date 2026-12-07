@@ -17,7 +17,7 @@
   - Held fixed: starting weights, fresh optimizer and its settings, total token budget, learning-rate schedule, batch geometry, the Italian document order (B reads a prefix of the same Italian stream as A), replay composition, seed 1337, evaluation protocol, hardware and precision.
 - Parameters: total / trainable / active / auxiliary; expected peak VRAM:
   - Parameters: 146,496,016 total = trainable = active; no auxiliary heads or experts; architecture unchanged.
-  - Expected peak VRAM: the reference training used 19.25 GiB on the RTX 3090 (micro-batch 20, full softmax, BF16, FlashAttention), and we keep the same model and batch. On the Kaggle T4 (16 GB) we use a smaller micro-batch with more gradient accumulation and the same tokens per update. Measured in the smoke test: micro-batch 5 (16 micro-batches per update) peaks at 13.5 GiB allocated; micro-batch 8 or more runs out of memory. Reserved memory was not logged in the smoke test; it is logged from the pilot on.
+  - Expected peak VRAM: the reference training used 19.25 GiB on the RTX 3090 (micro-batch 20, full softmax, BF16, FlashAttention), and we keep the same model and batch. On the Kaggle T4 (16 GB) we use a smaller micro-batch with more gradient accumulation and the same tokens per update. Measured in the smoke test: micro-batch 5 (16 micro-batches per update) peaks at 13.5 GiB allocated; micro-batch 8 or more runs out of memory. Reserved memory was not logged in the smoke test; it is logged from the pilot on. In the pilot, micro-batch 5 peaked at 13.54 GiB allocated and 14.04 GiB reserved of the T4's 14.56 GiB, a margin of about 0.5 GiB.
 - Starting seed or checkpoint SHA256 and inherited training budget:
   - Starting checkpoint: `baselines/50b/final_l3_mix.pt`, SHA256 `957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898`.
   - Inherited budget: 49,999,872,000 English training tokens, ending with LR = 0.
@@ -46,7 +46,7 @@
   - Learning-rate schedule: a re-warmed warmup–stable–decay (WSD) schedule with a new linear warmup to a peak LR, a constant phase, then a linear decay to 0.
     - Warmup: 10M tokens, rounded up to 62 updates (10,158,080 tokens), from 0 to the peak LR.
     - Decay: linear to 0 over the last 20% of each endpoint. Branch endpoints at 0.5 / 1 / 2 / 3B are produced by decaying from checkpoints of the constant phase. For example, the 1B point decays from the 0.8B checkpoint. The branch decays add about 0.7B tokens per main arm.
-    - Peak LR: chosen in the pilot among the 50B peak (Muon 8e-4 / AdamW 6e-4), ½ and ¼ of it (both optimizers scaled together), then fixed for all arms.
+    - Peak LR: chosen in the pilot among the 50B peak (Muon 8e-4 / AdamW 6e-4), ½ and ¼ of it (both optimizers scaled together), then fixed for all arms. Chosen: 1×, i.e. Muon 8e-4 / AdamW 6e-4 (pilot of 6 December, confirmed by the group on 7 December; see "Changes to the plan").
     - Selection rule, fixed before the pilot: the lowest Italian bits per byte on the full dev split at the end of the pilot run wins. If two values are within 0.01 bpb, the lower LR is chosen, since it should cause less forgetting. A value is discarded if the English validation CE rises above 3.5.
     - Other optimizer settings are unchanged from the 50B: weight decay 0.1, same betas, gradient clipping at 1.0.
     - Full-vocabulary softmax throughout (no sampled softmax).
@@ -66,7 +66,7 @@
     | Evaluations, including the 50B re-measurement | — | — | ~2–3 |
     | **Total** | | | **~44–52 GPU-hours** |
 
-  - Kaggle T4: about 0.8 GPU-hours used so far (smoke test included), plus about 1.9 CPU-hours for corpus preparation. Planned pilot: about 5 GPU-hours.
+  - Kaggle T4: about 6.1 GPU-hours used so far (smoke test and pilot included; the pilot took 5.3), plus about 1.9 CPU-hours for corpus preparation.
 - Pilot, correctness check, and ablation:
   - Correctness checks: CPU unit tests on a tiny model, before any GPU run. They check that:
     - the loaded weights are identical to the 50B and the optimizer state is fresh;
@@ -126,7 +126,8 @@
   - The tokenizer is inefficient on Italian: 3B tokens are only about 1.26B Italian words, and the 2,048-token context holds about 860 Italian words.
   - The pilot is short (about 1% of a final run) and cannot predict final values.
   - fp16 on the T4 may overflow in training (mitigated by the gradient scaler).
-  - RTX 3090 time estimates are extrapolated from the reference throughput; our script was measured only on the T4 (about 6,700 tokens/s).
+  - RTX 3090 time estimates are extrapolated from the reference throughput; our script was measured only on the T4 (about 6,700 tokens/s in the smoke test, 6,160 in the pilot).
+  - The chosen peak LR (1×) had the highest English cost in the pilot: English CE +14% over the 50B against +7% at ½×, and 3.1 to 8.5 points lower English benchmark accuracy than the 50B. During the constant phase ½× was closing the Italian gap, so a lower LR might do better over 3B tokens. Both are reported as limitations.
   - The replay data overlaps the 50B's own training sources.
   - Tuning budget: the peak LR is selected once, in the pilot with 20% replay, and then used for every arm, including the 0% control. All arms therefore share one tuning budget instead of each arm being tuned separately. This is a deliberate simplification: the LR is fixed before the final runs and is not a setting given to one arm only. It is reported as a limitation.
   - The Italian benchmarks are not yet chosen.
@@ -141,6 +142,11 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
 - 6 December: the pilot no longer includes the 0% against 20% comparison, because no decision depends on it and A and B measure it at full scale. It adds the quick-evaluation trend, the full-dev measurement before and after the decay, the English benchmarks, and keeps the final models. It now costs about 5 instead of 6 GPU-hours.
 - 6 December: English validation CE for the report is measured with the course evaluator `scripts/evaluate_loss.py` on the RTX 3090. Reserved GPU memory is logged next to allocated memory (docs/PROTOCOL.md).
 - 6 December: the code history was rebuilt as a local git repository, and every run has a record card (see the ledger note). No experimental setting changed.
+- 7 December: pilot outcome and the English guard. The rule selected lr_scale 1×, and the group confirmed it. Full-dev Italian bpb at the end of the decay was 1.366 (1×), 1.411 (½×) and 1.490 (¼×), against 2.215 for the 50B; English CE was 3.186, 2.996 and 2.900, against 2.796.
+  - The English bound of 3.5 was a guard against a degenerate run, not a limit on forgetting. It was a round value chosen before the pilot (the 50B's 2.80 plus about 25%), not derived from data. For reference, the 50B's own training reached 3.5 after about 0.57B of its 50B tokens.
+  - The guard never triggered: the highest English CE was 3.25 (1×, update 150), and it fell to 3.19 during the decay. The outcome is the same for any bound above 3.19. A bound at the course's 3B baseline (3.008) would have selected ½×.
+  - We did not use a tighter bound, because limiting forgetting is what the replay arms measure. As already stated under the stopping conditions, the guard applies to the pilot only, so it is not used in the RTX 3090 runs.
+  - Record: `kaggle/runs/pilot_lr_v1/RUN.md`.
 
 ## Experiment ledger
 
@@ -155,7 +161,7 @@ Each row names its record folder in the Track F working repository: `kaggle/runs
 | bench_before v1–v2 (Kaggle T4), `bench_before_v1`, `bench_before_v2` | 4 English benchmarks on the 50B | — | eval only | 0.04 T4 | Stopped by tests: v1 test assumed no GPU; v2 Kaggle served stale code | Fix test; check code hashes in the notebook |
 | bench_before v3 (Kaggle T4), `bench_before_v3` | 4 English benchmarks on the 50B | — | eval only | 0.12 T4 | Done: within 0.0033 of the 3090 reference | T4 trusted for development |
 | smoke test (Kaggle T4), `smoke_adapt_v1` | Adaptation script runs end-to-end | 1337 | 3.9M (+ resume and branch) | 0.4 T4 | Done: micro-batch 5 at 13.5 GiB allocated; ~6,700 tok/s; no fp16 skips; resume and branch as planned | Pilot with micro-batch 5 (~75 min per run) |
-| pilot (Kaggle T4), `pilot_lr_v1` | Peak LR: 1, ½, ¼ × the 50B peak, 20% replay; trend every 25 updates, full dev before and after the decay, English benchmarks | 1337 | ~30M each | ~5 T4 | Running (launched 6 Dec 2026, 00:13 UTC; code `run/pilot_lr_v1`) | Fix the peak LR |
+| pilot (Kaggle T4), `pilot_lr_v1` | Peak LR: 1, ½, ¼ × the 50B peak, 20% replay; trend every 25 updates, full dev before and after the decay, English benchmarks | 1337 | ~30M each | 5.3 T4 | Done (6 Dec 2026, 00:17–05:37 UTC; code `run/pilot_lr_v1`): all three complete, no fp16 skips; full-dev Italian bpb 1.366 / 1.411 / 1.490 and English CE 3.186 / 2.996 / 2.900 (50B: 2.215 / 2.796); peak 14.04 GiB reserved of 14.56 | 1× confirmed by the group (7 Dec); next: Italian benchmarks, then A and B on the RTX 3090 |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |
 | C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | ~4–5 each | Planned | — |

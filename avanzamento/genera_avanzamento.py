@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "6 dicembre 2026"
+AGGIORNATO = "7 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -109,13 +109,11 @@ s += [P("Avanzamento step by step", title),
           "• <b>Obiettivo:</b> far imparare l'italiano al modello inglese 50B della challenge senza fargli "
           "dimenticare l'inglese. L'unica cosa che facciamo variare è la quota di inglese rimescolata "
           "nell'addestramento (il <i>replay</i>).<br/>"
-          "• <b>Fatto finora (passi 0–2):</b> ambiente di prova gratuito su Kaggle, corpus italiano da 3 "
-          "miliardi di token, misura del punto di partenza del 50B.<br/>"
-          "• <b>Risultato principale:</b> in italiano il 50B ha loss 4,22, in inglese 2,80 (più bassa è, "
-          "meglio è). La GPU gratuita di Kaggle (T4) riproduce i numeri della RTX 3090, quindi le prove su "
-          "Kaggle sono affidabili.<br/>"
-          "• <b>In corso:</b> passo 3, il codice che fa ripartire il 50B sull'italiano. Decisioni prese, "
-          "script scritto e provato con il 50B vero su Kaggle. Prossimo: il pilota (scelta del learning rate), lanciato su Kaggle il 6 dicembre all'01:13 (circa 5 ore)."),
+          "• <b>Fatto (passi 0–4):</b> ambiente Kaggle, corpus italiano, punto di partenza, codice, pilota.<br/>"
+          "• <b>Punto di partenza:</b> il 50B ha loss 4,22 in italiano e 2,80 in inglese (più bassa è meglio). "
+          "La T4 gratuita di Kaggle riproduce i numeri della RTX 3090.<br/>"
+          "• <b>Pilota:</b> l'italiano migliora di un terzo, l'inglese peggiora di più con learning rate "
+          "alti. Scelto <b>1×</b> (quello del 50B). <b>Prossimo:</b> passo 5, benchmark italiani."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -146,7 +144,7 @@ s += [P("Avanzamento step by step", title),
               FATTO + " (su Kaggle)"],
              ["3", "Codice di adattamento: 50B + optimizer nuovo + dati italiano/inglese + learning rate",
               FATTO + " (provato su Kaggle)"],
-             ["4", "Pilota corto su Kaggle", "<b>In corso</b> (lanciato il 6 dicembre)"],
+             ["4", "Pilota corto su Kaggle: scelta del learning rate", FATTO + " (scelto 1×)"],
              ["5", "Scelta dei benchmark italiani", DA_FARE],
              ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, prove 10% / 40%)", DA_FARE],
              ["7", "PROPOSAL.md, report, consegna", DA_FARE]],
@@ -178,7 +176,11 @@ s += [P("Decisioni prese e perché", h1),
               "questo non cambia i risultati in modo rilevante."],
              ["<b>Anche i bits per byte</b>, oltre alla loss",
               "Lo stesso testo richiede più token in italiano che in inglese. I bits per byte misurano "
-              "l'errore per carattere e permettono un confronto onesto tra le due lingue."]],
+              "l'errore per carattere e permettono un confronto onesto tra le due lingue."],
+             ["<b>Learning rate 1×</b> (quello del 50B) per tutte le prove",
+              "Nel pilota impara meglio l'italiano, ed è ciò che sceglie la regola fissata prima. Costa più "
+              "inglese degli altri valori: lo scriviamo come limite. Misurare quanto inglese si perde, e quanto "
+              "ne salva il replay, è proprio lo scopo delle prove A e B."]],
             [52, 118]),
       Spacer(1, 6)]
 
@@ -492,7 +494,7 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "prova di 24 aggiornamenti, non risultati. Il valore iniziale inglese (2,7964) coincide con quello "
         "misurato al passo 2: lo script misura come gli strumenti già verificati.", note),
       Spacer(1, 6),
-      KeepTogether([P("Passo 4 — Pilota (lanciato il 6 dicembre, all'01:13)", h2),
+      KeepTogether([P("Passo 4 — Pilota (6 dicembre, su Kaggle): fatto", h2),
       P("<b>A che cosa serve.</b> Fissa l'unico numero che non ereditiamo dal 50B: il valore massimo del "
         "learning rate, che poi entra in tutte le prove sulla 3090 (circa 45–50 ore a pagamento). Serve anche "
         "da assicurazione: se un valore fa crollare l'inglese lo scopriamo con ore gratuite di Kaggle. "
@@ -516,6 +518,44 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
       P("Totale circa 5 ore di GPU, un solo notebook. Limiti noti: la prova è l'1% di quella vera, quindi "
         "tende a favorire il valore più alto; un solo seme (differenze sotto 0,01 non contano); T4 in fp16 "
         "invece della 3090 in bf16.", note),
+      KeepTogether([P("Risultati del pilota", h2),
+      P("<b>Com'è andato.</b> Lanciato il 6 dicembre all'01:13 (ora italiana), finito alle 06:37: circa "
+        "5,3 ore di GPU, nessun errore, test superati anche sulla T4, nessun aggiornamento saltato in fp16. "
+        "Memoria: 13,5 GB usati e <b>14,0 GB riservati</b> su 14,6: il margine vero sulla T4 è circa mezzo GB, "
+        "basta ma è stretto. Scheda completa: <i>kaggle/runs/pilot_lr_v1/RUN.md</i>.")]),
+      table([["Misura a fine prova (↓ = più basso è meglio)", "50B", "1×", "½×", "¼×"],
+             ["Italiano, bits per byte ↓", "2,215", "<b>1,366</b>", "1,411", "1,490"],
+             ["Inglese, loss ↓", "2,796", "3,186 (+14%)", "2,996 (+7%)", "2,900 (+4%)"],
+             ["HellaSwag (% giuste)", "39,1", "34,5", "37,2", "38,0"],
+             ["PIQA (% giuste)", "67,8", "63,0", "65,6", "66,7"],
+             ["ARC-Easy (% giuste)", "58,3", "49,8", "54,0", "55,6"],
+             ["ARC-Challenge (% giuste)", "27,8", "24,7", "26,5", "27,8"]],
+            [62, 22, 30, 28, 28]),
+      Spacer(1, 3),
+      P("Numeri di prova su T4: servono a scegliere, non vanno nel report.", note),
+      table([["Che cosa vediamo", "Che cosa vuol dire"],
+             ["L'italiano migliora molto con tutti e tre (−33% / −38%)", "Il metodo funziona già con l'1% dei "
+              "dati"],
+             ["Più il learning rate è alto, più italiano impara e più inglese dimentica",
+              "Non esiste un valore migliore in tutto: è un compromesso"],
+             ["I test inglesi calano insieme alla loss inglese (con 1× di 3–8,5 punti)",
+              "È la stessa dimenticanza vista in un altro modo; con 1× l'inglese torna circa al livello del "
+              "modello del corso addestrato su 3 miliardi di token"],
+             ["La discesa finale migliora ancora l'italiano (di 0,03–0,05) e un po' l'inglese",
+              "I modelli vanno confrontati sempre dopo la discesa"],
+             ["Nel tratto costante ½× recuperava su 1× (distacco da 0,089 a 0,032)",
+              "Su 3 miliardi un valore più basso potrebbe raggiungerlo: è una previsione, non una misura. "
+              "Lo scriviamo come limite"]],
+            [80, 90]),
+      Spacer(1, 3),
+      P("<b>La decisione (7 dicembre).</b> La regola sceglie 1×: italiano migliore, nessuno sopra 3,5 in "
+        "inglese, nessun quasi pari. Il gruppo l'ha confermato. <b>Sul limite di 3,5:</b> era un freno "
+        "d'emergenza contro una prova che si rompe, non un limite alla dimenticanza; è una cifra tonda (2,8 + "
+        "circa 25%) scelta prima del pilota, non ricavata dai dati. Non è mai scattato (massimo 3,25) e 1× "
+        "vince con qualunque limite sopra 3,19; con un limite al livello del modello da 3 miliardi (3,01) "
+        "avrebbe vinto ½×. Tutto questo è scritto nella proposta. Non abbiamo messo un limite più stretto "
+        "perché misurare la dimenticanza è proprio il compito delle prove A e B; sulla 3090 il freno non si "
+        "usa."),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -539,7 +579,10 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "autorizzato", "Ogni esecuzione parte solo dopo un sì esplicito"],
              ["Prova di funzionamento in coda per 8 ore e mezza", "Le T4 gratuite erano tutte occupate (sabato "
               "pomeriggio)", "L'attesa non consuma ore di GPU; Kaggle non dice quanto manca. Per il pilota "
-              "conviene lanciare presto e non aspettare risultati in giornata"]],
+              "conviene lanciare presto e non aspettare risultati in giornata"],
+             ["Il limite di 3,5 del pilota non era giustificabile (notato il 7 dicembre)", "Era una cifra tonda "
+              "scelta prima, senza legarla a un riferimento", "Le soglie si legano a un riferimento esistente "
+              "(per esempio i modelli del corso) e si dichiara apertamente come sono state scelte"]],
             [45, 62, 63])]),
       Spacer(1, 3),
       P("In tutti i casi le protezioni hanno funzionato: nessun numero è stato prodotto con codice non "
@@ -653,7 +696,12 @@ s += [P("Glossario", h1),
                                      "non viene caricata su Kaggle (dati personali). Nuovo token Kaggle. Controlli "
                                      "finali passati (77 test, nessun segreto nell'archivio). Codice caricato come "
                                      "versione 6 e verificato; pilota lanciato all'01:13 senza coda (etichetta "
-                                     "run/pilot_lr_v1)."]],
+                                     "run/pilot_lr_v1)."],
+                 ["7 dicembre 2026", "Pilota finito senza errori (circa 5,3 ore di GPU). Risultati discussi nel "
+                                     "gruppo, che ha confermato il learning rate <b>1×</b>. Chiarito e scritto "
+                                     "nella proposta il ruolo del limite di 3,5. Risultati, scheda e impronte "
+                                     "dei 3 modelli salvati in kaggle/runs/pilot_lr_v1/; proposta aggiornata "
+                                     "(registro, memoria, ore Kaggle, cambi di piano). Passo 4 completato."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

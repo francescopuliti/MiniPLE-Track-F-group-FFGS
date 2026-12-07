@@ -51,4 +51,4 @@ L'attesa in coda non consuma ore di GPU; Kaggle non dice quanto manca.
 - Usare `--attn sdpa`: FlashAttention non funziona sulle T4.
 - Passare sempre `--dtype fp16`: PyTorch dichiara il bf16 "supportato" sulla T4 (emulato), quindi la scelta automatica sceglierebbe bf16.
 - `scripts/evaluate_loss.py` forza FlashAttention su CUDA: per la loss usare `scripts/evaluate_loss_it.py` (`--english` per l'inglese).
-- Memoria della T4: 14,56 GiB; `adapt_italian.py` entra con `--micro-batch 5` (13,5 GiB), da 8 in su non entra.
+- Memoria della T4: 14,56 GiB; `adapt_italian.py` entra con `--micro-batch 5` (pilota: 13,54 GiB usati, 14,04 riservati, margine circa 0,5 GiB), da 8 in su non entra.

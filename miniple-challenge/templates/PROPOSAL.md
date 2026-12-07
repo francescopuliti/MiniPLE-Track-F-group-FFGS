@@ -105,7 +105,13 @@
 - Final evaluation / untouched test plan:
   - The untouched Italian test split is scored once at the end, with `--allow-test`, on the final checkpoints of A and B and on the unmodified 50B. All other decisions use the dev split only.
   - Final English and Italian evaluations run on the RTX 3090 with identical settings for every model, including the 50B. English validation CE uses the course evaluator `scripts/evaluate_loss.py` (batch 20, BF16, FlashAttention), the settings of the official 50B value 2.79972. Our `scripts/evaluate_loss_it.py --english` is used for development and as a cross-check.
-  - Italian benchmarks: a fixed set from ItaEval / Evalita-LLM with original prompts and metrics, preferring native Italian tasks over translated ones. Before use, their texts are checked against our Italian training corpus for exact and near duplicates. The list will be fixed and documented before the final runs.
+  - Italian benchmarks: the fixed list below (decided 7 December 2026, before any Italian benchmark result was seen). All tasks are zero-shot multiple choice with the task definitions, prompts and metrics of the course's pinned `lm_eval` (commit `d6de81643928d653435c431bae19945d41d32520`, from `requirements-eval.txt`), and the datasets pinned at the revisions given. Every task in the list is reported for the 50B and for the final checkpoints of A and B, whatever its outcome, with raw and normalized accuracy where the task defines both.
+    - Native Italian, main set:
+      - Evalita-LLM, the six multiple-choice tasks (group `evalita-mp_mc`): textual entailment (`evalitahf/textual_entailment` @ `0a8682cc9db5e906374d79cc218b92dac04d7567`, 400 items), sentiment analysis (`evalitahf/sentiment_analysis` @ `857e8f37991fbad7166846fa650bd03190bc2437`, 2,000), word in context (`evalitahf/word_in_context` @ `405129892e8645000ed01e5f0fa8c463da272eb2`, 500), hate speech detection (`evalitahf/hatespeech_detection` @ `59dd5c4518ef9c88ff9a04d1cca913f9214d9d1f`, 1,763), admission tests (`evalitahf/admission_test` @ `5643f1e8957acc5cce096ff5ddae1fee1919641f`, 500) and FAQ (`evalitahf/faq` @ `c78458ff3e660c06db8175550183cbe3febc39ae`, 401). Each task is run with all of its six official prompts; as in the Evalita-LLM paper, we report the mean over prompts and the best prompt. The generative Evalita-LLM tasks (summarization, lexical substitution, named entities, relation extraction) are excluded: our evaluator scores multiple-choice likelihood only, and a base model of this size is not expected to follow those instructions.
+      - MultiBLiMP, Italian (`multiblimp_ita`; `jumelet/multiblimp` @ `de923efa8d2483d6b13364ee68e65308e990a991`, 2,999 grammatical minimal pairs): the model must prefer the grammatical sentence. It needs no instruction, so it is informative for a small base model, and its pairs give readable examples of errors.
+      - Global PIQA, Italian, non-parallel split (`global_piqa_nonparallel_cloze_ita_latn`; `mrlbenchmarks/global-piqa-nonparallel` @ `7394a871c9257746234b2f189bc585734862aa18`, 100 items written by native speakers, often about Italian culture). With 100 items the standard error is about 5 points.
+    - Translated, secondary set, labelled as translated in every table: XCOPA Italian (`xcopa_it`; `cambridgeltl/xcopa` @ `042f78955ba48e6404616762fa6e05e839c3907a`, 500 items, human translation), HellaSwag Italian (`hellaswag_it`; `alexandrainst/m_hellaswag` @ `9d31dc982bd6285e081e3e3136332a38b9c1d7b7`, 9,193 items, machine translation) and ARC-Challenge Italian (`arc_it`; `alexandrainst/m_arc` @ `69b0991ee606079105c4f9e271bcc1fef0014e03`, 1,169 items, machine translation). They mirror two of the English benchmarks; no Italian ARC-Easy exists in the pinned harness.
+    - Before use, the benchmark texts are checked against our Italian training corpus for exact and near duplicates.
   - The report will also include representative Italian errors.
 - Primary references and code revisions:
   - Course repository `spindro/miniple-challenge`, upstream `main` at `99aa2da1d91f8873be886a2662cdc4d8d21f2547`.
@@ -120,7 +126,10 @@
     - Ibrahim et al., *Simple and Scalable Strategies to Continually Pre-train Large Language Models*, arXiv:2403.08763v4 (4 September 2024): LR re-warming, LR re-decaying and replay of previous data, including an English → German shift;
     - FineWeb2 (`HuggingFaceFW/fineweb-2`, config `ita_Latn`) dataset card at revision `af9c13333eb981300149d5ca60a8e9d659b276b9`;
     - Ultra-FineWeb (`openbmb/Ultra-FineWeb`) at revision `02c85641e3d19a854be2e09139c25adaa9518063` and Ultra-FineWeb-L3 (`openbmb/Ultra-FineWeb-L3`) at revision `bc3b1ba986fcaef6871b9790a413b16267c2de0f`, as pinned in `baselines/3b/`;
-    - Attanasio et al., *ItaEval and TweetyIta: A New Extensive Benchmark and Efficiency-First Language Model for Italian*, CLiC-it 2024 (Pisa, 4–6 December 2024), code at `github.com/RiTA-nlp/ita-eval`. The code revision will be pinned when the Italian benchmarks are chosen.
+    - Attanasio et al., *ItaEval and TweetyIta: A New Extensive Benchmark and Efficiency-First Language Model for Italian*, CLiC-it 2024 (Pisa, 4–6 December 2024), code at `github.com/RiTA-nlp/ita-eval`. Used as background on Italian evaluation; its fork of `lm_eval` is not used (see "Changes to the plan", 7 December);
+    - Magnini et al., *Evalita-LLM: Benchmarking Large Language Models on Italian*, arXiv:2502.02289 (2025);
+    - Jumelet et al., *MultiBLiMP: A Massively Multilingual Benchmark of Linguistic Minimal Pairs*, arXiv:2504.02768 (2025);
+    - Global PIQA (Chang et al., 2025, `mrlbenchmarks.github.io`), XCOPA (Ponti et al., 2020) and the Okapi translations of HellaSwag and ARC (Lai et al., 2023), as used by the pinned `lm_eval` tasks; full citations in the report.
 - Known risks or uncertainties:
   - Each arm is run with a single seed, so results are preliminary and small differences may be noise.
   - The tokenizer is inefficient on Italian: 3B tokens are only about 1.26B Italian words, and the 2,048-token context holds about 860 Italian words.
@@ -130,7 +139,8 @@
   - The chosen peak LR (1×) had the highest English cost in the pilot: English CE +14% over the 50B against +7% at ½×, and 3.1 to 8.5 points lower English benchmark accuracy than the 50B. During the constant phase ½× was closing the Italian gap, so a lower LR might do better over 3B tokens. Both are reported as limitations.
   - The replay data overlaps the 50B's own training sources.
   - Tuning budget: the peak LR is selected once, in the pilot with 20% replay, and then used for every arm, including the 0% control. All arms therefore share one tuning budget instead of each arm being tuned separately. This is a deliberate simplification: the LR is fixed before the final runs and is not a setting given to one arm only. It is reported as a limitation.
-  - The Italian benchmarks are not yet chosen.
+  - The instruction-style Evalita-LLM tasks may score near chance for a 146.5M base model, before and after adaptation. If so, this is reported as a result; the grammatical and completion tasks (MultiBLiMP, Global PIQA, translated set) are expected to be more informative. Global PIQA has only 100 items.
+  - The licence of `evalitahf/word_in_context` is not stated on its dataset card; it will be checked before the report. The other benchmark datasets are CC BY, CC BY-SA, CC BY-NC or CC BY-NC-SA, which allow academic use.
   - Cost depends on rental prices and availability.
 
 ## Changes to the plan
@@ -147,6 +157,11 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
   - The guard never triggered: the highest English CE was 3.25 (1×, update 150), and it fell to 3.19 during the decay. The outcome is the same for any bound above 3.19. A bound at the course's 3B baseline (3.008) would have selected ½×.
   - We did not use a tighter bound, because limiting forgetting is what the replay arms measure. As already stated under the stopping conditions, the guard applies to the pilot only, so it is not used in the RTX 3090 runs.
   - Record: `kaggle/runs/pilot_lr_v1/RUN.md`.
+- 7 December: the Italian benchmark list is fixed (see "Final evaluation"), before any Italian benchmark result was seen. The course asks for a fixed set of suitable Italian tasks, not all of ItaEval or Evalita-LLM (docs/TRACKS.md, docs/READING.md). We keep:
+  - the six multiple-choice Evalita-LLM tasks, the collection named by the course;
+  - two native tasks that need no instruction (MultiBLiMP, Global PIQA), because docs/READING.md asks whether prompts suit a base model;
+  - three translated tasks as a secondary set.
+  - We do not use ItaEval's own fork of `lm_eval`, which is aligned with an older harness version, so all evaluations stay on the course's pinned harness.
 
 ## Experiment ledger
 

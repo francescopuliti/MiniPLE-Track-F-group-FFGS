@@ -113,7 +113,7 @@ s += [P("Avanzamento step by step", title),
           "• <b>Punto di partenza:</b> il 50B ha loss 4,22 in italiano e 2,80 in inglese (più bassa è meglio). "
           "La T4 gratuita di Kaggle riproduce i numeri della RTX 3090.<br/>"
           "• <b>Pilota:</b> l'italiano migliora di un terzo, l'inglese peggiora di più con learning rate "
-          "alti. Scelto <b>1×</b> (quello del 50B). <b>Prossimo:</b> passo 5, benchmark italiani."),
+          "alti. Scelto <b>1×</b> (quello del 50B). <b>Ora:</b> passo 5, benchmark italiani."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -145,7 +145,7 @@ s += [P("Avanzamento step by step", title),
              ["3", "Codice di adattamento: 50B + optimizer nuovo + dati italiano/inglese + learning rate",
               FATTO + " (provato su Kaggle)"],
              ["4", "Pilota corto su Kaggle: scelta del learning rate", FATTO + " (scelto 1×)"],
-             ["5", "Scelta dei benchmark italiani", DA_FARE],
+             ["5", "Scelta dei benchmark italiani", "<b>In corso</b>"],
              ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, prove 10% / 40%)", DA_FARE],
              ["7", "PROPOSAL.md, report, consegna", DA_FARE]],
             [10, 120, 40]),
@@ -556,6 +556,32 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "avrebbe vinto ½×. Tutto questo è scritto nella proposta. Non abbiamo messo un limite più stretto "
         "perché misurare la dimenticanza è proprio il compito delle prove A e B; sulla 3090 il freno non si "
         "usa."),
+      Spacer(1, 6),
+      KeepTogether([P("Passo 5 — Benchmark italiani (in corso)", h2),
+      P("<b>A che cosa servono.</b> La loss italiana dice se il modello \"riconosce\" l'italiano; i benchmark "
+        "dicono se lo capisce: grammatica, buon senso, significato. <b>Che cosa chiede il corso</b> (documenti e "
+        "slide): un elenco <b>fisso</b> di task italiani <b>adatti</b>, almeno in parte nati in italiano (i "
+        "tradotti da soli non bastano), con prompt e metriche originali, più esempi di errori. Evalita-LLM e "
+        "ItaEval sono citati come esempi: <b>non vanno usati per intero</b>."),
+      P("<b>Il punto chiave.</b> Il nostro modello è piccolo e non sa seguire istruzioni. Nei test con domanda "
+        "(\"qual è il sentiment di questo tweet?\") probabilmente risponde quasi a caso. Nei test \"quale frase "
+        "suona meglio?\" invece mostra differenze chiare. Per questo teniamo entrambi i tipi.")]),
+      table([["Benchmark", "Nato in italiano?", "Che cosa misura", "Domande"],
+             ["Evalita-LLM, 6 task a scelta (6 prompt ciascuno)", "sì", "implicazione tra frasi, sentiment, "
+              "significato di una parola, discorso d'odio, test di medicina, FAQ", "400–2.000 per task"],
+             ["MultiBLiMP", "sì", "grammatica: frase giusta o sbagliata", "2.999 coppie"],
+             ["Global PIQA", "sì", "buon senso, spesso su cose italiane", "100"],
+             ["XCOPA", "tradotto da persone", "causa ed effetto", "500"],
+             ["HellaSwag italiano", "tradotto a macchina", "come continua una scena", "9.193"],
+             ["ARC-Challenge italiano", "tradotto a macchina", "domande di scienze difficili", "1.169"]],
+            [52, 30, 62, 26]),
+      P("Elenco deciso dal gruppo il 7 dicembre (opzione 1, con i tre tradotti), <b>prima di vedere qualsiasi "
+        "risultato</b>; si riportano tutti, anche quelli che vanno male. Tutti sono già nella versione di lm-eval "
+        "del corso e hanno la versione dei dati fissata. Esclusi i task di Evalita in cui il modello deve "
+        "scrivere (riassunti, entità): un modello base così piccolo non li sa fare. Scartato ItaEval come "
+        "programma: richiede una seconda versione di lm-eval, più vecchia. Prossime decisioni: esempi di testo "
+        "generato, controllo che i testi dei benchmark non siano nel nostro corpus, script di valutazione, prova "
+        "sui 3 modelli del pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -701,7 +727,11 @@ s += [P("Glossario", h1),
                                      "gruppo, che ha confermato il learning rate <b>1×</b>. Chiarito e scritto "
                                      "nella proposta il ruolo del limite di 3,5. Risultati, scheda e impronte "
                                      "dei 3 modelli salvati in kaggle/runs/pilot_lr_v1/; proposta aggiornata "
-                                     "(registro, memoria, ore Kaggle, cambi di piano). Passo 4 completato."]],
+                                     "(registro, memoria, ore Kaggle, cambi di piano). Passo 4 completato."],
+                 ["7 dicembre 2026", "Passo 5 avviato: riletti regole e slide del corso sui benchmark italiani "
+                                     "(serve un elenco fisso e adatto, non tutto). Il gruppo ha scelto l'opzione 1: "
+                                     "6 task di Evalita-LLM, MultiBLiMP, Global PIQA, più XCOPA, HellaSwag e "
+                                     "ARC-Challenge tradotti. Elenco con versioni dei dati scritto nella proposta."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

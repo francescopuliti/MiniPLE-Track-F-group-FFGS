@@ -588,8 +588,17 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "nessuna misura né decisione. Limite: sono solo errori di grammatica; inoltre le frasi di MultiBLiMP "
         "hanno le preposizioni articolate spezzate (\"di il\" invece di \"del\"), uguale nelle due frasi "
         "della coppia, quindi il confronto resta giusto.", note),
-      P("Prossime decisioni: controllo che i testi dei benchmark non siano nel nostro corpus, script di "
-        "valutazione, prova sui 3 modelli del pilota.", note),
+      P("<b>Controllo di contaminazione (deciso il 7 dicembre).</b> Se il modello avesse letto le domande dei "
+        "benchmark durante l'addestramento, all'esame le \"ricorderebbe\" invece di dimostrare di saper "
+        "l'italiano: il punteggio non varrebbe più. Il corso chiede di <b>evitarlo prima di addestrare</b>, "
+        "anche per le copie trasformate. Quindi: confrontiamo tutti gli 11 benchmark con train, dev e test "
+        "italiani (testi uniformati, sequenze di 13 parole uguali, o la frase intera se è più corta); "
+        "<b>togliamo ogni documento</b> che ne contiene uno, senza soglie; ripreparamo il corpus con l'elenco "
+        "degli esclusi (i documenti tolti dal train vengono sostituiti, così i token restano gli stessi). "
+        "Tutto prima delle prove sulla 3090. Conseguenze: nuove impronte del corpus e nuova misura del 50B sul "
+        "dev; il pilota ha usato il corpus precedente (lo dichiariamo).", note),
+      P("Prossime decisioni: come realizzare il controllo (piano dello script), script di valutazione, prova "
+        "sui 3 modelli del pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -742,7 +751,10 @@ s += [P("Glossario", h1),
                                      "ARC-Challenge tradotti. Elenco con versioni dei dati scritto nella proposta."],
                  ["7 dicembre 2026", "Esempi di errore da MultiBLiMP con regola di scelta fissata prima (conteggio "
                                      "per tipo, 2 esempi a caso per tipo); deciso di non fare testi generati. "
-                                     "Scritto nella proposta."]],
+                                     "Scritto nella proposta."],
+                 ["7 dicembre 2026", "Controllo di contaminazione deciso (opzione C): tutti i benchmark contro "
+                                     "train, dev e test; ogni documento contaminato tolto e corpus ripreparato prima "
+                                     "della 3090. Scritto nella proposta."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

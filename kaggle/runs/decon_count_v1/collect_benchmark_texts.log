@@ -1,0 +1,280 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating dev split: 0 examples [00:00, ? examples/s]Generating dev split: 400 examples [00:00, 130755.33 examples/s]
+Generating test split: 0 examples [00:00, ? examples/s]Generating test split: 400 examples [00:00, 227025.93 examples/s]
+evalita_te: 400 items
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 7410 examples [00:00, 1349769.51 examples/s]
+Generating test split: 0 examples [00:00, ? examples/s]Generating test split: 2000 examples [00:00, 682111.56 examples/s]
+evalita_sa: 2,000 items
+Generating dev split: 0 examples [00:00, ? examples/s]Generating dev split: 500 examples [00:00, 128960.28 examples/s]
+Generating test split: 0 examples [00:00, ? examples/s]Generating test split: 500 examples [00:00, 155517.39 examples/s]
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 2805 examples [00:00, 518123.17 examples/s]
+evalita_wic: 500 items
+Generating dev split: 0 examples [00:00, ? examples/s]Generating dev split: 6839 examples [00:00, 540031.35 examples/s]
+Generating test_all split: 0 examples [00:00, ? examples/s]Generating test_all split: 1763 examples [00:00, 507623.94 examples/s]
+Generating test_news split: 0 examples [00:00, ? examples/s]Generating test_news split: 500 examples [00:00, 275941.05 examples/s]
+Generating test_tweets split: 0 examples [00:00, ? examples/s]Generating test_tweets split: 1263 examples [00:00, 195512.31 examples/s]
+evalita_hs: 1,763 items
+Generating test split: 0 examples [00:00, ? examples/s]Generating test split: 500 examples [00:00, 154977.24 examples/s]
+Generating dev split: 0 examples [00:00, ? examples/s]Generating dev split: 21 examples [00:00, 12695.36 examples/s]
+evalita_at: 500 items
+Generating test_1 split: 0 examples [00:00, ? examples/s]Generating test_1 split: 401 examples [00:00, 118286.51 examples/s]
+Generating dev_1 split: 0 examples [00:00, ? examples/s]Generating dev_1 split: 5 examples [00:00, 3259.48 examples/s]
+Generating test_2 split: 0 examples [00:00, ? examples/s]Generating test_2 split: 401 examples [00:00, 99157.88 examples/s]
+Generating dev_2 split: 0 examples [00:00, ? examples/s]Generating dev_2 split: 5 examples [00:00, 3015.75 examples/s]
+evalita_faq: 401 items
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 2999 examples [00:00, 132593.19 examples/s]
+multiblimp_ita: 2,999 items
+Generating test split: 0 examples [00:00, ? examples/s]Generating test split: 100 examples [00:00, 25567.23 examples/s]
+global_piqa_ita: 100 items
+Generating validation split:   0%|          | 0/100 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 100/100 [00:00<00:00, 19379.49 examples/s]
+Generating test split:   0%|          | 0/500 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 500/500 [00:00<00:00, 264025.18 examples/s]
+xcopa_it: 500 items
+Generating val split: 0 examples [00:00, ? examples/s]Generating val split: 9193 examples [00:00, 194545.01 examples/s]
+hellaswag_it: 9,193 items
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 1118 examples [00:00, 254614.32 examples/s]
+Generating val split: 0 examples [00:00, ? examples/s]Generating val split: 297 examples [00:00, 121390.40 examples/s]
+Generating test split: 0 examples [00:00, ? examples/s]Generating test split: 1169 examples [00:00, 301453.51 examples/s]
+arc_challenge_it: 1,169 items
+{
+  "file": "data/benchmark_texts/benchmark_texts_v1.jsonl",
+  "sha256": "72b13a566eda772523a82f150280ac05b705d80b2bc50e20e5727a3ddecf180e",
+  "items": 19525,
+  "per_benchmark": {
+    "evalita_te": {
+      "items": 400,
+      "min_words": 12,
+      "median_words": 40.0,
+      "max_words": 70,
+      "under_13_words": 2,
+      "under_5_words": 0,
+      "empty": 0
+    },
+    "evalita_sa": {
+      "items": 2000,
+      "min_words": 2,
+      "median_words": 16.0,
+      "max_words": 30,
+      "under_13_words": 594,
+      "under_5_words": 31,
+      "empty": 0
+    },
+    "evalita_wic": {
+      "items": 500,
+      "min_words": 31,
+      "median_words": 54.0,
+      "max_words": 89,
+      "under_13_words": 0,
+      "under_5_words": 0,
+      "empty": 0
+    },
+    "evalita_hs": {
+      "items": 1763,
+      "min_words": 3,
+      "median_words": 30,
+      "max_words": 73,
+      "under_13_words": 252,
+      "under_5_words": 2,
+      "empty": 0
+    },
+    "evalita_at": {
+      "items": 500,
+      "min_words": 7,
+      "median_words": 45.0,
+      "max_words": 214,
+      "under_13_words": 18,
+      "under_5_words": 0,
+      "empty": 0
+    },
+    "evalita_faq": {
+      "items": 401,
+      "min_words": 4,
+      "median_words": 77,
+      "max_words": 543,
+      "under_13_words": 2,
+      "under_5_words": 1,
+      "empty": 0
+    },
+    "multiblimp_ita": {
+      "items": 2999,
+      "min_words": 3,
+      "median_words": 23,
+      "max_words": 56,
+      "under_13_words": 420,
+      "under_5_words": 21,
+      "empty": 0
+    },
+    "global_piqa_ita": {
+      "items": 100,
+      "min_words": 17,
+      "median_words": 40.0,
+      "max_words": 315,
+      "under_13_words": 0,
+      "under_5_words": 0,
+      "empty": 0
+    },
+    "xcopa_it": {
+      "items": 500,
+      "min_words": 4,
+      "median_words": 12.0,
+      "max_words": 25,
+      "under_13_words": 306,
+      "under_5_words": 1,
+      "empty": 0
+    },
+    "hellaswag_it": {
+      "items": 9193,
+      "min_words": 13,
+      "median_words": 73,
+      "max_words": 146,
+      "under_13_words": 0,
+      "under_5_words": 0,
+      "empty": 0
+    },
+    "arc_challenge_it": {
+      "items": 1169,
+      "min_words": 5,
+      "median_words": 26,
+      "max_words": 160,
+      "under_13_words": 92,
+      "under_5_words": 0,
+      "empty": 0
+    }
+  },
+  "multiblimp_original_differs_from_sen": 2227,
+  "multiblimp_samples": [
+    {
+      "sen": "se non li ha inseguiti entro due giorni o ha cessato durante due giorni di inseguir li può prender li e ritener li il proprietario di il fondo",
+      "original": "se non li ha inseguiti entro due giorni o ha cessato durante due giorni di inseguirli può prenderli e ritenerli il proprietario del fondo"
+    },
+    {
+      "sen": "la devoluzione non ha luogo se l enfiteuta ha effettuato il pagamento di i canoni maturati prima che sia intervenuta in il giudizio sentenza 2655 ancorché di primo grado che abbia accolto la domanda att 149",
+      "original": "la devoluzione non ha luogo se l enfiteuta ha effettuato il pagamento dei canoni maturati prima che sia intervenuta nel giudizio sentenza 2655 ancorché di primo grado che abbia accolto la domanda att 149"
+    },
+    {
+      "sen": "e la domenica si metteva su il ballatoio con le mani su il ventre per far vedere tutti i grossi anelli d oro che le aveva regalati suo marito",
+      "original": "e la domenica si metteva sul ballatoio colle mani sul ventre per far vedere tutti i grossi anelli d oro che le aveva regalati suo marito"
+    },
+    {
+      "sen": "grillo odi i politici e i partiti ti prego racconta mi ancora di quando ne hai fondato uno",
+      "original": "grillo odi i politici e i partiti ti prego raccontami ancora di quando ne hai fondato uno"
+    },
+    {
+      "sen": "in poche parole dovrà sparire la figura di il pentito a vita mantenuto da lo stato per tentare un reinserimento in la società attraverso un accurata opera di mimetizzazione",
+      "original": "in poche parole dovrà sparire la figura del pentito a vita mantenuto dallo stato per tentare un reinserimento nella società attraverso un accurata opera di mimetizzazione"
+    },
+    {
+      "sen": "bossi quando parla si copre di ridicolo dovrebbe bastare questo a punir lo",
+      "original": "bossi quando parla si copre di ridicolo dovrebbe bastare questo a punirlo"
+    },
+    {
+      "sen": "dopo il restyling di il gruppo necessario per rendere possibile la privatizzazione sono rimaste in l orbita di l ina spa le attività strettamente assicurative",
+      "original": "dopo il restyling del gruppo necessario per rendere possibile la privatizzazione sono rimaste nell orbita dell ina spa le attività strettamente assicurative"
+    },
+    {
+      "sen": "in l aula di il processo potrebbe comparire invece in qualità di testimone il senatore gianfranco miglio protagonista di una clamorosa rottura con il segretario di la lega nord umberto bossi rinviato a giudizio per i 200 milioni consegnati da sama a l ex cassiere di il carroccio alessandro patelli in il marzo novantadue",
+      "original": "nell aula del processo potrebbe comparire invece in qualità di testimone il senatore gianfranco miglio protagonista di una clamorosa rottura con il segretario della lega nord umberto bossi rinviato a giudizio per i 200 milioni consegnati da sama all ex cassiere del carroccio alessandro patelli nel marzo novantadue"
+    }
+  ],
+  "shortest_items": [
+    {
+      "benchmark": "evalita_sa",
+      "index": 735,
+      "text": "buona scuola"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1572,
+      "text": "mention_1 grazie"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1515,
+      "text": "mention_1 grazie milleh"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1517,
+      "text": "mention_1 grazie uomo"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1519,
+      "text": "quanto tempo perdido"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1627,
+      "text": "mention_1 fllbck della"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1630,
+      "text": "tutti frutti url"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1725,
+      "text": "mention_1 bene dai"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1805,
+      "text": "mention_1 grazie amore"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1821,
+      "text": "livorno italia url"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1826,
+      "text": "amore mio url"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1850,
+      "text": "vergogna siexpo url"
+    },
+    {
+      "benchmark": "evalita_sa",
+      "index": 1957,
+      "text": "mention_1 anche no"
+    },
+    {
+      "benchmark": "evalita_hs",
+      "index": 172,
+      "text": "gli intoccabili clandestini"
+    },
+    {
+      "benchmark": "multiblimp_ita",
+      "index": 190,
+      "text": "io mi sparo"
+    },
+    {
+      "benchmark": "multiblimp_ita",
+      "index": 419,
+      "text": "voi direte elezioni"
+    },
+    {
+      "benchmark": "multiblimp_ita",
+      "index": 539,
+      "text": "ovviamente siamo noi"
+    },
+    {
+      "benchmark": "multiblimp_ita",
+      "index": 541,
+      "text": "ovviamente siamo noi"
+    },
+    {
+      "benchmark": "multiblimp_ita",
+      "index": 1211,
+      "text": "così partimmo tutti"
+    },
+    {
+      "benchmark": "multiblimp_ita",
+      "index": 1236,
+      "text": "ovviamente siamo noi"
+    }
+  ]
+}

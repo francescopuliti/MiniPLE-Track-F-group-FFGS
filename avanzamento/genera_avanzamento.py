@@ -597,8 +597,18 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "degli esclusi (i documenti tolti dal train vengono sostituiti, così i token restano gli stessi). "
         "Tutto prima delle prove sulla 3090. Conseguenze: nuove impronte del corpus e nuova misura del 50B sul "
         "dev; il pilota ha usato il corpus precedente (lo dichiariamo).", note),
-      P("Prossime decisioni: come realizzare il controllo (piano dello script), script di valutazione, prova "
-        "sui 3 modelli del pilota.", note),
+      P("<b>Controllo scritto e misurato (7 dicembre).</b> Il <i>raccoglitore</i> (nuovo script) ha fatto la "
+        "lista delle 19.525 domande, ognuna con la sua risposta giusta. Per MultiBLiMP usiamo la frase "
+        "originale, che il dataset conserva (\"del fondo\", \"prenderli\"), invece di ricostruirla con regole. "
+        "Poi abbiamo <b>contato</b>, su un campione, quanti documenti verrebbero tolti: 33 su 41.029 nella fonte di "
+        "dev/test e 172 su 200.000 nel train (0,09%; circa 2.300 sull'intero train, sostituiti con altri). "
+        "147 dei 172 vengono da 4 frasi corte e comuni (\"buona scuola\" 116, \"non so cosa fare\" 21, …); "
+        "25 sono copie vere di testi pubblici (Dichiarazione dei diritti umani, Costituzione, Codice civile, "
+        "leggi). <b>Decisione del gruppo:</b> regola lasciata com'è, perché costa pochissimo e una soglia "
+        "scelta adesso sarebbe arbitraria; nel report diciamo quante rimozioni sono casuali. Scheda: "
+        "<i>kaggle/runs/decon_count_v1/</i>.", note),
+      P("Prossimi passi: ripreparare il corpus su Kaggle con l'elenco degli esclusi (<i>data_it_v3</i>), "
+        "rimisurare il 50B sul nuovo dev, script di valutazione italiano, prova sui 3 modelli del pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -633,8 +643,11 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
 
       P("Codice aggiunto o modificato nella repo", h1),
       table([["File", "Nuovo / modificato", "A che cosa serve", "Test (in <i>tests/</i>)"],
-             ["<i>prepare_italian_data.py</i>", "nuovo", "costruisce il corpus italiano",
-              "7 test"],
+             ["<i>prepare_italian_data.py</i>", "nuovo", "costruisce il corpus italiano; con "
+              "<i>--benchmark-texts</i> toglie i documenti che contengono domande dei benchmark",
+              "12 test"],
+             ["<i>scripts/collect_benchmark_texts.py</i>", "nuovo", "raccoglitore: fa la lista delle domande "
+              "(con risposta giusta) degli 11 benchmark italiani, da cercare nel corpus", "6 test"],
              ["<i>scripts/evaluate_loss_it.py</i>", "nuovo", "loss e bits per byte sul dev italiano (il test "
               "solo con <i>--allow-test</i>); con <i>--english</i> anche la loss inglese",
               "5 test"],
@@ -754,7 +767,12 @@ s += [P("Glossario", h1),
                                      "Scritto nella proposta."],
                  ["7 dicembre 2026", "Controllo di contaminazione deciso (opzione C): tutti i benchmark contro "
                                      "train, dev e test; ogni documento contaminato tolto e corpus ripreparato prima "
-                                     "della 3090. Scritto nella proposta."]],
+                                     "della 3090. Scritto nella proposta."],
+                 ["7 dicembre 2026", "Scritto il codice del controllo (raccoglitore + opzione della preparazione, "
+                                     "12 test nuovi, 82 test in tutto). Lista delle 19.525 domande fatta; per "
+                                     "MultiBLiMP si usa la frase originale (proposta corretta). Contati i documenti "
+                                     "da togliere su un campione: 0,09%, quasi tutti per 4 frasi comuni; regola "
+                                     "lasciata com'è (gruppo). Scheda kaggle/runs/decon_count_v1/."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

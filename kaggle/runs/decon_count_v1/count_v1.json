@@ -1,0 +1,1450 @@
+{
+  "items_file_sha256": "72b13a566eda772523a82f150280ac05b705d80b2bc50e20e5727a3ddecf180e",
+  "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+  "rule": "BenchmarkSet n=13",
+  "plan": {
+    "heldout_source": [
+      [
+        "data/ita_Latn/test/000_00000.parquet",
+        42
+      ]
+    ],
+    "train_sample": [
+      [
+        "data/ita_Latn/train/000_00000.parquet",
+        100
+      ],
+      [
+        "data/ita_Latn/train/000_00001.parquet",
+        100
+      ]
+    ]
+  },
+  "train_row_groups": {
+    "data/ita_Latn/train/000_00000.parquet": [
+      6,
+      21,
+      72,
+      78,
+      94,
+      132,
+      190,
+      193,
+      215,
+      235,
+      273,
+      283,
+      306,
+      375,
+      395,
+      441,
+      470,
+      535,
+      600,
+      629,
+      682,
+      705,
+      734,
+      740,
+      759,
+      778,
+      843,
+      898,
+      938,
+      975,
+      990,
+      1075,
+      1079,
+      1091,
+      1109,
+      1110,
+      1159,
+      1165,
+      1194,
+      1268,
+      1280,
+      1319,
+      1326,
+      1344,
+      1350,
+      1387,
+      1496,
+      1497,
+      1500,
+      1506,
+      1526,
+      1532,
+      1543,
+      1611,
+      1663,
+      1699,
+      1749,
+      1766,
+      1837,
+      1915,
+      1968,
+      2036,
+      2068,
+      2073,
+      2161,
+      2322,
+      2348,
+      2352,
+      2355,
+      2368,
+      2444,
+      2501,
+      2539,
+      2548,
+      2552,
+      2572,
+      2586,
+      2598,
+      2661,
+      2667,
+      2689,
+      2737,
+      2740,
+      2836,
+      2840,
+      2908,
+      2912,
+      2922,
+      2982,
+      2994,
+      2999,
+      3067,
+      3161,
+      3212,
+      3232,
+      3245,
+      3271,
+      3277,
+      3295,
+      3329
+    ],
+    "data/ita_Latn/train/000_00001.parquet": [
+      50,
+      62,
+      78,
+      162,
+      264,
+      275,
+      293,
+      322,
+      324,
+      361,
+      449,
+      507,
+      511,
+      524,
+      584,
+      622,
+      677,
+      736,
+      745,
+      757,
+      769,
+      772,
+      812,
+      816,
+      844,
+      898,
+      903,
+      905,
+      927,
+      1018,
+      1040,
+      1043,
+      1079,
+      1084,
+      1158,
+      1180,
+      1249,
+      1259,
+      1274,
+      1278,
+      1303,
+      1352,
+      1450,
+      1506,
+      1547,
+      1563,
+      1578,
+      1579,
+      1610,
+      1636,
+      1648,
+      1659,
+      1702,
+      1730,
+      1763,
+      1827,
+      1835,
+      1838,
+      1852,
+      1975,
+      1997,
+      2005,
+      2036,
+      2067,
+      2074,
+      2107,
+      2134,
+      2175,
+      2271,
+      2276,
+      2309,
+      2334,
+      2492,
+      2521,
+      2525,
+      2530,
+      2570,
+      2597,
+      2642,
+      2676,
+      2744,
+      2788,
+      2792,
+      2829,
+      2843,
+      2882,
+      2920,
+      3030,
+      3071,
+      3112,
+      3118,
+      3162,
+      3163,
+      3216,
+      3219,
+      3236,
+      3242,
+      3261,
+      3284,
+      3287
+    ]
+  },
+  "splits": {
+    "heldout_source": {
+      "documents": 41029,
+      "seconds": 19,
+      "A_as_collected": {
+        "removed_documents": 33,
+        "share": 0.000804309147188574,
+        "documents_per_benchmark": {
+          "evalita_sa": 23,
+          "multiblimp_ita": 8,
+          "hellaswag_it": 1,
+          "evalita_wic": 1
+        },
+        "matched_items": 12,
+        "removed_if_min_words": {
+          "1": {
+            "documents": 33,
+            "share": 0.000804309147188574
+          },
+          "2": {
+            "documents": 33,
+            "share": 0.000804309147188574
+          },
+          "3": {
+            "documents": 17,
+            "share": 0.0004143410758244169
+          },
+          "4": {
+            "documents": 17,
+            "share": 0.0004143410758244169
+          },
+          "5": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "6": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "7": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "8": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "9": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "10": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "11": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "12": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "13": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          }
+        },
+        "top_items": [
+          {
+            "benchmark": "evalita_sa",
+            "index": 735,
+            "words": 2,
+            "text": "buona scuola",
+            "documents": 16
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1552,
+            "words": 4,
+            "text": "non so cosa fare",
+            "documents": 7
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 1345,
+            "words": 4,
+            "text": "ci siamo passati tutti",
+            "documents": 5
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2166,
+            "words": 4,
+            "text": "ci siamo passati tutti",
+            "documents": 5
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 265,
+            "words": 31,
+            "text": "il risarcimento del danno per l inadempimento o per il ritardo deve comprendere così la perdita subita dal creditore com",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2309,
+            "words": 31,
+            "text": "il risarcimento del danno per l inadempimento o per il ritardo deve comprendere così la perdita subita dal creditore com",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 1801,
+            "words": 33,
+            "text": "lo straniero al quale sia impedito nel suo paese l effettivo esercizio delle libertà democratiche garantite dalla costit",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2174,
+            "words": 20,
+            "text": "essi sono dotati di ragione e di coscienza e devono agire gli uni verso gli altri in spirito di fratellanza",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2193,
+            "words": 20,
+            "text": "essi sono dotati di ragione e di coscienza e devono agire gli uni verso gli altri in spirito di fratellanza",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2410,
+            "words": 20,
+            "text": "essi sono dotati di ragione e di coscienza e devono agire gli uni verso gli altri in spirito di fratellanza",
+            "documents": 1
+          },
+          {
+            "benchmark": "hellaswag_it",
+            "index": 7720,
+            "words": 83,
+            "text": "computers and electronics come sbloccare il flash player avviare google chrome fai clic sull icona sulla scrivania del t",
+            "documents": 1
+          },
+          {
+            "benchmark": "evalita_wic",
+            "index": 109,
+            "words": 78,
+            "text": "i termini di cui al comma 1 al comma 2 lettera a e al comma 3 dell articolo 1 della legge 8 ottobre 1997 n 352 sono pror",
+            "documents": 1
+          }
+        ]
+      },
+      "B_tweets_split_at_placeholders": {
+        "removed_documents": 41028,
+        "share": 0.9999756269955398,
+        "documents_per_benchmark": {
+          "evalita_sa": 41022,
+          "evalita_hs": 40973,
+          "multiblimp_ita": 1260,
+          "hellaswag_it": 1,
+          "evalita_wic": 1
+        },
+        "matched_items": 300,
+        "removed_if_min_words": {
+          "1": {
+            "documents": 41028,
+            "share": 0.9999756269955398
+          },
+          "2": {
+            "documents": 8196,
+            "share": 0.19976114455628946
+          },
+          "3": {
+            "documents": 1036,
+            "share": 0.02525043262082917
+          },
+          "4": {
+            "documents": 24,
+            "share": 0.0005849521070462356
+          },
+          "5": {
+            "documents": 6,
+            "share": 0.0001462380267615589
+          },
+          "6": {
+            "documents": 6,
+            "share": 0.0001462380267615589
+          },
+          "7": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "8": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "9": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "10": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "11": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "12": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          },
+          "13": {
+            "documents": 5,
+            "share": 0.00012186502230129909
+          }
+        },
+        "top_items": [
+          {
+            "benchmark": "evalita_hs",
+            "index": 640,
+            "words": 1,
+            "text": "di",
+            "documents": 40518
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 848,
+            "words": 1,
+            "text": "di",
+            "documents": 40518
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1628,
+            "words": 1,
+            "text": "di",
+            "documents": 40518
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1632,
+            "words": 1,
+            "text": "di",
+            "documents": 40518
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1718,
+            "words": 1,
+            "text": "di",
+            "documents": 40518
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 89,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 420,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 608,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 966,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1247,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1379,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1440,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 589,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 655,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 734,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1449,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1482,
+            "words": 1,
+            "text": "e",
+            "documents": 39965
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1165,
+            "words": 1,
+            "text": "il",
+            "documents": 38280
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1160,
+            "words": 1,
+            "text": "a",
+            "documents": 37193
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1171,
+            "words": 1,
+            "text": "a",
+            "documents": 37193
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 800,
+            "words": 1,
+            "text": "con",
+            "documents": 33725
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1145,
+            "words": 1,
+            "text": "con",
+            "documents": 33725
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1184,
+            "words": 1,
+            "text": "con",
+            "documents": 33725
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1298,
+            "words": 1,
+            "text": "con",
+            "documents": 33725
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 670,
+            "words": 1,
+            "text": "da",
+            "documents": 31511
+          }
+        ]
+      }
+    },
+    "train_sample": {
+      "documents": 200000,
+      "seconds": 209,
+      "A_as_collected": {
+        "removed_documents": 172,
+        "share": 0.00086,
+        "documents_per_benchmark": {
+          "evalita_sa": 139,
+          "multiblimp_ita": 27,
+          "evalita_faq": 5,
+          "evalita_wic": 3
+        },
+        "matched_items": 34,
+        "removed_if_min_words": {
+          "1": {
+            "documents": 172,
+            "share": 0.00086
+          },
+          "2": {
+            "documents": 172,
+            "share": 0.00086
+          },
+          "3": {
+            "documents": 56,
+            "share": 0.00028
+          },
+          "4": {
+            "documents": 55,
+            "share": 0.000275
+          },
+          "5": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "6": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "7": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "8": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "9": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "10": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "11": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "12": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "13": {
+            "documents": 25,
+            "share": 0.000125
+          }
+        },
+        "top_items": [
+          {
+            "benchmark": "evalita_sa",
+            "index": 735,
+            "words": 2,
+            "text": "buona scuola",
+            "documents": 116
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1552,
+            "words": 4,
+            "text": "non so cosa fare",
+            "documents": 21
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 1345,
+            "words": 4,
+            "text": "ci siamo passati tutti",
+            "documents": 8
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2166,
+            "words": 4,
+            "text": "ci siamo passati tutti",
+            "documents": 8
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2174,
+            "words": 20,
+            "text": "essi sono dotati di ragione e di coscienza e devono agire gli uni verso gli altri in spirito di fratellanza",
+            "documents": 5
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2193,
+            "words": 20,
+            "text": "essi sono dotati di ragione e di coscienza e devono agire gli uni verso gli altri in spirito di fratellanza",
+            "documents": 5
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2410,
+            "words": 20,
+            "text": "essi sono dotati di ragione e di coscienza e devono agire gli uni verso gli altri in spirito di fratellanza",
+            "documents": 5
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1856,
+            "words": 17,
+            "text": "come il padre ha amato me così anch io ho amato voi rimanete nel mio amore url",
+            "documents": 2
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2007,
+            "words": 20,
+            "text": "come il padre ha amato me così anch io ho amato voi rimanete nel mio amore http t co maubctrexq",
+            "documents": 2
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 1479,
+            "words": 24,
+            "text": "nelle materie di legislazione concorrente spetta alle regioni la potestà legislativa salvo che per la determinazione dei",
+            "documents": 2
+          },
+          {
+            "benchmark": "evalita_faq",
+            "index": 153,
+            "words": 127,
+            "text": "quali sono gli orari di apertura al pubblico degli uffici commerciali aqp e dove trovo gli indirizzi gli uffici commerci",
+            "documents": 2
+          },
+          {
+            "benchmark": "evalita_wic",
+            "index": 109,
+            "words": 78,
+            "text": "i termini di cui al comma 1 al comma 2 lettera a e al comma 3 dell articolo 1 della legge 8 ottobre 1997 n 352 sono pror",
+            "documents": 2
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2809,
+            "words": 33,
+            "text": "i condomini con la maggioranza indicata dal quinto comma dell art 1136 possono disporre tutte le innovazioni dirette al ",
+            "documents": 2
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 539,
+            "words": 3,
+            "text": "ovviamente siamo noi",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 541,
+            "words": 3,
+            "text": "ovviamente siamo noi",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 1236,
+            "words": 3,
+            "text": "ovviamente siamo noi",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 1237,
+            "words": 3,
+            "text": "ovviamente siamo noi",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 488,
+            "words": 4,
+            "text": "e tu dove vai",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 1445,
+            "words": 4,
+            "text": "e tu dove vai",
+            "documents": 1
+          },
+          {
+            "benchmark": "evalita_faq",
+            "index": 63,
+            "words": 64,
+            "text": "il titolare di attività di bed and breakfast è obbligato a possedere partita iva per richiedere contratto di somministra",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2027,
+            "words": 42,
+            "text": "nulla nella presente dichiarazione può essere interpretato nel senso di implicare un diritto di un qualsiasi stato grupp",
+            "documents": 1
+          },
+          {
+            "benchmark": "evalita_wic",
+            "index": 24,
+            "words": 32,
+            "text": "alcuni operatori genghini fabbri berlusconi trovano appoggi e finanziamenti al di la di ogni merito creditizio ma tanta ",
+            "documents": 1
+          },
+          {
+            "benchmark": "multiblimp_ita",
+            "index": 2987,
+            "words": 14,
+            "text": "le modificazioni dei patti accettate dalle due parti non richiedono procedimento di revisione costituzionale",
+            "documents": 1
+          },
+          {
+            "benchmark": "evalita_faq",
+            "index": 133,
+            "words": 105,
+            "text": "quali documenti e dati servono per inoltrare la richiesta di rateizzazione fattura per inoltrare richiesta di rateizzazi",
+            "documents": 1
+          },
+          {
+            "benchmark": "evalita_faq",
+            "index": 135,
+            "words": 131,
+            "text": "qual è l iter procedurale della richiesta di rateizzazione fattura è possibile richiedere la rateizzazione della fattura",
+            "documents": 1
+          }
+        ]
+      },
+      "B_tweets_split_at_placeholders": {
+        "removed_documents": 199995,
+        "share": 0.999975,
+        "documents_per_benchmark": {
+          "evalita_sa": 199935,
+          "evalita_hs": 199791,
+          "multiblimp_ita": 6052,
+          "evalita_faq": 5,
+          "evalita_wic": 3
+        },
+        "matched_items": 342,
+        "removed_if_min_words": {
+          "1": {
+            "documents": 199995,
+            "share": 0.999975
+          },
+          "2": {
+            "documents": 40580,
+            "share": 0.2029
+          },
+          "3": {
+            "documents": 5985,
+            "share": 0.029925
+          },
+          "4": {
+            "documents": 106,
+            "share": 0.00053
+          },
+          "5": {
+            "documents": 31,
+            "share": 0.000155
+          },
+          "6": {
+            "documents": 30,
+            "share": 0.00015
+          },
+          "7": {
+            "documents": 26,
+            "share": 0.00013
+          },
+          "8": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "9": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "10": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "11": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "12": {
+            "documents": 25,
+            "share": 0.000125
+          },
+          "13": {
+            "documents": 25,
+            "share": 0.000125
+          }
+        },
+        "top_items": [
+          {
+            "benchmark": "evalita_hs",
+            "index": 640,
+            "words": 1,
+            "text": "di",
+            "documents": 197707
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 848,
+            "words": 1,
+            "text": "di",
+            "documents": 197707
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1628,
+            "words": 1,
+            "text": "di",
+            "documents": 197707
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1632,
+            "words": 1,
+            "text": "di",
+            "documents": 197707
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1718,
+            "words": 1,
+            "text": "di",
+            "documents": 197707
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 89,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 420,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 608,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 966,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1247,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1379,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1440,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 589,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 655,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 734,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1449,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_hs",
+            "index": 1482,
+            "words": 1,
+            "text": "e",
+            "documents": 195319
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1165,
+            "words": 1,
+            "text": "il",
+            "documents": 187564
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1160,
+            "words": 1,
+            "text": "a",
+            "documents": 180933
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1171,
+            "words": 1,
+            "text": "a",
+            "documents": 180933
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 800,
+            "words": 1,
+            "text": "con",
+            "documents": 164794
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1145,
+            "words": 1,
+            "text": "con",
+            "documents": 164794
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1184,
+            "words": 1,
+            "text": "con",
+            "documents": 164794
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 1298,
+            "words": 1,
+            "text": "con",
+            "documents": 164794
+          },
+          {
+            "benchmark": "evalita_sa",
+            "index": 670,
+            "words": 1,
+            "text": "da",
+            "documents": 153643
+          }
+        ]
+      }
+    }
+  },
+  "train_documents_used_by_data_it_v2": 2610377,
+  "examples_variant_A": {
+    "1135": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:2aa4f989-e7dc-4bd4-b905-758378a65f95>",
+        "url": "http://www.liguriaoggi.it/2015/04/23/genova-flash-mob-con-candele-a-de-ferrari-contro-buona-scuola-di-renzi/"
+      },
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:126a4b19-bd4d-4bd4-84ba-5ed668076548>",
+        "url": "https://archiviopug.org/2017/05/22/liceali-allopera/"
+      }
+    ],
+    "5829": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:62a10c1c-00f1-4426-bb07-76efff534f05>",
+        "url": "https://www.aipark.org/index.php?option=com_content&view=article&id=248&Itemid=248"
+      }
+    ],
+    "7873": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:62a10c1c-00f1-4426-bb07-76efff534f05>",
+        "url": "https://www.aipark.org/index.php?option=com_content&view=article&id=248&Itemid=248"
+      }
+    ],
+    "6909": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:e1afa242-dcdc-41a3-bd77-72c1259f1c83>",
+        "url": "https://www.moo.com/blog/it/consigli-di-business/come-accogliere-un-nuovo-dipendente-7-consigli"
+      },
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:da430baf-29c2-49d9-a708-5064e17cdb56>",
+        "url": "https://blog.globol.com/it/art/europa/italia/napoli/10-cose-migliori-da-fare-a-napoli-14"
+      }
+    ],
+    "7730": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:e1afa242-dcdc-41a3-bd77-72c1259f1c83>",
+        "url": "https://www.moo.com/blog/it/consigli-di-business/come-accogliere-un-nuovo-dipendente-7-consigli"
+      },
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:da430baf-29c2-49d9-a708-5064e17cdb56>",
+        "url": "https://blog.globol.com/it/art/europa/italia/napoli/10-cose-migliori-da-fare-a-napoli-14"
+      }
+    ],
+    "1952": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:854a009a-95da-4394-86c5-f5c7c05c3b5c>",
+        "url": "http://www.scaffalebasso.it/lamore-passerotto-guridi/"
+      },
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:c02b58e0-2781-4044-ae31-6f4b927f6163>",
+        "url": "https://it.answers.yahoo.com/activity/questions?show=b5c872060dc0431aa05497ef9fbf0330aa"
+      }
+    ],
+    "7365": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:21563387-fcd2-49d6-8021-3e49533bf705>",
+        "url": "https://pdmonza.org/il-partito/3161-cie-quando-lindignazione-ha-la-memoria-corta.html?tmpl=component&print=1&layout=default"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:a5e9ef94-53de-49ac-97f5-a3a119eb2fe0>",
+        "url": "http://www.enricoletta.it/press/e-tempo-di-unire/"
+      }
+    ],
+    "7738": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:26b9647f-e68e-4811-90e1-722cda581bf2>",
+        "url": "https://lafalla.cassero.it/il-diritto-di-essere-umani/"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:8d45d7d8-b511-4ff3-9e11-b422ac485332>",
+        "url": "http://www.lavocedinomas.org/video/ibrahim-nasrallah"
+      }
+    ],
+    "7757": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:26b9647f-e68e-4811-90e1-722cda581bf2>",
+        "url": "https://lafalla.cassero.it/il-diritto-di-essere-umani/"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:8d45d7d8-b511-4ff3-9e11-b422ac485332>",
+        "url": "http://www.lavocedinomas.org/video/ibrahim-nasrallah"
+      }
+    ],
+    "7974": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:26b9647f-e68e-4811-90e1-722cda581bf2>",
+        "url": "https://lafalla.cassero.it/il-diritto-di-essere-umani/"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:8d45d7d8-b511-4ff3-9e11-b422ac485332>",
+        "url": "http://www.lavocedinomas.org/video/ibrahim-nasrallah"
+      }
+    ],
+    "16883": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:d1f80e8e-b627-4add-8a15-64151a202ddf>",
+        "url": "http://address-data.com/Come%20Eliminare%20La%20Cronologia%20Su%20Macbook"
+      }
+    ],
+    "2509": [
+      {
+        "split": "heldout_source",
+        "id": "<urn:uuid:3f9a04d7-ce23-4579-8851-398be42fadde>",
+        "url": "https://www.app4vn.com/archives/67322"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:a0c49826-deb9-46c5-b162-ce7d8f4cf7b1>",
+        "url": "http://www.sbressagneni.it/legale/index.php?option=com_content&view=article&id=427:come-scegliere-l-avvocato-matrimonialista-dalla-a-alla-z&catid=15:buono-a-sapersi&Itemid=194"
+      }
+    ],
+    "2256": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:a1390f89-ad27-4f70-a252-76c38790900f>",
+        "url": "http://w2.vatican.va/content/john-paul-ii/it/homilies/1986/documents/hf_jp-ii_hom_19860509_agricoltori-cesena.html"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:21a88719-64fd-4b3b-bb46-c6a881d62904>",
+        "url": "http://www.bergamo.info/cultura/cultura-cristiana/fuoco-di-amore/"
+      }
+    ],
+    "7571": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:a1390f89-ad27-4f70-a252-76c38790900f>",
+        "url": "http://w2.vatican.va/content/john-paul-ii/it/homilies/1986/documents/hf_jp-ii_hom_19860509_agricoltori-cesena.html"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:21a88719-64fd-4b3b-bb46-c6a881d62904>",
+        "url": "http://www.bergamo.info/cultura/cultura-cristiana/fuoco-di-amore/"
+      }
+    ],
+    "7043": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:c21d4f6c-f47f-4d2b-9c18-9044dc7ee4d5>",
+        "url": "http://slideplayer.it/slide/2485423/"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:e8f635e1-e1a8-4d4d-b630-7ab7dc204bd0>",
+        "url": "https://imprendo.co/disinfestazioni/aspetti-legislativi-del-pest-control/"
+      }
+    ],
+    "6103": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:8d229c91-79c1-4038-9a0e-e0fc04b4675c>",
+        "url": "https://multiplayer.it/articoli/76713-10-grandi-fallimenti.html"
+      }
+    ],
+    "6105": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:8d229c91-79c1-4038-9a0e-e0fc04b4675c>",
+        "url": "https://multiplayer.it/articoli/76713-10-grandi-fallimenti.html"
+      }
+    ],
+    "6800": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:8d229c91-79c1-4038-9a0e-e0fc04b4675c>",
+        "url": "https://multiplayer.it/articoli/76713-10-grandi-fallimenti.html"
+      }
+    ],
+    "6801": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:8d229c91-79c1-4038-9a0e-e0fc04b4675c>",
+        "url": "https://multiplayer.it/articoli/76713-10-grandi-fallimenti.html"
+      }
+    ],
+    "6052": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:287beb54-2ca6-4aaa-955f-9d7d7aa13599>",
+        "url": "https://asteroidiblog.com/tag/una-scrittrice-tormentata/"
+      }
+    ],
+    "7009": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:287beb54-2ca6-4aaa-955f-9d7d7aa13599>",
+        "url": "https://asteroidiblog.com/tag/una-scrittrice-tormentata/"
+      }
+    ],
+    "5226": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:549be37a-e6a1-49b1-8baa-8e5f569c8fd8>",
+        "url": "https://nt24.it/2020/01/19316/"
+      }
+    ],
+    "7591": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:7d7832f7-ca69-4606-9edb-c306dfc76779>",
+        "url": "https://www.unitiperidirittiumani.it/what-are-human-rights/universal-declaration-of-human-rights/articles-21-30.html"
+      }
+    ],
+    "5316": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:1e52094b-53de-4678-9da2-d74c1defe475>",
+        "url": "http://www.leotuccari.it/personale-ruolo/assenze/visite-fiscali-e-assenze-fasce-orario-reperibilita-2016/"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:e284ccc9-4a91-4d18-b0a8-a0d410de4825>",
+        "url": "https://www.assforseo.it/bandi/regione-sicilia-individuazione-di-personale-docente"
+      }
+    ],
+    "2424": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:a288fdc8-dbd5-4925-8397-489572b15e53>",
+        "url": "http://glianni70.it/la-ragnatela-dalle-trame-nere-al-governo-berlusconi/?shared=email&msg=fail"
+      }
+    ],
+    "8551": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:9f28cd82-ec36-47b8-bbfd-7057a2ea166e>",
+        "url": "http://potterpuppetpals.com/40-incontri-gio-cos-certificazione-alunni%20.php"
+      }
+    ],
+    "5296": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:6a9f3700-ae37-45a1-ad25-20da49d29c65>",
+        "url": "http://www.aqp.it/portal/page/portal/MYAQP/SERVIZI/Fattura/Rateizzazione"
+      }
+    ],
+    "5298": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:6a9f3700-ae37-45a1-ad25-20da49d29c65>",
+        "url": "http://www.aqp.it/portal/page/portal/MYAQP/SERVIZI/Fattura/Rateizzazione"
+      }
+    ],
+    "5302": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:6a9f3700-ae37-45a1-ad25-20da49d29c65>",
+        "url": "http://www.aqp.it/portal/page/portal/MYAQP/SERVIZI/Fattura/Rateizzazione"
+      }
+    ],
+    "8521": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:29b8edcc-a232-43ae-8e99-5fe2b7f07aa0>",
+        "url": "http://www.ancorafischiailvento.org/2018/05/16/la-repubblica-italiana-e-i-numeri-ordinali/"
+      }
+    ],
+    "8373": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:af5c9db6-9338-4183-98a0-63da86b9597d>",
+        "url": "https://www.avvocatotizianachiapponi.it/codice-condominio.html"
+      },
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:cf95e02f-b192-4276-b1a6-e94d8648b15d>",
+        "url": "https://www.condominioweb.com/le-delibere-ottenere-i-benefici-dellecobonus-previsti-dal-decreto-rilancio.17245"
+      }
+    ],
+    "6526": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:cf3cdedc-79e4-4b58-abc9-edf0bc3bafb1>",
+        "url": "http://www.albergolesclochettes.it/images/ugg/ugg-stivali-Offerte.html"
+      }
+    ],
+    "6674": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:cf3cdedc-79e4-4b58-abc9-edf0bc3bafb1>",
+        "url": "http://www.albergolesclochettes.it/images/ugg/ugg-stivali-Offerte.html"
+      }
+    ],
+    "5342": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:25d23d75-e16a-42e0-8c48-4e058f0acaf6>",
+        "url": "https://www.ecodibergamo.it/stories/Cronaca/266347_col_gelo_i_contatori_vanno_in_blocco_super_lavoro_per_la_bas._ecco_cosa_fare/?attach_a_&src=img&site_source=RelatedBottomImg-266347"
+      }
+    ],
+    "5796": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:239023a6-7027-464f-9447-bdf777f225f8>",
+        "url": "https://mln-sikulo3.webnode.it/diritto-ordinamento-interno-stato-italiano-colonizzatore/regioni/"
+      }
+    ],
+    "5809": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:239023a6-7027-464f-9447-bdf777f225f8>",
+        "url": "https://mln-sikulo3.webnode.it/diritto-ordinamento-interno-stato-italiano-colonizzatore/regioni/"
+      }
+    ],
+    "7452": [
+      {
+        "split": "train_sample",
+        "id": "<urn:uuid:239023a6-7027-464f-9447-bdf777f225f8>",
+        "url": "https://mln-sikulo3.webnode.it/diritto-ordinamento-interno-stato-italiano-colonizzatore/regioni/"
+      }
+    ]
+  }
+}

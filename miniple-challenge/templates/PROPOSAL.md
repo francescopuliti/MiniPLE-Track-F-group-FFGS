@@ -112,7 +112,12 @@
       - Global PIQA, Italian, non-parallel split (`global_piqa_nonparallel_cloze_ita_latn`; `mrlbenchmarks/global-piqa-nonparallel` @ `7394a871c9257746234b2f189bc585734862aa18`, 100 items written by native speakers, often about Italian culture). With 100 items the standard error is about 5 points.
     - Translated, secondary set, labelled as translated in every table: XCOPA Italian (`xcopa_it`; `cambridgeltl/xcopa` @ `042f78955ba48e6404616762fa6e05e839c3907a`, 500 items, human translation), HellaSwag Italian (`hellaswag_it`; `alexandrainst/m_hellaswag` @ `9d31dc982bd6285e081e3e3136332a38b9c1d7b7`, 9,193 items, machine translation) and ARC-Challenge Italian (`arc_it`; `alexandrainst/m_arc` @ `69b0991ee606079105c4f9e271bcc1fef0014e03`, 1,169 items, machine translation). They mirror two of the English benchmarks; no Italian ARC-Easy exists in the pinned harness.
     - Before use, the benchmark texts are checked against our Italian training corpus for exact and near duplicates.
-  - The report will also include representative Italian errors.
+  - Representative Italian errors come from MultiBLiMP, with a rule fixed now:
+    - the evaluator saves each model's choice for every pair (`lm_eval` per-sample logging);
+    - for the 50B, A and B, the report counts errors per grammatical phenomenon, so every error is accounted for. The Italian pairs cover five phenomena: subject–verb agreement in person (1,584 pairs), number (797) and gender (12), and subject–participle agreement in gender (303) and number (303);
+    - in addition, two pairs per phenomenon are drawn at random (seed 1337) among the pairs that B gets wrong, and the choices of the 50B and A on the same pairs are shown next to B's.
+    - Limitation: these are grammatical errors only. Errors that appear only in free generation, such as repetitions or English words, are not covered. The MultiBLiMP sentences come from Universal Dependencies treebanks and keep the treebank's split of contracted forms ("di il" for "del", "prender li" for "prenderli"). Both sentences of a pair share this, so the comparison stays fair, but accuracies are not those of natural text.
+  - No free-generation samples are produced. The examples above meet the course's request for failure cases (docs/TRACKS.md, slide 15), and generated text would only illustrate them.
 - Primary references and code revisions:
   - Course repository `spindro/miniple-challenge`, upstream `main` at `99aa2da1d91f8873be886a2662cdc4d8d21f2547`.
   - Our changes:
@@ -162,6 +167,7 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
   - two native tasks that need no instruction (MultiBLiMP, Global PIQA), because docs/READING.md asks whether prompts suit a base model;
   - three translated tasks as a secondary set.
   - We do not use ItaEval's own fork of `lm_eval`, which is aligned with an older harness version, so all evaluations stay on the course's pinned harness.
+- 7 December: the representative errors come from MultiBLiMP, with a selection rule fixed in advance (error counts per phenomenon, plus two random pairs per phenomenon with seed 1337). We considered generation samples from fixed Italian prompts and decided against them: they do not change any measurement or decision, and MultiBLiMP already provides the failure cases.
 
 ## Experiment ledger
 

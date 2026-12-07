@@ -579,9 +579,17 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "risultato</b>; si riportano tutti, anche quelli che vanno male. Tutti sono già nella versione di lm-eval "
         "del corso e hanno la versione dei dati fissata. Esclusi i task di Evalita in cui il modello deve "
         "scrivere (riassunti, entità): un modello base così piccolo non li sa fare. Scartato ItaEval come "
-        "programma: richiede una seconda versione di lm-eval, più vecchia. Prossime decisioni: esempi di testo "
-        "generato, controllo che i testi dei benchmark non siano nel nostro corpus, script di valutazione, prova "
-        "sui 3 modelli del pilota.", note),
+        "programma: richiede una seconda versione di lm-eval, più vecchia.", note),
+      P("<b>Esempi di errore (deciso il 7 dicembre).</b> Il corso chiede di mostrare dove il modello sbaglia. "
+        "Li prendiamo da MultiBLiMP: per 50B, A e B contiamo gli errori per tipo di regola (accordo soggetto–verbo "
+        "di persona, numero e genere; accordo soggetto–participio di genere e numero) e mostriamo 2 coppie per "
+        "tipo estratte a caso (seme 1337) tra quelle che B sbaglia. Servono solo a spiegare i risultati: non "
+        "cambiano il modello e non entrano mai nell'addestramento. <b>Niente testi generati</b>: non cambiano "
+        "nessuna misura né decisione. Limite: sono solo errori di grammatica; inoltre le frasi di MultiBLiMP "
+        "hanno le preposizioni articolate spezzate (\"di il\" invece di \"del\"), uguale nelle due frasi "
+        "della coppia, quindi il confronto resta giusto.", note),
+      P("Prossime decisioni: controllo che i testi dei benchmark non siano nel nostro corpus, script di "
+        "valutazione, prova sui 3 modelli del pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -731,7 +739,10 @@ s += [P("Glossario", h1),
                  ["7 dicembre 2026", "Passo 5 avviato: riletti regole e slide del corso sui benchmark italiani "
                                      "(serve un elenco fisso e adatto, non tutto). Il gruppo ha scelto l'opzione 1: "
                                      "6 task di Evalita-LLM, MultiBLiMP, Global PIQA, più XCOPA, HellaSwag e "
-                                     "ARC-Challenge tradotti. Elenco con versioni dei dati scritto nella proposta."]],
+                                     "ARC-Challenge tradotti. Elenco con versioni dei dati scritto nella proposta."],
+                 ["7 dicembre 2026", "Esempi di errore da MultiBLiMP con regola di scelta fissata prima (conteggio "
+                                     "per tipo, 2 esempi a caso per tipo); deciso di non fare testi generati. "
+                                     "Scritto nella proposta."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

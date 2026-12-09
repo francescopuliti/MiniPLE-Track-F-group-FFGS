@@ -293,6 +293,10 @@ s += [P("Passo 2 — Punto di partenza del 50B", h1),
              ["Bits per byte italiano", "2,21544", "2,21542", "—"],
              ["Loss inglese", "2,79636", "2,79629", "2,79972"]],
             [76, 28, 28, 38], numeric_cols=(1, 2, 3)),
+      P("<b>Rimisura sul dev ripulito (9 dicembre).</b> Dopo il controllo di contaminazione (passo 5) il dev è "
+        "cambiato di pochi documenti, quindi abbiamo rimisurato il 50B: loss italiana 4,22115 e 2,21553 bits per "
+        "byte in fp16, inglese invariato. Questo è il nuovo punto di partenza. Nella stessa prova il dev vecchio "
+        "ha ridato esattamente i numeri della tabella. Scheda: <i>kaggle/runs/eval_50b_dev_v3/</i>.", note),
       Spacer(1, 4),
       P("Come leggere la loss italiana", h2),
       P("<b>Il 50B non è stato addestrato sull'italiano.</b> Lo abbiamo usato così come lo fornisce la challenge "
@@ -618,8 +622,14 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "questo corpus (<i>data_it_v3</i>) al posto del precedente; proposta aggiornata (nuove impronte). Il "
         "pilota era stato fatto sul corpus vecchio: la scelta del learning rate resta, e lo dichiariamo. "
         "Scheda: <i>kaggle/runs/data_it_v3/</i>, con l'elenco dei documenti tolti.", note),
-      P("Prossimi passi: rimisurare il 50B sul nuovo dev (T4), script di valutazione italiano, prova sui 3 "
-        "modelli del pilota.", note),
+      P("<b>50B rimisurato sul nuovo dev (9 dicembre).</b> Su una T4 di Kaggle (21 minuti), con le stesse "
+        "impostazioni del passo 2: <b>2,2155 bits per byte</b> (loss 4,2211), contro 2,2154 sul dev vecchio; "
+        "l'inglese resta 2,7964. Per controllo abbiamo rimisurato anche il dev vecchio nella stessa prova: "
+        "numeri identici, fino all'ultima cifra, a quelli del 2 dicembre. Quindi la piccolissima differenza "
+        "viene solo dai 4 documenti cambiati. Da ora i confronti in italiano partono da 2,2155. Scheda: "
+        "<i>kaggle/runs/eval_50b_dev_v3/</i>.", note),
+      P("Prossimi passi: script di valutazione sui benchmark italiani (con il salvataggio delle singole "
+        "risposte), prova sui 3 modelli del pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -681,7 +691,8 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "<i>run/&lt;nome&gt;</i> per ogni lancio"],
              ["Notebook Kaggle (sorgenti)", "<i>MiniPLE-TrackF/kaggle/</i>: <i>setup</i>, <i>data_it</i> (corpus), "
               "<i>eval_before</i> (loss), <i>bench_before</i> (benchmark), <i>smoke_adapt</i> (prova), "
-              "<i>pilot_lr</i> (pilota), <i>data_it_v3</i> (corpus ripulito)"],
+              "<i>pilot_lr</i> (pilota), <i>data_it_v3</i> (corpus ripulito), <i>eval_50b_dev_v3</i> (50B sul nuovo "
+              "dev)"],
              ["Log e risultati di ogni esecuzione", "<i>MiniPLE-TrackF/kaggle/runs/</i>, una cartella per "
               "tentativo, compresi quelli falliti, con la scheda <i>RUN.md</i> (scopo, versione del codice, "
               "comandi esatti, risultato, decisione) e il sorgente esatto del notebook"],
@@ -790,7 +801,11 @@ s += [P("Glossario", h1),
                                      "di CPU): 2.355 documenti tolti, train sempre di 3 miliardi di token, tutti "
                                      "i confronti con il corpus precedente superati. Il 9 dicembre il gruppo lo "
                                      "ha adottato; proposta aggiornata (nuove impronte, registro, cambi di "
-                                     "piano). Scheda kaggle/runs/data_it_v3/."]],
+                                     "piano). Scheda kaggle/runs/data_it_v3/."],
+                 ["9 dicembre 2026", "50B rimisurato sul nuovo dev (T4, 21 minuti): 2,2155 bits per byte, loss "
+                                     "4,2211, inglese 2,7964; il controllo sul dev vecchio ridà esattamente i "
+                                     "numeri del 2 dicembre. Proposta aggiornata (punto di partenza, registro, ore "
+                                     "Kaggle circa 6,5). Scheda kaggle/runs/eval_50b_dev_v3/."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

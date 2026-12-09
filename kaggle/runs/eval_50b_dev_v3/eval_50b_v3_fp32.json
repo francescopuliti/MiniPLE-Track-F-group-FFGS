@@ -1,0 +1,50 @@
+{
+  "checkpoint": "baselines/50b/final_l3_mix.pt",
+  "checkpoint_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+  "step": 305174,
+  "schedule_tokens_per_step": 163840,
+  "training_tokens": 49999872000,
+  "parameters": 146496016,
+  "data_dir": "/kaggle/input/notebooks/francescopuliti/miniple-track-f-data-it-v3/fineweb2_ita_3b_v3",
+  "environment": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "dtype": "torch.float32",
+    "attention_backend": "sdpa",
+    "loss_backend": "chunked",
+    "torch_version": "2.11.0+cu130",
+    "batch_size": 4
+  },
+  "italian": {
+    "dev": {
+      "windows": 2441,
+      "sequence_length": 2048,
+      "scored_tokens": 4999168,
+      "unscored_tail_tokens": 853,
+      "complete": true,
+      "loss": 4.221126292290037,
+      "perplexity": 68.1101530458491,
+      "target_utf8_bytes": 13741238,
+      "tokens_per_byte": 0.3638076860323648,
+      "bits_per_byte": 2.215515307452952,
+      "file_tokens": 5000022,
+      "file_sha256": "2e9ffc7448a46db80af6694224aa56f27141bfa92194f40e24daba57159ad589",
+      "documents_checked": 4100,
+      "seconds": 574.5
+    }
+  },
+  "italian_source": {
+    "repo_id": "HuggingFaceFW/fineweb-2",
+    "config": "ita_Latn",
+    "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9"
+  },
+  "english": {
+    "loss": 2.796289525926113,
+    "perplexity": 16.383742397523893,
+    "sequences": 128,
+    "validation_sha256": "cd9b0e5cbf20e45922905d249a1dfe397d66abe886aa622d2632eaeb604e81a8",
+    "file_tokens": 5000001,
+    "seconds": 30.0,
+    "note": "same settings as the Italian scores; official number: scripts/evaluate_loss.py"
+  }
+}

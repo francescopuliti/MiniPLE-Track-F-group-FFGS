@@ -8,7 +8,7 @@
   - Italian quality: bits per byte (and token CE) on the full Italian dev split (5,000,541 tokens, all 2,441 windows of 2,048 tokens), computed with `scripts/evaluate_loss_it.py`.
   - English retention: full-vocabulary CE on the frozen L2 validation (128 × 2,048), plus the four original zero-shot benchmarks without `--limit` (HellaSwag `acc_norm`, PIQA `acc`, ARC-Easy `acc`, ARC-Challenge `acc_norm`; raw and normalized accuracy are both reported where available).
   - Success criterion: the prediction above, evaluated at the final 3B checkpoints of A and B; benchmark differences are reported with their standard errors.
-  - Starting point of the 50B (development measurement on a Kaggle T4, fp16, sdpa): Italian dev CE 4.2211 / 2.2154 bits per byte; English validation CE 2.7964 (official reference 2.79972, RTX 3090 BF16); HellaSwag 0.3906, PIQA 0.6779, ARC-Easy 0.5829, ARC-Challenge 0.2782 (official 0.3923 / 0.6795 / 0.5838 / 0.2765). For the report, the 50B is re-measured on the RTX 3090 with the same settings as the adapted models.
+  - Starting point of the 50B (development measurement on a Kaggle T4, fp16, sdpa): Italian dev CE 4.2211 / 2.2155 bits per byte on the decontaminated dev split (`eval_50b_dev_v3`; 2.2154 on the dev split before decontamination); English validation CE 2.7964 (official reference 2.79972, RTX 3090 BF16); HellaSwag 0.3906, PIQA 0.6779, ARC-Easy 0.5829, ARC-Challenge 0.2782 (official 0.3923 / 0.6795 / 0.5838 / 0.2765). For the report, the 50B is re-measured on the RTX 3090 with the same settings as the adapted models.
 - Control and treatment (what changes, what is held fixed):
   - Reference: the unmodified 50B (no adaptation).
   - Control A: 0% replay (Italian only).
@@ -68,7 +68,7 @@
     | Evaluations, including the 50B re-measurement | — | — | ~2–3 |
     | **Total** | | | **~44–52 GPU-hours** |
 
-  - Kaggle T4: about 6.1 GPU-hours used so far (smoke test and pilot included; the pilot took 5.3), plus about 4.9 CPU-hours for corpus preparation (v2 1.9, v3 3.0).
+  - Kaggle T4: about 6.5 GPU-hours used so far (smoke test, pilot and the 50B re-measurement included; the pilot took 5.3), plus about 4.9 CPU-hours for corpus preparation (v2 1.9, v3 3.0).
 - Pilot, correctness check, and ablation:
   - Correctness checks: CPU unit tests on a tiny model, before any GPU run. They check that:
     - the loaded weights are identical to the 50B and the optimizer state is fresh;
@@ -164,7 +164,7 @@
   - Tuning budget: the peak LR is selected once, in the pilot with 20% replay, and then used for every arm, including the 0% control. All arms therefore share one tuning budget instead of each arm being tuned separately. This is a deliberate simplification: the LR is fixed before the final runs and is not a setting given to one arm only. It is reported as a limitation.
   - The instruction-style Evalita-LLM tasks may score near chance for a 146.5M base model, before and after adaptation. If so, this is reported as a result; the grammatical and completion tasks (MultiBLiMP, Global PIQA, translated set) are expected to be more informative. Global PIQA has only 100 items.
   - The licence of `evalitahf/word_in_context` is not stated on its dataset card; it will be checked before the report. The other benchmark datasets are CC BY, CC BY-SA, CC BY-NC or CC BY-NC-SA, which allow academic use.
-  - The smoke test and the pilot used the corpus before decontamination (`data_it_v2`). They only chose settings. The decontaminated corpus differs from v2 by 2,341 of 2.61 million train documents, 4 of 4,099 dev documents and 8 of 4,134 test documents, all replaced. Italian dev values measured before the re-preparation, including the 50B's 2.2154 bpb, are measured again on the new dev split, and only the new values are compared.
+  - The smoke test and the pilot used the corpus before decontamination (`data_it_v2`). They only chose settings. The decontaminated corpus differs from v2 by 2,341 of 2.61 million train documents, 4 of 4,099 dev documents and 8 of 4,134 test documents, all replaced. Italian dev values measured before the re-preparation, including the 50B's 2.2154 bpb, are measured again on the new dev split, and only the new values are compared. The 50B was measured again on 9 December (`eval_50b_dev_v3`): 2.2155 bpb, CE 4.2211. The same run reproduced the old value exactly on the old dev split, so the difference comes from the data alone.
   - Cost depends on rental prices and availability.
 
 ## Changes to the plan
@@ -191,6 +191,7 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
 - 7 December: the removals of the decontamination rule were measured on a sample before the re-preparation (record `decon_count_v1`). Most come from a few short, common phrases, but the total is small (about 0.09% of train documents, which are replaced). The group kept the declared rule. A minimum item length of 5 words would have left only the 25 real overlaps of the sample, but it would have been a threshold chosen after seeing the data. Cutting tweets at their anonymization placeholders was rejected because it creates one-word items that match almost every document.
 - 7 December: for MultiBLiMP, decontamination checks the original treebank sentence stored in the dataset's `metadata` field, instead of recomposing the split contractions with fixed rules. The original is exact, while rules would miss forms such as "colle mani" or "raccontami". The benchmark list and the matching rule are unchanged.
 - 9 December: the corpus was re-prepared with the declared rule (record `data_it_v3`), and the group adopted it in place of `data_it_v2`. The train size is unchanged (3,000,000,001 tokens); the hashes under "Data sources" are now those of v3. The pilot's choice of LR is kept: it was made on v2, which differs by about 0.09% of the train documents.
+- 9 December: the 50B was measured again on the new dev split (record `eval_50b_dev_v3`, Kaggle T4, same settings as `eval_before_v1`). The result is 2.2155 bits per byte and CE 4.2211, against 2.2154 and 4.2211 on the old dev; English CE is unchanged at 2.7964. A control on the old dev in the same run gave exactly the `eval_before_v1` values. The new values are the starting point for every Italian dev comparison.
 
 ## Experiment ledger
 
@@ -208,6 +209,7 @@ Each row names its record folder in the Track F working repository: `kaggle/runs
 | pilot (Kaggle T4), `pilot_lr_v1` | Peak LR: 1, ½, ¼ × the 50B peak, 20% replay; trend every 25 updates, full dev before and after the decay, English benchmarks | 1337 | ~30M each | 5.3 T4 | Done (6 Dec 2026, 00:17–05:37 UTC; code `run/pilot_lr_v1`): all three complete, no fp16 skips; full-dev Italian bpb 1.366 / 1.411 / 1.490 and English CE 3.186 / 2.996 / 2.900 (50B: 2.215 / 2.796); peak 14.04 GiB reserved of 14.56 | 1× confirmed by the group (7 Dec); next: Italian benchmarks, then A and B on the RTX 3090 |
 | decon count (Mac CPU), `decon_count_v1` | Benchmark texts collected; documents the decontamination rule would remove, on the held-out source and a 200,000-document train sample | 1337 | sample | CPU (Mac, ~5 min) | Done (7 Dec 2026): 19,525 items; removes 33 / 41,029 held-out and 172 / 200,000 train documents (0.09%), 147 of them from four short common phrases, 25 real overlaps | Rule kept unchanged (group); next: re-prepare the corpus with the exclusion list (data_it_v3) |
 | data_it v3 (Kaggle CPU), `data_it_v3` | Italian corpus re-prepared with benchmark decontamination (`--benchmark-texts`) | 1337 | 3.0B / 5.0M / 5.0M | 2.98 CPU | Done (7 Dec 2026, 17:38–20:37 UTC; code `run/data_it_v3`): 2,355 documents removed (train 2,348, dev 4, test 3); all comparisons with v2 passed; hashes verified | Adopted by the group (9 Dec); next: re-measure the 50B on the new dev |
+| eval_before v3 (Kaggle T4), `eval_50b_dev_v3` | 50B on the decontaminated Italian dev (fp16, fp32) and English validation; dev v2 fp16 as a control | — | eval only | 0.35 T4 | Done (9 Dec 2026, 21:47–22:08 UTC; code `run/eval_50b_dev_v3` = `kaggle-code-v7`): Italian CE 4.2211 / 2.2155 bpb (fp32 2.2155); English CE 2.7964; control on dev v2 identical to `eval_before_v1` | New starting point; next: Italian benchmark evaluator |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |
 | C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | ~4–5 each | Planned | — |

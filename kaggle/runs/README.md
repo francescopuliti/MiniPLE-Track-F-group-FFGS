@@ -37,6 +37,7 @@ From the pilot onwards, every launch also gets a tag `run/<folder name>`. The ta
 | [decon_count_v1](decon_count_v1/RUN.md) | 2026-12-07 | Mac CPU | `run/decon_count_v1` (code `4b88d40`) | — | 5 min | Done (rule kept) | decon count (Mac CPU) |
 | [data_it_v3](data_it_v3/RUN.md) | 2026-12-07 | CPU | `run/data_it_v3` = `kaggle-code-v7` | data-it-v3 v1 | 2.98 h | Done (2,355 docs excluded; adopted) | data_it v3 (Kaggle CPU) |
 | [eval_50b_dev_v3](eval_50b_dev_v3/RUN.md) | 2026-12-09 | T4 | `run/eval_50b_dev_v3` (code `kaggle-code-v7`) | eval-50b-dev-v3 v1 | 21 min | Done (dev v3 2.2155 bpb; control exact) | eval_before v3 (Kaggle T4) |
+| [bench_it_mac_check_v1](bench_it_mac_check_v1/RUN.md) | 2026-12-09 | Mac CPU | `run/bench_it_mac_check_v1` (code `be94a9e`) | — | 4 min | Done (41 fingerprints pinned; quick check, scores not used) | bench_it Mac check |
 
 Times are from the notebook's own start and end. The Kaggle queue is not included.
 

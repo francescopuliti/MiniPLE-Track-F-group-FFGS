@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "9 dicembre 2026"
+AGGIORNATO = "10 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -652,8 +652,14 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
               "dipende da questi numeri"]],
             [6, 92, 72]),
       Spacer(1, 3),
-      P("Prossimi passi: scrivere lo script e i test (con il vostro via), prova breve sul Mac, poi la prova "
-        "su Kaggle.", note),
+      P("<b>Script scritto e provato sul Mac (9–10 dicembre).</b> Lo script (<i>scripts/evaluate_it_benchmarks.py</i>) "
+        "ha 11 test automatici. Abbiamo anche inserito apposta 22 errori nel codice: i test li trovano tutti. "
+        "Abbiamo poi scaricato da zero gli 11 benchmark: tutti alla versione fissata, con il numero di domande "
+        "atteso, e con le stesse impronte della copia usata per il controllo di contaminazione. Le impronte sono "
+        "ora scritte nello script, che si ferma se le domande cambiano. Infine una prova breve con un modello del "
+        "pilota (20 domande per compito, voti non usati): tutti i 41 compiti funzionano. Scheda: "
+        "<i>kaggle/runs/bench_it_mac_check_v1/</i>.", note),
+      P("Prossimi passi: prova completa su Kaggle T4 con il 50B e i 3 modelli del pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -837,7 +843,10 @@ s += [P("Glossario", h1),
                                      "Kaggle circa 6,5). Scheda kaggle/runs/eval_50b_dev_v3/."],
                  ["9 dicembre 2026", "Decise le 6 regole dello script dei benchmark italiani (struttura, righe "
                                      "per domanda, metriche e voto principale, controllo delle domande, test, "
-                                     "prima prova su Kaggle con 50B e pilota). Scritte nella proposta."]],
+                                     "prima prova su Kaggle con 50B e pilota). Scritte nella proposta."],
+                 ["10 dicembre 2026", "Script dei benchmark italiani scritto (11 test, 22 errori inseriti apposta "
+                                      "tutti trovati) e provato sul Mac: impronte delle domande fissate, tutti i "
+                                      "41 compiti funzionano. Scheda kaggle/runs/bench_it_mac_check_v1/."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

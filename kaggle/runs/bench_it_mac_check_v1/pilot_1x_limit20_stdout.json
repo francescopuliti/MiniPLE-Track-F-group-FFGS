@@ -1,0 +1,140 @@
+{
+  "evalita_te": {
+    "metric": "acc",
+    "mean_over_prompts": 0.4583333333333334,
+    "mean_stderr": 0.03118259608729183,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.4925,
+    "best_prompt": "evalita-mp_te_prompt-1",
+    "best_prompt_value": 0.65,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_te_prompt-1": 0.65,
+      "evalita-mp_te_prompt-2": 0.65,
+      "evalita-mp_te_prompt-3": 0.4,
+      "evalita-mp_te_prompt-4": 0.35,
+      "evalita-mp_te_prompt-5": 0.35,
+      "evalita-mp_te_prompt-6": 0.35
+    }
+  },
+  "evalita_sa": {
+    "metric": "f1",
+    "mean_over_prompts": 0.3920928596467262,
+    "mean_stderr": 0.02563615987404801,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.4422654885477067,
+    "best_prompt": "evalita-mp_sa_prompt-1",
+    "best_prompt_value": 0.5428571428571428,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_sa_prompt-1": 0.5428571428571428,
+      "evalita-mp_sa_prompt-2": 0.32972972972972975,
+      "evalita-mp_sa_prompt-3": 0.45041816009557945,
+      "evalita-mp_sa_prompt-4": 0.42095238095238097,
+      "evalita-mp_sa_prompt-5": 0.2710997442455243,
+      "evalita-mp_sa_prompt-6": 0.3375
+    }
+  },
+  "evalita_wic": {
+    "metric": "f1",
+    "mean_over_prompts": 0.38409937888198753,
+    "mean_stderr": 0.0752891014490259,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.43518076771167097,
+    "best_prompt": "evalita-mp_wic_prompt-4",
+    "best_prompt_value": 0.64,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_wic_prompt-1": 0.0,
+      "evalita-mp_wic_prompt-2": 0.0,
+      "evalita-mp_wic_prompt-3": 0.5217391304347826,
+      "evalita-mp_wic_prompt-4": 0.64,
+      "evalita-mp_wic_prompt-5": 0.5714285714285714,
+      "evalita-mp_wic_prompt-6": 0.5714285714285714
+    }
+  },
+  "evalita_hs": {
+    "metric": "f1",
+    "mean_over_prompts": 0.7777777777777778,
+    "mean_stderr": 0.025164483597737947,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.6551963369203961,
+    "best_prompt": "evalita-mp_hs_prompt-1",
+    "best_prompt_value": 1.0,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_hs_prompt-1": 1.0,
+      "evalita-mp_hs_prompt-2": 1.0,
+      "evalita-mp_hs_prompt-3": 0.09523809523809523,
+      "evalita-mp_hs_prompt-4": 0.5714285714285714,
+      "evalita-mp_hs_prompt-5": 1.0,
+      "evalita-mp_hs_prompt-6": 1.0
+    }
+  },
+  "evalita_at": {
+    "metric": "acc",
+    "mean_over_prompts": 0.15,
+    "mean_stderr": 0.0539814992951756,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.20535000000000006,
+    "best_prompt": "evalita-mp_at_prompt-2",
+    "best_prompt_value": 0.2,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_at_prompt-1": 0.15,
+      "evalita-mp_at_prompt-2": 0.2,
+      "evalita-mp_at_prompt-3": 0.15,
+      "evalita-mp_at_prompt-4": 0.1,
+      "evalita-mp_at_prompt-5": 0.15,
+      "evalita-mp_at_prompt-6": 0.15
+    }
+  },
+  "evalita_faq": {
+    "metric": "acc",
+    "mean_over_prompts": 0.42500000000000004,
+    "mean_stderr": 0.07033942012066775,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.25265,
+    "best_prompt": "evalita-mp_faq_prompt-1",
+    "best_prompt_value": 0.6,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_faq_prompt-1": 0.6,
+      "evalita-mp_faq_prompt-2": 0.6,
+      "evalita-mp_faq_prompt-3": 0.1,
+      "evalita-mp_faq_prompt-4": 0.05,
+      "evalita-mp_faq_prompt-5": 0.6,
+      "evalita-mp_faq_prompt-6": 0.6
+    }
+  },
+  "multiblimp_ita": {
+    "metric": "acc",
+    "value": 0.9,
+    "stderr": 0.06882472016116853,
+    "chance": 0.5043
+  },
+  "global_piqa_ita": {
+    "metric": "acc",
+    "value": 0.4,
+    "stderr": 0.11239029738980327,
+    "chance": 0.5004000000000001
+  },
+  "xcopa_it": {
+    "metric": "acc",
+    "value": 0.65,
+    "stderr": 0.1094243309804831,
+    "chance": 0.5003
+  },
+  "hellaswag_it": {
+    "metric": "acc_norm",
+    "value": 0.4,
+    "stderr": 0.11239029738980327,
+    "chance": 0.24960000000000002
+  },
+  "arc_challenge_it": {
+    "metric": "acc_norm",
+    "value": 0.25,
+    "stderr": 0.09933992677987828,
+    "chance": 0.24764999999999998
+  }
+}

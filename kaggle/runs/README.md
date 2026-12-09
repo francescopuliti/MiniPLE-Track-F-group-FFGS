@@ -36,6 +36,7 @@ From the pilot onwards, every launch also gets a tag `run/<folder name>`. The ta
 | [pilot_lr_v1](pilot_lr_v1/RUN.md) | 2026-12-06 | T4 | `run/pilot_lr_v1` = `kaggle-code-v6` | pilot-lr v1 | 5.3 h | Done (1× chosen) | pilot |
 | [decon_count_v1](decon_count_v1/RUN.md) | 2026-12-07 | Mac CPU | `run/decon_count_v1` (code `4b88d40`) | — | 5 min | Done (rule kept) | decon count (Mac CPU) |
 | [data_it_v3](data_it_v3/RUN.md) | 2026-12-07 | CPU | `run/data_it_v3` = `kaggle-code-v7` | data-it-v3 v1 | 2.98 h | Done (2,355 docs excluded; adopted) | data_it v3 (Kaggle CPU) |
+| [eval_50b_dev_v3](eval_50b_dev_v3/RUN.md) | 2026-12-09 | T4 | `run/eval_50b_dev_v3` (code `kaggle-code-v7`) | eval-50b-dev-v3 v1 | — | Running | eval_before v3 (Kaggle T4), to be added |
 
 Times are from the notebook's own start and end. The Kaggle queue is not included.
 

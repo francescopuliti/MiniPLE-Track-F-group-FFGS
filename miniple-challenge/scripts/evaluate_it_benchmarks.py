@@ -77,9 +77,51 @@ BENCHMARKS = (
     Benchmark("arc_challenge_it", ("arc_it",), "alexandrainst/m_arc",
               "69b0991ee606079105c4f9e271bcc1fef0014e03", 1169, "acc_norm", "translated"),
 )
-# sha256 of the questions of each task, as loaded at the pinned revision (see content_fingerprint).
-# None = not pinned yet: a scoring run refuses to start until every task is pinned.
-FINGERPRINTS: dict[str, str | None] = {task: None for b in BENCHMARKS for task in b.tasks}
+# sha256 of the questions of each task as loaded at the pinned revision (see content_fingerprint), computed
+# on 10 December 2026 with --fingerprints-only from a fresh download; the download of 7 December gave the same.
+FINGERPRINTS: dict[str, str | None] = {
+    "evalita-mp_te_prompt-1": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
+    "evalita-mp_te_prompt-2": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
+    "evalita-mp_te_prompt-3": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
+    "evalita-mp_te_prompt-4": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
+    "evalita-mp_te_prompt-5": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
+    "evalita-mp_te_prompt-6": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
+    "evalita-mp_sa_prompt-1": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e",
+    "evalita-mp_sa_prompt-2": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e",
+    "evalita-mp_sa_prompt-3": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e",
+    "evalita-mp_sa_prompt-4": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e",
+    "evalita-mp_sa_prompt-5": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e",
+    "evalita-mp_sa_prompt-6": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e",
+    "evalita-mp_wic_prompt-1": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9",
+    "evalita-mp_wic_prompt-2": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9",
+    "evalita-mp_wic_prompt-3": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9",
+    "evalita-mp_wic_prompt-4": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9",
+    "evalita-mp_wic_prompt-5": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9",
+    "evalita-mp_wic_prompt-6": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9",
+    "evalita-mp_hs_prompt-1": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30",
+    "evalita-mp_hs_prompt-2": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30",
+    "evalita-mp_hs_prompt-3": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30",
+    "evalita-mp_hs_prompt-4": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30",
+    "evalita-mp_hs_prompt-5": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30",
+    "evalita-mp_hs_prompt-6": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30",
+    "evalita-mp_at_prompt-1": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462",
+    "evalita-mp_at_prompt-2": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462",
+    "evalita-mp_at_prompt-3": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462",
+    "evalita-mp_at_prompt-4": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462",
+    "evalita-mp_at_prompt-5": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462",
+    "evalita-mp_at_prompt-6": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462",
+    "evalita-mp_faq_prompt-1": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
+    "evalita-mp_faq_prompt-2": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
+    "evalita-mp_faq_prompt-3": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
+    "evalita-mp_faq_prompt-4": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
+    "evalita-mp_faq_prompt-5": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
+    "evalita-mp_faq_prompt-6": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
+    "multiblimp_ita": "9c7118b77af0856a790a9d32d7d852f422342887cbb19614ce8fa1171a81d0b9",
+    "global_piqa_nonparallel_cloze_ita_latn": "9e45676340e98155a23124bb45f990b0781a62058beae43717d20f07c88a1370",
+    "xcopa_it": "3c3878d72799a8fdd02afc21e08923b9c05e3f42e4a8a778422d1e79910d274e",
+    "hellaswag_it": "3fa30b688608e9c8f8d8f239899f21422dd63b25e647ff4bcb550b7e080d708c",
+    "arc_it": "b6286236ed2ece9e2b4c65190f22b3a77f70b605b49c26cd77002bedf2b6cb49",
+}
 # MultiBLiMP fields kept in the records, for the error examples.
 MULTIBLIMP_FIELDS = ("sen", "wrong_sen", "phenomenon", "feature_vals", "distance", "has_attractors")
 PER_QUESTION_METRICS = ("acc", "acc_norm", "acc_bytes", "f1")

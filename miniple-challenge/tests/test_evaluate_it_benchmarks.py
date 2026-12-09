@@ -58,7 +58,9 @@ class FixedListTests(unittest.TestCase):
             self.assertIn(f"`{bench.dataset}` @ `{bench.revision}`", proposal, bench.name)
             self.assertEqual(bench.questions, counts[bench.name])
         self.assertEqual(sum(len(b.tasks) for b in M.BENCHMARKS), 41)
-        self.assertEqual(set(M.FINGERPRINTS), {t for b in M.BENCHMARKS for t in b.tasks})
+        self.assertEqual(list(M.FINGERPRINTS), [t for b in M.BENCHMARKS for t in b.tasks])
+        for name, value in M.FINGERPRINTS.items():
+            self.assertRegex(value or "", r"^[0-9a-f]{64}$", name)
 
     def test_main_metrics_and_kinds_are_the_ones_decided(self):
         main = {b.name: (b.main_metric, b.kind) for b in self.M.BENCHMARKS}

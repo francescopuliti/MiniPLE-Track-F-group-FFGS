@@ -628,8 +628,32 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "numeri identici, fino all'ultima cifra, a quelli del 2 dicembre. Quindi la piccolissima differenza "
         "viene solo dai 4 documenti cambiati. Da ora i confronti in italiano partono da 2,2155. Scheda: "
         "<i>kaggle/runs/eval_50b_dev_v3/</i>.", note),
-      P("Prossimi passi: script di valutazione sui benchmark italiani (con il salvataggio delle singole "
-        "risposte), prova sui 3 modelli del pilota.", note),
+      P("<b>Script dei benchmark italiani: le 6 decisioni (9 dicembre).</b> Prese prima di vedere qualsiasi "
+        "risultato italiano; il codice non è ancora scritto.", note),
+      table([["#", "Decisione", "Perché"],
+             ["1", "Script nuovo, che riusa il caricamento del modello dello script inglese senza modificarlo",
+              "i numeri inglesi restano quelli del codice del corso"],
+             ["2", "Per ogni domanda (circa 47.000 per modello) una riga compatta: risposta giusta, punteggio "
+                   "di ogni opzione, scelta del modello. Il testo solo per MultiBLiMP",
+              "servono per gli esempi di errore e per confrontare due modelli domanda per domanda; pochi MB"],
+             ["3", "Per ogni benchmark la sua metrica ufficiale (accuratezza, accuratezza normalizzata o F1), con "
+                   "margine d'errore e livello del caso. Dove ce ne sono due, il voto principale segue la scelta "
+                   "del corso per l'inglese. Evalita: media dei 6 prompt",
+              "ogni esame ha le sue trappole (opzioni lunghe, risposte sbilanciate); scegliere adesso evita di "
+              "prendere poi il voto più comodo"],
+             ["4", "Controllo che le domande scaricate siano esattamente quelle fissate (numero e impronta); "
+                   "altrimenti lo script si ferma",
+              "tutti i modelli rispondono alle stesse domande, quelle controllate per la contaminazione"],
+             ["5", "Prima test automatici sul Mac (dati finti, errori inseriti apposta), poi una prova breve con "
+                   "dati e modello veri sul Mac",
+              "niente GPU finché lo script non è verificato"],
+             ["6", "Prima prova completa su Kaggle T4: 50B + 3 modelli del pilota (circa 1,5–2 ore)",
+              "tempi per la 3090, verifica completa, quali benchmark restano al caso; nessuna decisione "
+              "dipende da questi numeri"]],
+            [6, 92, 72]),
+      Spacer(1, 3),
+      P("Prossimi passi: scrivere lo script e i test (con il vostro via), prova breve sul Mac, poi la prova "
+        "su Kaggle.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -709,6 +733,11 @@ s += [P("Glossario", h1),
                                    "e lo strumento che spezza il testo in token."],
              ["Loss", "Quanto il modello sbaglia nell'indovinare il token successivo. Più bassa è, meglio è."],
              ["Bits per byte", "La loss contata per carattere invece che per token: serve a confrontare le lingue."],
+             ["Accuratezza (grezza / normalizzata)", "Percentuale di risposte giuste. Nella normalizzata il "
+                                   "punteggio di ogni opzione è diviso per la sua lunghezza, così le risposte "
+                                   "lunghe non sono svantaggiate."],
+             ["F1", "Voto per esami con risposte sbilanciate: guarda quanti casi \"sì\" il modello trova e quanti "
+                    "dei suoi \"sì\" sono giusti. Chi risponde sempre \"no\" prende 0."],
              ["Checkpoint", "Il file del modello salvato."],
              ["Train / dev / test", "Dati per addestrare / per controllare durante il lavoro / per il voto "
                                     "finale (si usa una volta)."],
@@ -805,7 +834,10 @@ s += [P("Glossario", h1),
                  ["9 dicembre 2026", "50B rimisurato sul nuovo dev (T4, 21 minuti): 2,2155 bits per byte, loss "
                                      "4,2211, inglese 2,7964; il controllo sul dev vecchio ridà esattamente i "
                                      "numeri del 2 dicembre. Proposta aggiornata (punto di partenza, registro, ore "
-                                     "Kaggle circa 6,5). Scheda kaggle/runs/eval_50b_dev_v3/."]],
+                                     "Kaggle circa 6,5). Scheda kaggle/runs/eval_50b_dev_v3/."],
+                 ["9 dicembre 2026", "Decise le 6 regole dello script dei benchmark italiani (struttura, righe "
+                                     "per domanda, metriche e voto principale, controllo delle domande, test, "
+                                     "prima prova su Kaggle con 50B e pilota). Scritte nella proposta."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

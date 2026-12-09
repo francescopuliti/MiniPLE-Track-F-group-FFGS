@@ -129,11 +129,48 @@
           - dev: 4 documents left and 5 joined, which were v2 test documents;
           - test: 8 documents left (3 excluded, 5 moved to dev) and 2 new ones joined.
   - Representative Italian errors come from MultiBLiMP, with a rule fixed now:
-    - the evaluator saves each model's choice for every pair (`lm_eval` per-sample logging);
+    - the evaluator saves each model's choice for every pair (the per-question records described below);
     - for the 50B, A and B, the report counts errors per grammatical phenomenon, so every error is accounted for. The Italian pairs cover five phenomena: subject–verb agreement in person (1,584 pairs), number (797) and gender (12), and subject–participle agreement in gender (303) and number (303);
     - in addition, two pairs per phenomenon are drawn at random (seed 1337) among the pairs that B gets wrong, and the choices of the 50B and A on the same pairs are shown next to B's.
     - Limitation: these are grammatical errors only. Errors that appear only in free generation, such as repetitions or English words, are not covered. The MultiBLiMP sentences come from Universal Dependencies treebanks and keep the treebank's split of contracted forms ("di il" for "del", "prender li" for "prenderli"). Both sentences of a pair share this, so the comparison stays fair, but accuracies are not those of natural text.
   - No free-generation samples are produced. The examples above meet the course's request for failure cases (docs/TRACKS.md, slide 15), and generated text would only illustrate them.
+  - Italian benchmark evaluator, decided on 9 December 2026, before any Italian benchmark result was seen:
+    - Structure: a new script `scripts/evaluate_it_benchmarks.py`. It reuses the model wrapper of `scripts/evaluate.py` without modifying it, so the English benchmark scores stay those of the course code. It runs the 41 tasks of the list with the pinned `lm_eval`: 36 Evalita-LLM prompt tasks (6 tasks × 6 prompts) and one task for each of the other five benchmarks.
+    - Per-question records: one compact line per question for every task, about 47,000 lines and 2–3 MB compressed per model. Each line holds:
+      - the task, the prompt and the document number;
+      - the gold answer;
+      - the log-likelihood and the length of every option;
+      - the raw and normalized choice, and the per-question metric values;
+      - the harness's document and prompt hashes, which show that every model saw the same questions.
+    - Text is kept only for MultiBLiMP, for the error examples:
+      - the grammatical and the ungrammatical sentence, the phenomenon and the feature change (for example SG -> PL);
+      - the distance between the agreeing words, whether attractors are present, and the treebank sentence id.
+    - The harness's own sample log, which repeats every prompt and option (about 100 MB per model), is not kept.
+    - Metrics: each task's official metric from the pinned harness:
+      - accuracy for TE, FAQ, AT, MultiBLiMP, Global PIQA, XCOPA, HellaSwag and ARC;
+      - normalized accuracy as well where the task defines it;
+      - F1 for SA, WiC and HS, whose classes are unbalanced. SA uses its own two-class average; WiC and HS use the F1 of the positive class.
+    - The script recomputes every metric from the per-question records and stops if a value differs from the harness's.
+    - Standard errors are computed by the script for every task, uniformly: the closed form for accuracies, and 1,000 bootstrap resamples (seed 1337) for F1. The harness's slow 100,000-draw bootstrap is turned off.
+    - Each value is shown next to its chance level: the score of uniform random guessing, simulated with seed 1337.
+    - There is no single average across tasks, and native and translated tasks are kept in separate tables.
+    - Main metric per task, fixed now. All defined metrics are still reported (docs/PROTOCOL.md: report raw and normalized accuracy, never swap them). Where an English counterpart exists, we follow the course's choice for it (docs/PROTOCOL.md: HellaSwag `acc_norm`, PIQA `acc`, ARC-Easy `acc`, ARC-Challenge `acc_norm`):
+      - HellaSwag Italian and ARC Italian (ARC-Challenge): `acc_norm`;
+      - Global PIQA: `acc`;
+      - MultiBLiMP: `acc` (the two sentences differ by one word);
+      - Evalita AT: `acc`, its first metric;
+      - every other task has a single metric.
+    - For Evalita-LLM the main value is the mean over the six prompts. The best prompt is also reported, marked as optimistic, because it is chosen on the test data itself.
+    - Dataset check: every dataset is requested at its pinned revision. After loading, the script checks the number of questions and a fingerprint of their content against values computed once from the pinned revisions, and stops if anything differs. This way all models answer the same questions that were checked for decontamination.
+    - Checks before any GPU use:
+      - offline tests on the Mac with a tiny model and small fake tasks, mutation-checked;
+      - a short real run on the Mac with one pilot model and about 20 questions per task, to make sure all 41 tasks load. This run also computes the expected fingerprints, and its scores are not used.
+    - First full run, on a Kaggle T4, as a check only:
+      - the 50B and the three pilot models, after a quick run with a few questions on the 50B; about 1.5–2 T4 hours (estimate);
+      - it measures the time per model for the RTX 3090 budget, checks the full run end to end, and shows early which tasks stay at chance;
+      - no decision depends on it: the list, the metrics and the plan stay as fixed;
+      - its numbers are development values (T4, fp16), never mixed with the RTX 3090 results;
+      - the pilot models were trained on `data_it_v2`, before decontamination, for 30M tokens; this is stated next to their scores.
 - Primary references and code revisions:
   - Course repository `spindro/miniple-challenge`, upstream `main` at `99aa2da1d91f8873be886a2662cdc4d8d21f2547`.
   - Our changes:
@@ -192,6 +229,14 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
 - 7 December: for MultiBLiMP, decontamination checks the original treebank sentence stored in the dataset's `metadata` field, instead of recomposing the split contractions with fixed rules. The original is exact, while rules would miss forms such as "colle mani" or "raccontami". The benchmark list and the matching rule are unchanged.
 - 9 December: the corpus was re-prepared with the declared rule (record `data_it_v3`), and the group adopted it in place of `data_it_v2`. The train size is unchanged (3,000,000,001 tokens); the hashes under "Data sources" are now those of v3. The pilot's choice of LR is kept: it was made on v2, which differs by about 0.09% of the train documents.
 - 9 December: the 50B was measured again on the new dev split (record `eval_50b_dev_v3`, Kaggle T4, same settings as `eval_before_v1`). The result is 2.2155 bits per byte and CE 4.2211, against 2.2154 and 4.2211 on the old dev; English CE is unchanged at 2.7964. A control on the old dev in the same run gave exactly the `eval_before_v1` values. The new values are the starting point for every Italian dev comparison.
+- 9 December: the Italian benchmark evaluator was specified before any Italian benchmark result was seen (see "Italian benchmark evaluator" under Final evaluation):
+  - a new script that leaves `scripts/evaluate.py` unchanged;
+  - per-question records for every task;
+  - the official metric of each task, with the main metric fixed now following the course's English choices;
+  - our own standard errors and chance levels;
+  - a check of the dataset contents;
+  - tests before any GPU use;
+  - a first check run on a Kaggle T4 with the 50B and the three pilot models, on which no decision depends.
 
 ## Experiment ledger
 
@@ -210,6 +255,7 @@ Each row names its record folder in the Track F working repository: `kaggle/runs
 | decon count (Mac CPU), `decon_count_v1` | Benchmark texts collected; documents the decontamination rule would remove, on the held-out source and a 200,000-document train sample | 1337 | sample | CPU (Mac, ~5 min) | Done (7 Dec 2026): 19,525 items; removes 33 / 41,029 held-out and 172 / 200,000 train documents (0.09%), 147 of them from four short common phrases, 25 real overlaps | Rule kept unchanged (group); next: re-prepare the corpus with the exclusion list (data_it_v3) |
 | data_it v3 (Kaggle CPU), `data_it_v3` | Italian corpus re-prepared with benchmark decontamination (`--benchmark-texts`) | 1337 | 3.0B / 5.0M / 5.0M | 2.98 CPU | Done (7 Dec 2026, 17:38–20:37 UTC; code `run/data_it_v3`): 2,355 documents removed (train 2,348, dev 4, test 3); all comparisons with v2 passed; hashes verified | Adopted by the group (9 Dec); next: re-measure the 50B on the new dev |
 | eval_before v3 (Kaggle T4), `eval_50b_dev_v3` | 50B on the decontaminated Italian dev (fp16, fp32) and English validation; dev v2 fp16 as a control | — | eval only | 0.35 T4 | Done (9 Dec 2026, 21:47–22:08 UTC; code `run/eval_50b_dev_v3` = `kaggle-code-v7`): Italian CE 4.2211 / 2.2155 bpb (fp32 2.2155); English CE 2.7964; control on dev v2 identical to `eval_before_v1` | New starting point; next: Italian benchmark evaluator |
+| bench_it check (Kaggle T4) | Italian benchmark evaluator on the 50B and the three pilot models; time per model; which tasks stay at chance | — | eval only | ~1.5–2 T4 (estimate) | Planned (script not yet written) | None depends on it; then the RTX 3090 runs |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |
 | C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | ~4–5 each | Planned | — |

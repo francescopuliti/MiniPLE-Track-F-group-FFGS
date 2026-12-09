@@ -25,12 +25,14 @@
 - Data sources/revisions, tokenizer, splits, mixture, planned repeat exposure:
   - Tokenizer: the frozen course tokenizer (SHA256 `78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272`). Measured efficiency on Italian: 2.75 bytes/token and 2.38 tokens/word, against about 4.66 bytes/token on the English validation. This is why we report bits per byte next to CE.
   - Italian source: FineWeb2 `ita_Latn` at revision `af9c13333eb981300149d5ca60a8e9d659b276b9` (ODC-By 1.0), prepared with `prepare_italian_data.py` and seed 1337.
-  - Italian train: `train_it.bin`, 3,000,000,001 tokens (2,610,377 documents) from `train/000_00000.parquet`, in seeded row-group order with a shuffle of documents within blocks.
-    - 35,282 documents were removed as near-duplicates of dev/test (sharing at least 50 word 13-grams, or at least half of their own), plus 105 with the same URL and 4 internal duplicates.
-    - SHA256 `0bb15db4b30b711868c3ab65e421ea62af81311cbf58729fac51c7ab8f2f06c6`.
-  - Italian dev: `dev_it.bin`, 5,000,541 tokens (4,099 documents), SHA256 `d1de26d62b3e5720605cf8aaeaa116648ec79a010dddec38623a540ca92076ed`.
-  - Italian test: `test_it.bin`, 5,001,665 tokens (4,134 documents), SHA256 `5d6164a2a10f56dc72e7da1ca8044ef869b7ac67c511c2594e22c6a824b9e9bc`.
-  - Dev and test come from the official FineWeb2 test split, are document-disjoint and are protected against near-duplicates. Dev/test were reproduced byte-identically on two machines.
+  - Corpus version: `data_it_v3`, the corpus re-prepared without benchmark contamination (see "Decontamination" under Final evaluation). It replaces `data_it_v2`, which the smoke test and the pilot used. The v2 hashes are kept in its record.
+  - Italian train: `train_it.bin`, 3,000,000,001 tokens (2,617,732 documents) from `train/000_00000.parquet`, in seeded row-group order with a shuffle of documents within blocks.
+    - 35,427 documents were removed as near-duplicates of dev/test (sharing at least 50 word 13-grams, or at least half of their own), plus 105 with the same URL and 4 internal duplicates.
+    - 2,348 documents were removed because they contain benchmark text, and were replaced by the next documents of the same stream.
+    - SHA256 `809dca05b66504f5c443ead74f79ef6d082311c09da5bff0bb0c2adae9e84fa6`.
+  - Italian dev: `dev_it.bin`, 5,000,022 tokens (4,100 documents), SHA256 `2e9ffc7448a46db80af6694224aa56f27141bfa92194f40e24daba57159ad589`.
+  - Italian test: `test_it.bin`, 5,002,537 tokens (4,128 documents), SHA256 `2cb14159a4a63e0944a1f06dd054766cc9fc86e87b97244461165aeefd6a0bd7`.
+  - Dev and test come from the official FineWeb2 test split, are document-disjoint and are protected against near-duplicates. The v2 dev/test were reproduced byte-identically on two machines. v3 was checked against v2: apart from the removed documents and their replacements, every document is the same and in the same order.
   - English replay source: the course's prepared 3B English corpus (Ultra-FineWeb L2 at `02c85641e3d19a854be2e09139c25adaa9518063`, Ultra-FineWeb-L3 QA and Multi-Style at `bc3b1ba986fcaef6871b9790a413b16267c2de0f`).
     - Composition is the 50B's final cooldown mixture: 50% L2 / 25% QA / 25% style.
     - `val_l2.bin` is never used for training.
@@ -66,7 +68,7 @@
     | Evaluations, including the 50B re-measurement | — | — | ~2–3 |
     | **Total** | | | **~44–52 GPU-hours** |
 
-  - Kaggle T4: about 6.1 GPU-hours used so far (smoke test and pilot included; the pilot took 5.3), plus about 1.9 CPU-hours for corpus preparation.
+  - Kaggle T4: about 6.1 GPU-hours used so far (smoke test and pilot included; the pilot took 5.3), plus about 4.9 CPU-hours for corpus preparation (v2 1.9, v3 3.0).
 - Pilot, correctness check, and ablation:
   - Correctness checks: CPU unit tests on a tiny model, before any GPU run. They check that:
     - the loaded weights are identical to the 50B and the optimizer state is fresh;
@@ -115,9 +117,17 @@
       - All eleven benchmarks are checked against the Italian train, dev and test splits. For each item the checked text is the input together with the correct answer: the Evalita-LLM text or question, MultiBLiMP's grammatical sentence, Global PIQA's prompt and correct solution, XCOPA's premise and correct alternative, HellaSwag's context and correct ending, ARC's question and correct answer.
       - Texts are normalized on both sides: lower case, quotes and apostrophes unified, punctuation removed, whitespace collapsed. For MultiBLiMP the checked text is the original treebank sentence, which the dataset keeps in its `metadata` field ("del fondo", "prenderli"), instead of the `sen` field with the treebank's split contractions ("di il fondo", "prender li"), so that the form found in web text is checked (docs/TRACKS.md: "transformed copies"). The texts are collected by `scripts/collect_benchmark_texts.py` (19,525 items; file `benchmark_texts_v1.jsonl`, SHA256 `72b13a566eda772523a82f150280ac05b705d80b2bc50e20e5727a3ddecf180e`).
       - An item matches a document if they share a sequence of 13 consecutive words. An item shorter than 13 words matches if its whole normalized text occurs in the document.
-      - Every matching document is removed, with no threshold: train documents are replaced by the next unused documents of the same seeded FineWeb2 stream, so the train split keeps its size. Dev and test documents are dropped. The corpus is re-prepared once with `prepare_italian_data.py` and the saved exclusion list (filtering manifest). The new hashes replace those given above.
+      - Every matching document is removed, with no threshold: train documents are replaced by the next unused documents of the same seeded FineWeb2 stream, so the train split keeps its size. Dev and test documents are dropped. The corpus is re-prepared once with `prepare_italian_data.py --benchmark-texts`, which writes the exclusion list (filtering manifest `excluded_benchmark_docs.jsonl`). The hashes given above are those of the re-prepared corpus.
       - The report gives, per benchmark, the number of matching items and removed documents, the method and the exclusion list. Short generic items, such as some XCOPA premises, can match by chance; this is stated.
       - Measured before the re-preparation (record `decon_count_v1`, Mac CPU): the rule removes 33 of the 41,029 held-out source documents and 172 of a seeded sample of 200,000 train documents (0.09%; about 2,300 of the documents the train split reads, all replaced). 147 of the 172 come from four short, common phrases ("buona scuola" 116, "non so cosa fare" 21, "ci siamo passati tutti" 8, others 2); 25 are real overlaps with public texts (Universal Declaration of Human Rights, Constitution, Civil Code, laws, utility FAQ pages). The rule is kept as declared, with no minimum item length and no splitting of tweets at anonymization placeholders (`mention_N`, `url`, `user`); the report states these chance matches.
+      - Re-preparation done (record `data_it_v3`, Kaggle CPU, 7 December):
+        - 2,355 documents removed: 2,348 from train (0.09% of the documents read) and 7 candidates for dev/test (4 from dev and 3 from test), all matched by "buona scuola" or "non so cosa fare".
+        - Removed documents per benchmark: Evalita SA 1,977, MultiBLiMP 265, Evalita FAQ 48, Evalita WiC 40, Evalita HS 17, Evalita AT 11, HellaSwag 5, Evalita TE 2, Global PIQA 2, XCOPA and ARC 0. A document can match more than one benchmark.
+        - Manifest SHA256 `1bf4bd841d01f692d885a72f5836fe96481abd24dd54dbaeb0adc9d0b5bbdc6c`.
+        - Compared with v2:
+          - train: 2,341 documents left and 9,696 new ones followed;
+          - dev: 4 documents left and 5 joined, which were v2 test documents;
+          - test: 8 documents left (3 excluded, 5 moved to dev) and 2 new ones joined.
   - Representative Italian errors come from MultiBLiMP, with a rule fixed now:
     - the evaluator saves each model's choice for every pair (`lm_eval` per-sample logging);
     - for the 50B, A and B, the report counts errors per grammatical phenomenon, so every error is accounted for. The Italian pairs cover five phenomena: subject–verb agreement in person (1,584 pairs), number (797) and gender (12), and subject–participle agreement in gender (303) and number (303);
@@ -131,8 +141,10 @@
     - new `scripts/evaluate_loss_it.py`;
     - `scripts/evaluate.py` with new `--attn/--dtype` options (defaults unchanged), and a note in `docs/SETUP.md`;
     - new `adapt_italian.py`, which reuses `train.py` functions without modifying `train.py`;
+    - new `scripts/collect_benchmark_texts.py`, which collects the Italian benchmark texts for decontamination;
+    - `prepare_italian_data.py` with a new `--benchmark-texts` option, which removes the matching documents and writes the exclusion manifest (without the option the output is byte-identical);
     - tests for each change.
-  - Code versions: our working folder is a local git repository whose first commit is the unmodified upstream tree (tag `upstream-99aa2da`). Every code version uploaded to Kaggle is a tagged commit (`kaggle-code-v1` … `kaggle-code-v5`), verified file by file against the Kaggle dataset. `git diff upstream-99aa2da <tag>` gives the exact patch at any point.
+  - Code versions: our working folder is a local git repository whose first commit is the unmodified upstream tree (tag `upstream-99aa2da`). Every code version uploaded to Kaggle is a tagged commit (`kaggle-code-v1` … `kaggle-code-v7`), verified file by file against the Kaggle dataset. `git diff upstream-99aa2da <tag>` gives the exact patch at any point.
   - References:
     - Ibrahim et al., *Simple and Scalable Strategies to Continually Pre-train Large Language Models*, arXiv:2403.08763v4 (4 September 2024): LR re-warming, LR re-decaying and replay of previous data, including an English → German shift;
     - FineWeb2 (`HuggingFaceFW/fineweb-2`, config `ita_Latn`) dataset card at revision `af9c13333eb981300149d5ca60a8e9d659b276b9`;
@@ -152,7 +164,7 @@
   - Tuning budget: the peak LR is selected once, in the pilot with 20% replay, and then used for every arm, including the 0% control. All arms therefore share one tuning budget instead of each arm being tuned separately. This is a deliberate simplification: the LR is fixed before the final runs and is not a setting given to one arm only. It is reported as a limitation.
   - The instruction-style Evalita-LLM tasks may score near chance for a 146.5M base model, before and after adaptation. If so, this is reported as a result; the grammatical and completion tasks (MultiBLiMP, Global PIQA, translated set) are expected to be more informative. Global PIQA has only 100 items.
   - The licence of `evalitahf/word_in_context` is not stated on its dataset card; it will be checked before the report. The other benchmark datasets are CC BY, CC BY-SA, CC BY-NC or CC BY-NC-SA, which allow academic use.
-  - The smoke test and the pilot used the corpus before decontamination. They only chose settings, and the decontaminated corpus should differ from it by few documents. Italian dev values measured before the re-preparation, including the 50B's 2.2154 bpb, are measured again on the new dev split, and only the new values are compared.
+  - The smoke test and the pilot used the corpus before decontamination (`data_it_v2`). They only chose settings. The decontaminated corpus differs from v2 by 2,341 of 2.61 million train documents, 4 of 4,099 dev documents and 8 of 4,134 test documents, all replaced. Italian dev values measured before the re-preparation, including the 50B's 2.2154 bpb, are measured again on the new dev split, and only the new values are compared.
   - Cost depends on rental prices and availability.
 
 ## Changes to the plan
@@ -178,6 +190,7 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
 - 7 December: benchmark decontamination by removal, decided before any check was run. The course asks to avoid duplicates across training, validation and benchmarks, and to keep benchmark documents, including transformed copies, out of the training set before training (docs/PROTOCOL.md, AGENTS.md, docs/TRACKS.md). We therefore remove every matching document, instead of only reporting the overlap or removing it above a threshold. A threshold would have been an arbitrary number, like the pilot's English bound. Dev and test are checked as well. Because the train split is sized exactly for arm A, the corpus is re-prepared with an exclusion list instead of being cut. This happens before the RTX 3090 runs, so no final run is affected.
 - 7 December: the removals of the decontamination rule were measured on a sample before the re-preparation (record `decon_count_v1`). Most come from a few short, common phrases, but the total is small (about 0.09% of train documents, which are replaced). The group kept the declared rule. A minimum item length of 5 words would have left only the 25 real overlaps of the sample, but it would have been a threshold chosen after seeing the data. Cutting tweets at their anonymization placeholders was rejected because it creates one-word items that match almost every document.
 - 7 December: for MultiBLiMP, decontamination checks the original treebank sentence stored in the dataset's `metadata` field, instead of recomposing the split contractions with fixed rules. The original is exact, while rules would miss forms such as "colle mani" or "raccontami". The benchmark list and the matching rule are unchanged.
+- 9 December: the corpus was re-prepared with the declared rule (record `data_it_v3`), and the group adopted it in place of `data_it_v2`. The train size is unchanged (3,000,000,001 tokens); the hashes under "Data sources" are now those of v3. The pilot's choice of LR is kept: it was made on v2, which differs by about 0.09% of the train documents.
 
 ## Experiment ledger
 
@@ -194,6 +207,7 @@ Each row names its record folder in the Track F working repository: `kaggle/runs
 | smoke test (Kaggle T4), `smoke_adapt_v1` | Adaptation script runs end-to-end | 1337 | 3.9M (+ resume and branch) | 0.4 T4 | Done: micro-batch 5 at 13.5 GiB allocated; ~6,700 tok/s; no fp16 skips; resume and branch as planned | Pilot with micro-batch 5 (~75 min per run) |
 | pilot (Kaggle T4), `pilot_lr_v1` | Peak LR: 1, ½, ¼ × the 50B peak, 20% replay; trend every 25 updates, full dev before and after the decay, English benchmarks | 1337 | ~30M each | 5.3 T4 | Done (6 Dec 2026, 00:17–05:37 UTC; code `run/pilot_lr_v1`): all three complete, no fp16 skips; full-dev Italian bpb 1.366 / 1.411 / 1.490 and English CE 3.186 / 2.996 / 2.900 (50B: 2.215 / 2.796); peak 14.04 GiB reserved of 14.56 | 1× confirmed by the group (7 Dec); next: Italian benchmarks, then A and B on the RTX 3090 |
 | decon count (Mac CPU), `decon_count_v1` | Benchmark texts collected; documents the decontamination rule would remove, on the held-out source and a 200,000-document train sample | 1337 | sample | CPU (Mac, ~5 min) | Done (7 Dec 2026): 19,525 items; removes 33 / 41,029 held-out and 172 / 200,000 train documents (0.09%), 147 of them from four short common phrases, 25 real overlaps | Rule kept unchanged (group); next: re-prepare the corpus with the exclusion list (data_it_v3) |
+| data_it v3 (Kaggle CPU), `data_it_v3` | Italian corpus re-prepared with benchmark decontamination (`--benchmark-texts`) | 1337 | 3.0B / 5.0M / 5.0M | 2.98 CPU | Done (7 Dec 2026, 17:38–20:37 UTC; code `run/data_it_v3`): 2,355 documents removed (train 2,348, dev 4, test 3); all comparisons with v2 passed; hashes verified | Adopted by the group (9 Dec); next: re-measure the 50B on the new dev |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |
 | C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | ~4–5 each | Planned | — |

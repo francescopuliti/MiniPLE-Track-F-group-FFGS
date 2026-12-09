@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "7 dicembre 2026"
+AGGIORNATO = "9 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -113,7 +113,8 @@ s += [P("Avanzamento step by step", title),
           "• <b>Punto di partenza:</b> il 50B ha loss 4,22 in italiano e 2,80 in inglese (più bassa è meglio). "
           "La T4 gratuita di Kaggle riproduce i numeri della RTX 3090.<br/>"
           "• <b>Pilota:</b> l'italiano migliora di un terzo, l'inglese peggiora di più con learning rate "
-          "alti. Scelto <b>1×</b> (quello del 50B). <b>Ora:</b> passo 5, benchmark italiani."),
+          "alti. Scelto <b>1×</b> (quello del 50B). <b>Ora:</b> passo 5, benchmark italiani; il corpus è già "
+          "stato ripulito dai testi dei benchmark."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -607,8 +608,18 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "leggi). <b>Decisione del gruppo:</b> regola lasciata com'è, perché costa pochissimo e una soglia "
         "scelta adesso sarebbe arbitraria; nel report diciamo quante rimozioni sono casuali. Scheda: "
         "<i>kaggle/runs/decon_count_v1/</i>.", note),
-      P("Prossimi passi: ripreparare il corpus su Kaggle con l'elenco degli esclusi (<i>data_it_v3</i>), "
-        "rimisurare il 50B sul nuovo dev, script di valutazione italiano, prova sui 3 modelli del pilota.", note),
+      P("<b>Corpus ripulito (7–9 dicembre).</b> Su Kaggle (solo CPU, circa 3 ore) abbiamo rifatto il corpus "
+        "con la regola: tolti <b>2.355 documenti</b>, cioè 2.348 dal train (0,09%) e 7 da dev e test, tutti per "
+        "\"buona scuola\" o \"non so cosa fare\". Quasi tutti vengono dal benchmark sul sentiment (1.977); poi "
+        "MultiBLiMP (265), FAQ (48), WiC (40), pochi gli altri. Il train ha ancora esattamente 3 miliardi di "
+        "token: i documenti tolti sono stati sostituiti dai successivi. Il notebook ha controllato che, a parte "
+        "questi, tutto sia identico al corpus precedente e nello stesso ordine. Dev: 4 documenti tolti e 5 "
+        "nuovi; test: 8 usciti (3 esclusi, 5 passati al dev) e 2 nuovi. Il 9 dicembre il gruppo ha adottato "
+        "questo corpus (<i>data_it_v3</i>) al posto del precedente; proposta aggiornata (nuove impronte). Il "
+        "pilota era stato fatto sul corpus vecchio: la scelta del learning rate resta, e lo dichiariamo. "
+        "Scheda: <i>kaggle/runs/data_it_v3/</i>, con l'elenco dei documenti tolti.", note),
+      P("Prossimi passi: rimisurare il 50B sul nuovo dev (T4), script di valutazione italiano, prova sui 3 "
+        "modelli del pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -666,14 +677,16 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
       table([["Che cosa", "Dove"],
              ["Codice (versione di riferimento)", "<i>MiniPLE-TrackF/miniple-challenge/</i> sul Mac"],
              ["Storia del codice", "archivio git locale in <i>MiniPLE-TrackF/</i>: etichetta <i>upstream-99aa2da</i> "
-              "= codice del corso; <i>kaggle-code-v1…v5</i> = ogni versione caricata su Kaggle; dal pilota "
+              "= codice del corso; <i>kaggle-code-v1…v7</i> = ogni versione caricata su Kaggle; dal pilota "
               "<i>run/&lt;nome&gt;</i> per ogni lancio"],
              ["Notebook Kaggle (sorgenti)", "<i>MiniPLE-TrackF/kaggle/</i>: <i>setup</i>, <i>data_it</i> (corpus), "
-              "<i>eval_before</i> (loss), <i>bench_before</i> (benchmark), <i>smoke_adapt</i> (prova)"],
+              "<i>eval_before</i> (loss), <i>bench_before</i> (benchmark), <i>smoke_adapt</i> (prova), "
+              "<i>pilot_lr</i> (pilota), <i>data_it_v3</i> (corpus ripulito)"],
              ["Log e risultati di ogni esecuzione", "<i>MiniPLE-TrackF/kaggle/runs/</i>, una cartella per "
               "tentativo, compresi quelli falliti, con la scheda <i>RUN.md</i> (scopo, versione del codice, "
               "comandi esatti, risultato, decisione) e il sorgente esatto del notebook"],
-             ["Corpus italiano (circa 6 GB)", "output del notebook Kaggle <i>miniple-track-f-data-it</i>"],
+             ["Corpus italiano (circa 6 GB)", "output del notebook Kaggle <i>miniple-track-f-data-it-v3</i> (quello "
+              "in uso); il precedente è in <i>miniple-track-f-data-it</i>"],
              ["Questo documento", "generato da <i>MiniPLE-TrackF/avanzamento/genera_avanzamento.py</i>"]],
             [55, 115])]),
       PageBreak()]
@@ -772,7 +785,12 @@ s += [P("Glossario", h1),
                                      "12 test nuovi, 82 test in tutto). Lista delle 19.525 domande fatta; per "
                                      "MultiBLiMP si usa la frase originale (proposta corretta). Contati i documenti "
                                      "da togliere su un campione: 0,09%, quasi tutti per 4 frasi comuni; regola "
-                                     "lasciata com'è (gruppo). Scheda kaggle/runs/decon_count_v1/."]],
+                                     "lasciata com'è (gruppo). Scheda kaggle/runs/decon_count_v1/."],
+                 ["7–9 dicembre 2026", "Corpus rifatto su Kaggle con il controllo di contaminazione (circa 3 ore "
+                                     "di CPU): 2.355 documenti tolti, train sempre di 3 miliardi di token, tutti "
+                                     "i confronti con il corpus precedente superati. Il 9 dicembre il gruppo lo "
+                                     "ha adottato; proposta aggiornata (nuove impronte, registro, cambi di "
+                                     "piano). Scheda kaggle/runs/data_it_v3/."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

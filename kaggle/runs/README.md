@@ -35,6 +35,7 @@ From the pilot onwards, every launch also gets a tag `run/<folder name>`. The ta
 | [smoke_adapt_v1](smoke_adapt_v1/RUN.md) | 2026-12-05 | T4 | `kaggle-code-v5` | smoke-adapt v1 | 23 min | Done | smoke test |
 | [pilot_lr_v1](pilot_lr_v1/RUN.md) | 2026-12-06 | T4 | `run/pilot_lr_v1` = `kaggle-code-v6` | pilot-lr v1 | 5.3 h | Done (1× chosen) | pilot |
 | [decon_count_v1](decon_count_v1/RUN.md) | 2026-12-07 | Mac CPU | `run/decon_count_v1` (code `4b88d40`) | — | 5 min | Done (rule kept) | decon count (Mac CPU) |
+| [data_it_v3](data_it_v3/RUN.md) | 2026-12-07 | CPU | `run/data_it_v3` = `kaggle-code-v7` | data-it-v3 v1 | 2.98 h | Done (2,355 docs excluded; adopted) | data_it v3 (Kaggle CPU) |
 
 Times are from the notebook's own start and end. The Kaggle queue is not included.
 

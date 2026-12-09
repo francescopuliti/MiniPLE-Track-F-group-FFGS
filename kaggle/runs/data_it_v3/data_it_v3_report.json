@@ -1,0 +1,170 @@
+{
+  "started_utc": "2026-12-07T17:38:11Z",
+  "steps": [
+    {
+      "cmd": "(nproc; lscpu; echo; free -h; echo; df -h /tmp /kaggle/working) > /kaggle/working/machine.txt; cat /kaggle/working/machine.txt",
+      "returncode": 0,
+      "seconds": 0.1
+    },
+    {
+      "cmd": "grep -v -E '^torch' requirements.txt > /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 7.4
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip freeze > /kaggle/working/pip_freeze.txt",
+      "returncode": 0,
+      "seconds": 1.1
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_prepare_italian_data.py -v",
+      "returncode": 0,
+      "seconds": 8.6
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_collect_benchmark_texts.py -v",
+      "returncode": 0,
+      "seconds": 0.7
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/collect_benchmark_texts.py --out /tmp/benchmark_texts/benchmark_texts_v1.jsonl > /tmp/collect.log 2>&1; tail -n 40 /tmp/collect.log",
+      "returncode": 0,
+      "seconds": 20.8
+    },
+    {
+      "cmd": "/usr/bin/python3 prepare_italian_data.py --out-dir /kaggle/working/fineweb2_ita_3b_v3 --cache-dir /tmp/fineweb2_ita_cache --train-tokens 3000000000 --dev-tokens 5000000 --test-tokens 5000000 --seed 1337 --benchmark-texts /tmp/benchmark_texts/benchmark_texts_v1.jsonl",
+      "returncode": 0,
+      "seconds": 10578.9
+    },
+    {
+      "cmd": "sha256sum -c data.sha256",
+      "returncode": 0,
+      "seconds": 21.8
+    }
+  ],
+  "note": "development run on a Kaggle CPU session; prepares data only",
+  "code_version": "commit e44205099e4f42733fae24a9eeeb0d1804b9bc85\ntag kaggle-code-v7\nuploaded_utc 2026-12-07T17:37:19Z\nmessage benchmark decontamination: collector + --benchmark-texts, held-out exclusion order fix (for data_it_v3)\nexcluded templates/PROPOSAL.md (personal data)\n",
+  "code_source": "/kaggle/input/datasets/francescopuliti/miniple-trackf-code",
+  "v2_corpus": "/kaggle/input/notebooks/francescopuliti/miniple-track-f-data-it/fineweb2_ita_3b",
+  "python": "3.13.18",
+  "benchmark_texts_sha256": "72b13a566eda772523a82f150280ac05b705d80b2bc50e20e5727a3ddecf180e",
+  "files": {
+    "train_it.bin": 3000000001,
+    "dev_it.bin": 5000022,
+    "test_it.bin": 5002537
+  },
+  "sizes_match_metadata": true,
+  "train_counts": {
+    "documents_read": 2655717,
+    "documents_written": 2617732,
+    "dropped_exact_duplicate_in_train": 4,
+    "dropped_exact_text_of_heldout": 0,
+    "dropped_url_of_heldout": 105,
+    "dropped_near_duplicate_of_heldout": 35427,
+    "dropped_benchmark_match": 2348
+  },
+  "heldout_skipped": {
+    "duplicate_within_split": 0,
+    "test_leaks_into_dev": {
+      "near_duplicate": 20
+    },
+    "benchmark_match": 7
+  },
+  "benchmark_decontamination": {
+    "benchmark_texts": {
+      "file": "benchmark_texts_v1.jsonl",
+      "sha256": "72b13a566eda772523a82f150280ac05b705d80b2bc50e20e5727a3ddecf180e",
+      "items": 19525,
+      "items_per_benchmark": {
+        "evalita_te": 400,
+        "evalita_sa": 2000,
+        "evalita_wic": 500,
+        "evalita_hs": 1763,
+        "evalita_at": 500,
+        "evalita_faq": 401,
+        "multiblimp_ita": 2999,
+        "global_piqa_ita": 100,
+        "xcopa_it": 500,
+        "hellaswag_it": 9193,
+        "arc_challenge_it": 1169
+      },
+      "items_shorter_than_ngram": 1686,
+      "empty_items": 0
+    },
+    "rule": "a document of any split is excluded if it shares one word 13-gram with an item of >= 13 words, or contains the whole word sequence of a shorter item (normalization: NFKC, lowercase, words = \\w+)",
+    "replacement": "train: next documents of the same seeded stream (exact size kept); dev/test: next documents of the official test split",
+    "manifest": {
+      "file": "excluded_benchmark_docs.jsonl",
+      "sha256": "1bf4bd841d01f692d885a72f5836fe96481abd24dd54dbaeb0adc9d0b5bbdc6c"
+    },
+    "excluded_documents": {
+      "heldout_source": 7,
+      "train": 2348
+    },
+    "documents_per_benchmark": {
+      "evalita_sa": 1977,
+      "multiblimp_ita": 265,
+      "evalita_wic": 40,
+      "evalita_at": 11,
+      "evalita_hs": 17,
+      "evalita_faq": 48,
+      "hellaswag_it": 5,
+      "evalita_te": 2,
+      "global_piqa_ita": 2
+    },
+    "matched_items_per_benchmark": {
+      "evalita_sa": 6,
+      "multiblimp_ita": 159,
+      "evalita_wic": 21,
+      "evalita_at": 2,
+      "evalita_hs": 14,
+      "evalita_faq": 20,
+      "hellaswag_it": 4,
+      "evalita_te": 6,
+      "global_piqa_ita": 2
+    }
+  },
+  "data_sha256": "2e9ffc7448a46db80af6694224aa56f27141bfa92194f40e24daba57159ad589  dev_it.bin\n2cb14159a4a63e0944a1f06dd054766cc9fc86e87b97244461165aeefd6a0bd7  test_it.bin\n809dca05b66504f5c443ead74f79ef6d082311c09da5bff0bb0c2adae9e84fa6  train_it.bin\n",
+  "comparison_with_v2": {
+    "train_size_equal_v2": true,
+    "dev_test_tokens": {
+      "dev_it.bin": {
+        "v2": 5000541,
+        "v3": 5000022
+      },
+      "test_it.bin": {
+        "v2": 5001665,
+        "v3": 5002537
+      }
+    },
+    "dev": {
+      "v2_documents": 4099,
+      "v3_documents": 4100,
+      "removed_from_v2": 4,
+      "new_documents": 5,
+      "ok": true
+    },
+    "test": {
+      "v3_documents": 4128,
+      "also_in_v2_test": 4126,
+      "ok": true
+    },
+    "train": {
+      "v2_documents": 2610376,
+      "v3_documents": 2617731,
+      "removed_from_v2": 2341,
+      "excluded_train_documents": 2348,
+      "new_documents": 9696,
+      "v2_without_removed_is_prefix_of_v3": true,
+      "removed_within_exclusions": true,
+      "ok": true,
+      "seconds": 81
+    }
+  },
+  "finished_utc": "2026-12-07T20:37:08Z"
+}

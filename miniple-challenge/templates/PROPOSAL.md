@@ -68,7 +68,7 @@
     | Evaluations, including the 50B re-measurement | — | — | ~2–3 |
     | **Total** | | | **~44–52 GPU-hours** |
 
-  - Kaggle T4: about 6.5 GPU-hours used so far (smoke test, pilot and the 50B re-measurement included; the pilot took 5.3), plus about 4.9 CPU-hours for corpus preparation (v2 1.9, v3 3.0).
+  - Kaggle T4: about 6.6 GPU-hours used so far (smoke test, pilot, the 50B re-measurement and the failed first Italian benchmark check included; the pilot took 5.3), plus about 4.9 CPU-hours for corpus preparation (v2 1.9, v3 3.0).
 - Pilot, correctness check, and ablation:
   - Correctness checks: CPU unit tests on a tiny model, before any GPU run. They check that:
     - the loaded weights are identical to the 50B and the optimizer state is fresh;
@@ -256,7 +256,8 @@ Each row names its record folder in the Track F working repository: `kaggle/runs
 | data_it v3 (Kaggle CPU), `data_it_v3` | Italian corpus re-prepared with benchmark decontamination (`--benchmark-texts`) | 1337 | 3.0B / 5.0M / 5.0M | 2.98 CPU | Done (7 Dec 2026, 17:38–20:37 UTC; code `run/data_it_v3`): 2,355 documents removed (train 2,348, dev 4, test 3); all comparisons with v2 passed; hashes verified | Adopted by the group (9 Dec); next: re-measure the 50B on the new dev |
 | eval_before v3 (Kaggle T4), `eval_50b_dev_v3` | 50B on the decontaminated Italian dev (fp16, fp32) and English validation; dev v2 fp16 as a control | — | eval only | 0.35 T4 | Done (9 Dec 2026, 21:47–22:08 UTC; code `run/eval_50b_dev_v3` = `kaggle-code-v7`): Italian CE 4.2211 / 2.2155 bpb (fp32 2.2155); English CE 2.7964; control on dev v2 identical to `eval_before_v1` | New starting point; next: Italian benchmark evaluator |
 | bench_it Mac check (Mac CPU), `bench_it_mac_check_v1` | Italian benchmark evaluator on the real datasets: fingerprints of the 41 tasks; one pilot model, 20 questions per task | — | eval only | CPU (Mac, ~4 min) | Done (9 Dec 2026): all 41 tasks load with the expected question counts; fingerprints pinned (`be94a9e`), identical from a fresh download and from the 7 December cache; quick check ran end to end, scores not used | Kaggle T4 check run |
-| bench_it check (Kaggle T4) | Italian benchmark evaluator on the 50B and the three pilot models; time per model; which tasks stay at chance | — | eval only | ~1.5–2 T4 (estimate) | Planned (script written and checked on the Mac) | None depends on it; then the RTX 3090 runs |
+| bench_it check v1 (Kaggle T4), `bench_it_check_v1` | Italian benchmark evaluator on the 50B and the three pilot models | — | eval only | 0.1 T4 | Failed (9 Dec 2026, 23:31–23:37 UTC; code `run/bench_it_check_v1` = `kaggle-code-v8`): stopped by the evaluator's tests, before any model ran; one test read `templates/PROPOSAL.md`, which is not uploaded to Kaggle (personal data) | Test fixed and checked on the Mac on a copy made like the Kaggle upload (10 Dec); relaunch as v2 |
+| bench_it check v2 (Kaggle T4) | Italian benchmark evaluator on the 50B and the three pilot models; time per model; which tasks stay at chance | — | eval only | ~1.5–2 T4 (estimate) | Planned (test fixed after v1) | None depends on it; then the RTX 3090 runs |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |
 | C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | ~4–5 each | Planned | — |

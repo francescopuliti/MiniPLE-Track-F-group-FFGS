@@ -659,7 +659,13 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "ora scritte nello script, che si ferma se le domande cambiano. Infine una prova breve con un modello del "
         "pilota (20 domande per compito, voti non usati): tutti i 41 compiti funzionano. Scheda: "
         "<i>kaggle/runs/bench_it_mac_check_v1/</i>.", note),
-      P("Prossimi passi: prova completa su Kaggle T4 con il 50B e i 3 modelli del pilota.", note),
+      P("<b>Prima prova su Kaggle fallita (9–10 dicembre).</b> Il notebook si è fermato dopo circa 6 minuti, "
+        "durante i test dello script, prima di valutare qualsiasi modello. Un test leggeva la proposta "
+        "(<i>templates/PROPOSAL.md</i>), che non carichiamo su Kaggle perché contiene nomi e matricole. "
+        "Corretto il test: quel confronto ora si fa solo dove la proposta c'è (sul Mac). Provati tutti i test "
+        "anche su una copia del codice identica a quella di Kaggle. Scheda: <i>kaggle/runs/bench_it_check_v1/</i>.", note),
+      P("Prossimi passi: caricare il codice corretto su Kaggle e rifare la prova completa (v2) con il 50B e i 3 "
+        "modelli del pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -686,7 +692,12 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "conviene lanciare presto e non aspettare risultati in giornata"],
              ["Il limite di 3,5 del pilota non era giustificabile (notato il 7 dicembre)", "Era una cifra tonda "
               "scelta prima, senza legarla a un riferimento", "Le soglie si legano a un riferimento esistente "
-              "(per esempio i modelli del corso) e si dichiara apertamente come sono state scelte"]],
+              "(per esempio i modelli del corso) e si dichiara apertamente come sono state scelte"],
+             ["Prima prova dei benchmark italiani su Kaggle fermata dai test (10 dicembre)",
+              "Un test leggeva la proposta, che "
+              "non carichiamo su Kaggle (nomi e matricole); sul Mac il file c'era e il test passava",
+              "Il test salta quel confronto se il file manca. Lezione: provare i test anche sulla copia del codice "
+              "che va su Kaggle, prima di usare la GPU"]],
             [45, 62, 63])]),
       Spacer(1, 3),
       P("In tutti i casi le protezioni hanno funzionato: nessun numero è stato prodotto con codice non "
@@ -846,7 +857,11 @@ s += [P("Glossario", h1),
                                      "prima prova su Kaggle con 50B e pilota). Scritte nella proposta."],
                  ["10 dicembre 2026", "Script dei benchmark italiani scritto (11 test, 22 errori inseriti apposta "
                                       "tutti trovati) e provato sul Mac: impronte delle domande fissate, tutti i "
-                                      "41 compiti funzionano. Scheda kaggle/runs/bench_it_mac_check_v1/."]],
+                                      "41 compiti funzionano. Scheda kaggle/runs/bench_it_mac_check_v1/."],
+                 ["10 dicembre 2026", "Prima prova completa su Kaggle fermata dopo 6 minuti da un test che leggeva "
+                                      "la proposta (non caricata su Kaggle). Test corretto e provato sul Mac anche "
+                                      "sulla copia di Kaggle; prova registrata come fallita. Scheda "
+                                      "kaggle/runs/bench_it_check_v1/."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

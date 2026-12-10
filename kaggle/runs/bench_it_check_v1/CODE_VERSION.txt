@@ -1,0 +1,5 @@
+commit e9fdf78a7adf6d5df79b0b8ca49278c64843b9f2
+tag kaggle-code-v8
+uploaded_utc 2026-12-09T23:31:11Z
+message Italian benchmark evaluator (evaluate_it_benchmarks.py, fingerprints pinned) for bench_it_check
+excluded templates/PROPOSAL.md (personal data)

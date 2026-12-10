@@ -1,0 +1,55 @@
+{
+  "started_utc": "2026-12-09T23:31:52Z",
+  "steps": [
+    {
+      "cmd": "nvidia-smi -L | tee /kaggle/working/gpu_uuid.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "nvidia-smi -q > /kaggle/working/nvidia_smi_q.txt; nvidia-smi",
+      "returncode": 0,
+      "seconds": 0.7
+    },
+    {
+      "cmd": "(lscpu; echo; free -h; echo; df -h /tmp /kaggle/working) > /kaggle/working/machine.txt; cat /kaggle/working/machine.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "grep -v -E '^torch' requirements.txt > /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 5.7
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r requirements-eval.txt",
+      "returncode": 0,
+      "seconds": 34.9
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip freeze > /kaggle/working/pip_freeze.txt",
+      "returncode": 0,
+      "seconds": 0.9
+    },
+    {
+      "cmd": "/usr/bin/python3 -c \"import torch; assert torch.cuda.is_available(), 'no CUDA GPU'; print('GPU:', torch.cuda.get_device_name(0), torch.__version__, torch.version.cuda)\" | tee /kaggle/working/torch_version.txt",
+      "returncode": 0,
+      "seconds": 11.3
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_evaluate_it_benchmarks.py -v",
+      "returncode": 1,
+      "seconds": 200.9
+    }
+  ],
+  "models": {},
+  "note": "Italian benchmark check run on Kaggle T4 (fp16, sdpa); development numbers; no decision depends on them",
+  "code_version": "commit e9fdf78a7adf6d5df79b0b8ca49278c64843b9f2\ntag kaggle-code-v8\nuploaded_utc 2026-12-09T23:31:11Z\nmessage Italian benchmark evaluator (evaluate_it_benchmarks.py, fingerprints pinned) for bench_it_check\nexcluded templates/PROPOSAL.md (personal data)\n",
+  "code_source": "/kaggle/input/datasets/francescopuliti/miniple-trackf-code",
+  "pilot_models": "/kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models"
+}

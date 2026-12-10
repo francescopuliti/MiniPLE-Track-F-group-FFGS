@@ -25,6 +25,7 @@ from model import MiniPLE, MiniPLEConfig
 
 HAVE_LM_EVAL = importlib.util.find_spec("lm_eval") is not None
 TOKENIZER_DIR = ROOT / "baselines/validation"
+PROPOSAL = ROOT / "templates/PROPOSAL.md"   # kept off the Kaggle copy (kaggle/sync_code.sh): names and IDs
 
 
 def load_script():
@@ -41,7 +42,7 @@ class FixedListTests(unittest.TestCase):
     def setUpClass(cls):
         cls.M = load_script()
 
-    def test_benchmarks_match_the_collector_and_the_proposal(self):
+    def test_benchmarks_match_the_collector(self):
         spec = importlib.util.spec_from_file_location("collect_benchmark_texts",
                                                       ROOT / "scripts/collect_benchmark_texts.py")
         C = importlib.util.module_from_spec(spec)
@@ -50,17 +51,21 @@ class FixedListTests(unittest.TestCase):
         M = self.M
         self.assertEqual([(b.name, b.dataset, b.revision) for b in M.BENCHMARKS],
                          [(s.name, s.path, s.revision) for s in C.SPECS])
-        proposal = (ROOT / "templates/PROPOSAL.md").read_text()
         counts = {"evalita_te": 400, "evalita_sa": 2000, "evalita_wic": 500, "evalita_hs": 1763, "evalita_at": 500,
                   "evalita_faq": 401, "multiblimp_ita": 2999, "global_piqa_ita": 100, "xcopa_it": 500,
                   "hellaswag_it": 9193, "arc_challenge_it": 1169}
         for bench in M.BENCHMARKS:
-            self.assertIn(f"`{bench.dataset}` @ `{bench.revision}`", proposal, bench.name)
             self.assertEqual(bench.questions, counts[bench.name])
         self.assertEqual(sum(len(b.tasks) for b in M.BENCHMARKS), 41)
         self.assertEqual(list(M.FINGERPRINTS), [t for b in M.BENCHMARKS for t in b.tasks])
         for name, value in M.FINGERPRINTS.items():
             self.assertRegex(value or "", r"^[0-9a-f]{64}$", name)
+
+    @unittest.skipUnless(PROPOSAL.exists(), "templates/PROPOSAL.md is not shipped to Kaggle (personal data)")
+    def test_revisions_are_the_ones_in_the_proposal(self):
+        proposal = PROPOSAL.read_text()
+        for bench in self.M.BENCHMARKS:
+            self.assertIn(f"`{bench.dataset}` @ `{bench.revision}`", proposal, bench.name)
 
     def test_main_metrics_and_kinds_are_the_ones_decided(self):
         main = {b.name: (b.main_metric, b.kind) for b in self.M.BENCHMARKS}

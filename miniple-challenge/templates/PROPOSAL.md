@@ -23,10 +23,12 @@
   - Inherited budget: 49,999,872,000 English training tokens, ending with LR = 0.
   - Only the model weights are loaded. The optimizer state stored in the checkpoint is not loaded: a new optimizer of the same type (Muon for hidden matrices + auxiliary AdamW) starts from zero. Seed 1337.
 - Data sources/revisions, tokenizer, splits, mixture, planned repeat exposure:
-  - Tokenizer: the frozen course tokenizer (SHA256 `78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272`). Measured efficiency on Italian: 2.75 bytes/token and 2.38 tokens/word, against about 4.66 bytes/token on the English validation. This is why we report bits per byte next to CE.
+  - Tokenizer: the frozen course tokenizer (SHA256 `78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272`). Measured efficiency on Italian, the same on train, dev and test (`tokenizer_stats_v1`): 0.369 tokens per character, 0.363 per byte (2.75 bytes/token) and 2.38 tokens/word, against about 4.66 bytes/token on the English validation. The dev split uses 58% of the 32,768 token types, and 22% of its tokens are single bytes, mostly word endings and the two halves of accented letters (`più`, `così` and `però` end in two single-byte tokens). This is why we report bits per byte next to CE.
   - Italian source: FineWeb2 `ita_Latn` at revision `af9c13333eb981300149d5ca60a8e9d659b276b9` (ODC-By 1.0), prepared with `prepare_italian_data.py` and seed 1337.
   - Corpus version: `data_it_v3`, the corpus re-prepared without benchmark contamination (see "Decontamination" under Final evaluation). It replaces `data_it_v2`, which the smoke test and the pilot used. The v2 hashes are kept in its record.
   - Italian train: `train_it.bin`, 3,000,000,001 tokens (2,617,732 documents) from `train/000_00000.parquet`, in seeded row-group order with a shuffle of documents within blocks.
+    - Coverage: 2,655,717 documents read (2,656 of the file's 3,333 row groups), about 1.1% of the 238,984,437 documents of `ita_Latn`, all from one of its 85 train files.
+    - Document lengths: median 689 tokens, mean 1,145; 12% of the documents are longer than the 2,048-token context (dev: 14%, holding 49% of the dev tokens).
     - 35,427 documents were removed as near-duplicates of dev/test (sharing at least 50 word 13-grams, or at least half of their own), plus 105 with the same URL and 4 internal duplicates.
     - 2,348 documents were removed because they contain benchmark text, and were replaced by the next documents of the same stream.
     - SHA256 `809dca05b66504f5c443ead74f79ef6d082311c09da5bff0bb0c2adae9e84fa6`.
@@ -106,6 +108,7 @@
   - The submitted model is the final decayed 3B checkpoint of each main arm, with its SHA256.
 - Final evaluation / untouched test plan:
   - The untouched Italian test split is scored once at the end, with `--allow-test`, on the final checkpoints of A and B and on the unmodified 50B. All other decisions use the dev split only.
+  - English retention is measured on the frozen L2 validation (128 × 2,048), which is public and was used during development. Following docs/PROTOCOL.md, English results are labelled development-set results; as far as the group knows, no separate English test set will be provided (11 December 2026).
   - Final English and Italian evaluations run on the RTX 3090 with identical settings for every model, including the 50B. English validation CE uses the course evaluator `scripts/evaluate_loss.py` (batch 20, BF16, FlashAttention), the settings of the official 50B value 2.79972. Our `scripts/evaluate_loss_it.py --english` is used for development and as a cross-check.
   - Italian benchmarks: the fixed list below (decided 7 December 2026, before any Italian benchmark result was seen). All tasks are zero-shot multiple choice with the task definitions, prompts and metrics of the course's pinned `lm_eval` (commit `d6de81643928d653435c431bae19945d41d32520`, from `requirements-eval.txt`), and the datasets pinned at the revisions given. Every task in the list is reported for the 50B and for the final checkpoints of A and B, whatever its outcome, with raw and normalized accuracy where the task defines both.
     - Native Italian, main set:
@@ -178,11 +181,12 @@
     - new `prepare_italian_data.py`;
     - new `scripts/evaluate_loss_it.py`;
     - `scripts/evaluate.py` with new `--attn/--dtype` options (defaults unchanged), and a note in `docs/SETUP.md`;
-    - new `adapt_italian.py`, which reuses `train.py` functions without modifying `train.py`;
+    - new `adapt_italian.py`, which reuses `train.py` functions without modifying `train.py`. Since 11 December its checkpoints store paths as text, so they open with any Python version (`env_3090_mac_check_v1`); training is unchanged;
     - new `scripts/collect_benchmark_texts.py`, which collects the Italian benchmark texts for decontamination;
+    - new `scripts/evaluate_it_benchmarks.py`, the Italian benchmark evaluator (see "Italian benchmark evaluator"), which reuses the model wrapper of `scripts/evaluate.py` without modifying it;
     - `prepare_italian_data.py` with a new `--benchmark-texts` option, which removes the matching documents and writes the exclusion manifest (without the option the output is byte-identical);
     - tests for each change.
-  - Code versions: our working folder is a local git repository whose first commit is the unmodified upstream tree (tag `upstream-99aa2da`). Every code version uploaded to Kaggle is a tagged commit (`kaggle-code-v1` … `kaggle-code-v7`), verified file by file against the Kaggle dataset. `git diff upstream-99aa2da <tag>` gives the exact patch at any point.
+  - Code versions: our working folder is a local git repository whose first commit is the unmodified upstream tree (tag `upstream-99aa2da`). Every code version uploaded to Kaggle is a tagged commit (`kaggle-code-v1` … `kaggle-code-v10` so far), verified file by file against the Kaggle dataset. `git diff upstream-99aa2da <tag>` gives the exact patch at any point.
   - References:
     - Ibrahim et al., *Simple and Scalable Strategies to Continually Pre-train Large Language Models*, arXiv:2403.08763v4 (4 September 2024): LR re-warming, LR re-decaying and replay of previous data, including an English → German shift;
     - FineWeb2 (`HuggingFaceFW/fineweb-2`, config `ita_Latn`) dataset card at revision `af9c13333eb981300149d5ca60a8e9d659b276b9`;
@@ -193,7 +197,8 @@
     - Global PIQA (Chang et al., 2025, `mrlbenchmarks.github.io`), XCOPA (Ponti et al., 2020) and the Okapi translations of HellaSwag and ARC (Lai et al., 2023), as used by the pinned `lm_eval` tasks; full citations in the report.
 - Known risks or uncertainties:
   - Each arm is run with a single seed, so results are preliminary and small differences may be noise.
-  - The tokenizer is inefficient on Italian: 3B tokens are only about 1.26B Italian words, and the 2,048-token context holds about 860 Italian words.
+  - The tokenizer is inefficient on Italian: 3B tokens are only about 1.26B Italian words, and the 2,048-token context holds about 860 Italian words. About half of the dev tokens are in documents longer than the context, so much text is seen without the start of its document.
+  - The Italian train split comes from one of the 85 FineWeb2 `ita_Latn` files; whether that file represents the others was not checked.
   - The pilot is short (about 1% of a final run) and cannot predict final values.
   - fp16 on the T4 may overflow in training (mitigated by the gradient scaler).
   - RTX 3090 time estimates are extrapolated from the reference throughput; our script was measured only on the T4 (about 6,700 tokens/s in the smoke test, 6,160 in the pilot).
@@ -204,6 +209,7 @@
   - The licence of `evalitahf/word_in_context` is not stated on its dataset card; it will be checked before the report. The other benchmark datasets are CC BY, CC BY-SA, CC BY-NC or CC BY-NC-SA, which allow academic use.
   - The smoke test and the pilot used the corpus before decontamination (`data_it_v2`). They only chose settings. The decontaminated corpus differs from v2 by 2,341 of 2.61 million train documents, 4 of 4,099 dev documents and 8 of 4,134 test documents, all replaced. Italian dev values measured before the re-preparation, including the 50B's 2.2154 bpb, are measured again on the new dev split, and only the new values are compared. The 50B was measured again on 9 December (`eval_50b_dev_v3`): 2.2155 bpb, CE 4.2211. The same run reproduced the old value exactly on the old dev split, so the difference comes from the data alone.
   - Cost depends on rental prices and availability.
+  - Deadline: the project is due on 29 December 2026. The submission channel and the storage for large files (the final checkpoints and, for Track F, the Italian corpus; docs/DELIVERABLES.md) are not yet known (11 December 2026).
 
 ## Changes to the plan
 
@@ -243,6 +249,7 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
   - `bench_it_check_v2`: Kaggle's pandas (2.3.3, against 3.1.2 on the Mac) read 16 values of an unused MultiBLiMP column with a different last digit, so the fingerprint differed although the questions were identical. The fingerprint now rounds decimals to 12 significant digits, and MultiBLiMP's value was pinned again; the other 40 did not change.
   - Since then the checks also run in a copy of Kaggle's environment on the Mac (see "Checks before any GPU use"). The list, the metrics and the plan are unchanged.
 - 10 December: the RTX 3090 is rented on Vast.ai, chosen by the group, instead of "Vast.ai or Runpod". Before renting, the course installer's environment was rebuilt on the Mac and every check that needs no GPU was run there (`env_3090_mac_check_v1`).
+- 11 December: after re-reading the course documents, English results are labelled development-set results (the frozen validation is public and no separate English test set is expected), and the project deadline (29 December 2026) is recorded. Two omissions in "Our changes" were corrected. The tokenizer statistics the track asks for (tokens per character and byte, corpus coverage, document lengths) were measured on `data_it_v3` and recorded (`tokenizer_stats_v1`). No experimental setting changed.
 
 ## Experiment ledger
 
@@ -266,6 +273,7 @@ Each row names its record folder in the Track F working repository: `kaggle/runs
 | bench_it check v2 (Kaggle T4), `bench_it_check_v2` | Italian benchmark evaluator on the 50B and the three pilot models | — | eval only | 0.15 T4 | Failed (10 Dec 2026, 00:15–00:23 UTC; code `run/bench_it_check_v2` = `kaggle-code-v9`): tests passed; the dataset check stopped the quick run because Kaggle's pandas 2.3.3 read 16 values of an unused MultiBLiMP column differently from the Mac's pandas 3.1.2 | Fingerprint rounds decimals; checks repeated in a copy of Kaggle's environment on the Mac; relaunch as v3 |
 | bench_it check v3 (Kaggle T4), `bench_it_check_v3` | Italian benchmark evaluator on the 50B and the three pilot models; time per model; which tasks stay at chance | — | eval only | 1.8 T4 | Done (10 Dec 2026, 00:52–02:38 UTC; code `run/bench_it_check_v3` = `kaggle-code-v10`): all four models complete, about 24 min each (13.5 scoring); MultiBLiMP 50B 0.563, pilots 1× 0.806 / ½× 0.774 / ¼× 0.730; HellaSwag-it about 0.29 (chance 0.25); Evalita (mean over prompts), Global PIQA, XCOPA and ARC-it at or near chance; development values (T4, fp16) | None depends on it, as planned; next, the RTX 3090 runs |
 | 3090 environment Mac check (Mac CPU), `env_3090_mac_check_v1` | The RTX 3090 software environment of the course installer (Python 3.12, torch 2.8.0) rebuilt on the Mac; every check that runs without a GPU, compared with the Kaggle-like environment | — | eval only | CPU (Mac, ~0.4 h) | Done (10 Dec 2026): 96 tests pass; 41 fingerprints, quick run on the 50B, dry run on all questions, Italian and English losses identical to the Kaggle-like environment (English CE 2.796270, CPU fp32); pilot checkpoints saved with Python 3.13 do not open on 3.12; only some packages are pinned by the installer | Before the RTX 3090: launcher that records the run, pinned package versions, paths saved as text in checkpoints, Vast.ai procedure, short first run |
+| tokenizer statistics (Mac CPU), `tokenizer_stats_v1` | Tokens per character/byte, corpus coverage and document lengths of `data_it_v3`, as the track asks | — | measurement only | CPU (Mac, seconds) | Done (11 Dec 2026): 0.369 tokens/character, 0.363 tokens/byte on all splits; about 1.1% of FineWeb2 `ita_Latn` documents, from 1 of 85 files; median document 689 tokens, 12% longer than 2,048 | No setting changes; numbers used in the report |
 | A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
 | B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |
 | C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | ~4–5 each | Planned | — |

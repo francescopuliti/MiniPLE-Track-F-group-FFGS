@@ -270,6 +270,29 @@ s += [P("Passo 0 — Ambiente di prova su Kaggle", h1),
           "imparare.",
           "Il tokenizer è fissato dalle regole e non si può cambiare: è un limite da dichiarare nel report.",
       ]),
+      P("Le misure complete chieste dalla traccia (11 dicembre)", h2),
+      P("La traccia F chiede di misurare token per carattere e per byte, copertura del corpus e lunghezza dei "
+        "documenti. Li abbiamo raccolti sul corpus definitivo (<i>data_it_v3</i>) con uno script salvato nella "
+        "scheda <i>kaggle/runs/tokenizer_stats_v1/</i>. Il train non andava riscaricato: le sue statistiche erano "
+        "già state calcolate su Kaggle durante la preparazione."),
+      table([["Misura", "Train", "Dev", "Test"],
+             ["Token per carattere", "0,369", "0,368", "0,369"],
+             ["Token per byte (byte per token)", "0,363 (2,75)", "0,364 (2,75)", "0,364 (2,75)"],
+             ["Lunghezza mediana di un documento", "689 token", "698 token", "683 token"],
+             ["Documenti più lunghi di 2.048 token", "12,1%", "13,8%", "13,7%"],
+             ["Token che stanno in quei documenti", "—", "49%", "50%"]],
+            [64, 36, 35, 35]),
+      Spacer(1, 4),
+      bullets([
+          "<b>Copertura:</b> abbiamo letto 2,66 milioni di documenti su 239 milioni di FineWeb2 italiano, cioè "
+          "circa l'1,1%, tutti da 1 dei suoi 85 file. Non abbiamo controllato che quel file rappresenti gli "
+          "altri: è un limite da dichiarare.",
+          "<b>Documenti lunghi:</b> solo un documento su otto supera la finestra del modello, ma contiene metà "
+          "del testo: molte finestre non vedono l'inizio del loro documento.",
+          "<b>Vocabolario:</b> il dev usa il 58% dei 32.768 token; il 22% dei token è un byte singolo, "
+          "soprattutto desinenze (i, o, a, e) e le due metà delle lettere accentate.",
+          "Nessuna impostazione cambia: sono numeri per il report e per l'analisi degli errori.",
+      ]),
       PageBreak()]
 
 # ============================================================================================= #
@@ -938,7 +961,11 @@ s += [P("Glossario", h1),
                                       "Python 3.12; pacchetti non fissati). Scheda kaggle/runs/env_3090_mac_check_v1/."],
                  ["11 dicembre 2026", "Scelta Vast.ai per la 3090 (proposta aggiornata). Corretto adapt_italian.py: "
                                       "i percorsi nei checkpoint si salvano come testo, così si aprono con ogni "
-                                      "versione di Python (test nuovo; ripresa da 3.13 a 3.12 provata)."]],
+                                      "versione di Python (test nuovo; ripresa da 3.13 a 3.12 provata)."],
+                 ["11 dicembre 2026", "Proposta riletta contro i documenti del corso: risultati inglesi indicati "
+                                      "come misure sul set di sviluppo, scadenza del 29 dicembre annotata. Misurate "
+                                      "le statistiche del tokenizer e del corpus (scheda "
+                                      "kaggle/runs/tokenizer_stats_v1/)."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

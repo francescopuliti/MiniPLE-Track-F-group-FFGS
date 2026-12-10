@@ -146,7 +146,7 @@ s += [P("Avanzamento step by step", title),
              ["3", "Codice di adattamento: 50B + optimizer nuovo + dati italiano/inglese + learning rate",
               FATTO + " (provato su Kaggle)"],
              ["4", "Pilota corto su Kaggle: scelta del learning rate", FATTO + " (scelto 1×)"],
-             ["5", "Scelta dei benchmark italiani", "<b>In corso</b>"],
+             ["5", "Scelta dei benchmark italiani", "<b>In corso</b> (prova completa su Kaggle riuscita)"],
              ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, prove 10% / 40%)", DA_FARE],
              ["7", "PROPOSAL.md, report, consegna", DA_FARE]],
             [10, 120, 40]),
@@ -677,8 +677,35 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "addestrato (stesso vocabolario e stessa lunghezza massima del testo): finito senza errori in 5 minuti e "
         "mezzo, tutti i voti ricalcolati coincidono con quelli di lm_eval. I voti di questo modello non contano: "
         "serviva solo a provare ogni domanda.", note),
-      P("Prossimi passi: caricare il codice su Kaggle e rifare la prova (v3) con il 50B e i 3 modelli del "
-        "pilota.", note),
+      P("<b>Terza prova su Kaggle riuscita (10 dicembre).</b> Il notebook ha girato per intero in 1 ora e 46 "
+        "minuti (circa 1,8 ore di T4): test passati, prova breve sul 50B, poi il 50B e i 3 modelli del pilota "
+        "su tutte le domande. Ogni modello richiede circa 24 minuti, di cui 13 e mezzo di calcolo vero sulla GPU; "
+        "il resto è caricare e controllare le domande e calcolare i voti. Numeri di prova (T4, fp16), non da "
+        "consegnare; il pilota è stato addestrato sul corpus prima della pulizia. Scheda: "
+        "<i>kaggle/runs/bench_it_check_v3/</i>.", note),
+      table([["Benchmark (voto principale)", "Caso", "50B", "1×", "½×", "¼×"],
+             ["MultiBLiMP (% giuste)", "50,0", "56,3", "<b>80,6</b>", "77,4", "73,0"],
+             ["HellaSwag tradotto (% giuste, norm.)", "25,0", "28,8", "29,3", "29,2", "29,4"],
+             ["ARC-Challenge tradotto (% giuste, norm.)", "25,0", "24,3", "22,0", "21,6", "23,0"],
+             ["XCOPA tradotto (% giuste)", "50,1", "49,6", "52,8", "51,8", "51,4"],
+             ["Global PIQA (% giuste)", "50,0", "52,0", "49,0", "51,0", "46,0"],
+             ["Evalita TE (% giuste)", "50,0", "51,6", "50,7", "50,5", "51,1"],
+             ["Evalita SA (F1)", "46,7", "34,9", "39,2", "34,6", "32,2"],
+             ["Evalita WiC (F1)", "49,9", "44,4", "44,4", "37,6", "42,3"],
+             ["Evalita HS (F1)", "47,7", "61,4", "54,6", "52,0", "54,2"],
+             ["Evalita AT (% giuste)", "20,0", "19,7", "16,9", "18,0", "18,7"],
+             ["Evalita FAQ (% giuste)", "24,9", "26,1", "26,3", "26,5", "26,7"]],
+            [62, 18, 22, 22, 22, 22], numeric_cols=(1, 2, 3, 4, 5)),
+      Spacer(1, 3),
+      P("Evalita: media dei 6 prompt. <b>Che cosa si vede.</b> MultiBLiMP (\"quale frase è grammaticale?\") "
+        "distingue bene i modelli: da 56% del 50B a 81% del pilota 1×, nello stesso ordine della loss italiana. "
+        "HellaSwag è appena sopra il caso per tutti. Gli altri sono al caso o sotto, come ci aspettavamo per un "
+        "modello di queste dimensioni. In molti prompt di Evalita il modello dà quasi sempre la stessa risposta: "
+        "il \"prompt migliore\" di WiC e HS viene da prompt con la stessa risposta al 94–100% delle domande, "
+        "quindi nel report va detto. Nessuna decisione dipendeva da questa prova: elenco, metriche e piano "
+        "restano quelli fissati.", note),
+      P("Prossimi passi: ricreare sul Mac l'ambiente della RTX 3090 e ripetere lì tutti i controlli, prima delle "
+        "esecuzioni finali.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -883,7 +910,11 @@ s += [P("Glossario", h1),
                  ["10 dicembre 2026", "Seconda prova su Kaggle fermata dopo 8 minuti dal controllo delle domande "
                                       "(MultiBLiMP: pandas 2 su Kaggle, pandas 3 sul Mac). Impronta corretta; "
                                       "ambiente di Kaggle ricreato sul Mac e controlli ripetuti lì. Scheda "
-                                      "kaggle/runs/bench_it_check_v2/."]],
+                                      "kaggle/runs/bench_it_check_v2/."],
+                 ["10 dicembre 2026", "Terza prova su Kaggle riuscita (1 ora e 46 minuti): 50B e 3 modelli del "
+                                      "pilota su tutte le domande, circa 24 minuti per modello. MultiBLiMP "
+                                      "distingue i modelli (50B 56%, pilota 1× 81%); quasi tutto il resto al caso. "
+                                      "Ore Kaggle circa 8,5. Scheda kaggle/runs/bench_it_check_v3/."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

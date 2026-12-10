@@ -1,0 +1,487 @@
+{
+  "started_utc": "2026-12-10T00:52:04Z",
+  "steps": [
+    {
+      "cmd": "nvidia-smi -L | tee /kaggle/working/gpu_uuid.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "nvidia-smi -q > /kaggle/working/nvidia_smi_q.txt; nvidia-smi",
+      "returncode": 0,
+      "seconds": 0.7
+    },
+    {
+      "cmd": "(lscpu; echo; free -h; echo; df -h /tmp /kaggle/working) > /kaggle/working/machine.txt; cat /kaggle/working/machine.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "grep -v -E '^torch' requirements.txt > /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 4.3
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r requirements-eval.txt",
+      "returncode": 0,
+      "seconds": 47.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip freeze > /kaggle/working/pip_freeze.txt",
+      "returncode": 0,
+      "seconds": 1.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -c \"import torch; assert torch.cuda.is_available(), 'no CUDA GPU'; print('GPU:', torch.cuda.get_device_name(0), torch.__version__, torch.version.cuda)\" | tee /kaggle/working/torch_version.txt",
+      "returncode": 0,
+      "seconds": 7.3
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_evaluate_it_benchmarks.py -v",
+      "returncode": 0,
+      "seconds": 189.5
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_evaluate.py -v",
+      "returncode": 0,
+      "seconds": 7.3
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/download_checkpoints.py --checkpoint 50b",
+      "returncode": 0,
+      "seconds": 12.0
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/verify_artifacts.py --checkpoints 50b",
+      "returncode": 0,
+      "seconds": 3.9
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/evaluate_it_benchmarks.py --checkpoint /tmp/miniple-challenge/baselines/50b/final_l3_mix.pt --out-dir /kaggle/working/bench_it/quick_50b --dtype fp16 --attn sdpa --batch-size 16 --limit 20",
+      "returncode": 0,
+      "seconds": 302.2
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/evaluate_it_benchmarks.py --checkpoint /tmp/miniple-challenge/baselines/50b/final_l3_mix.pt --out-dir /kaggle/working/bench_it/50b --dtype fp16 --attn sdpa --batch-size 16",
+      "returncode": 0,
+      "seconds": 1434.7
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/evaluate_it_benchmarks.py --checkpoint /kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models/pilot_lr_1_final_weights.pt --out-dir /kaggle/working/bench_it/pilot_lr_1 --dtype fp16 --attn sdpa --batch-size 16",
+      "returncode": 0,
+      "seconds": 1435.5
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/evaluate_it_benchmarks.py --checkpoint /kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models/pilot_lr_0.5_final_weights.pt --out-dir /kaggle/working/bench_it/pilot_lr_0.5 --dtype fp16 --attn sdpa --batch-size 16",
+      "returncode": 0,
+      "seconds": 1443.6
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/evaluate_it_benchmarks.py --checkpoint /kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models/pilot_lr_0.25_final_weights.pt --out-dir /kaggle/working/bench_it/pilot_lr_0.25 --dtype fp16 --attn sdpa --batch-size 16",
+      "returncode": 0,
+      "seconds": 1440.2
+    }
+  ],
+  "models": {
+    "50b": {
+      "checkpoint": "/tmp/miniple-challenge/baselines/50b/final_l3_mix.pt",
+      "out_dir": "/kaggle/working/bench_it/50b",
+      "returncode": 0,
+      "seconds": 1434.7,
+      "status": "complete",
+      "checkpoint_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+      "scoring_seconds": 804.3,
+      "truncated_requests": 32,
+      "main": {
+        "evalita_te": {
+          "metric": "acc",
+          "value": 0.51625,
+          "stderr": 0.008014772154203445,
+          "chance": 0.50015
+        },
+        "evalita_sa": {
+          "metric": "f1",
+          "value": 0.3487765816847835,
+          "stderr": 0.00424195309737189,
+          "chance": 0.4670412474135827
+        },
+        "evalita_wic": {
+          "metric": "f1",
+          "value": 0.4436522779062253,
+          "stderr": 0.013498912608276842,
+          "chance": 0.49905469697981214
+        },
+        "evalita_hs": {
+          "metric": "f1",
+          "value": 0.6141716465810364,
+          "stderr": 0.011208958386753013,
+          "chance": 0.4765909176262669
+        },
+        "evalita_at": {
+          "metric": "acc",
+          "value": 0.19733333333333333,
+          "stderr": 0.012376500451666331,
+          "chance": 0.199986
+        },
+        "evalita_faq": {
+          "metric": "acc",
+          "value": 0.2610141313383208,
+          "stderr": 0.015869348340059267,
+          "chance": 0.24940399002493766
+        },
+        "multiblimp_ita": {
+          "metric": "acc",
+          "value": 0.563187729243081,
+          "stderr": 0.0090585397122741,
+          "chance": 0.5002467489163054
+        },
+        "global_piqa_ita": {
+          "metric": "acc",
+          "value": 0.52,
+          "stderr": 0.05021167315686782,
+          "chance": 0.49966000000000005
+        },
+        "xcopa_it": {
+          "metric": "acc",
+          "value": 0.496,
+          "stderr": 0.022382357781962105,
+          "chance": 0.50063
+        },
+        "hellaswag_it": {
+          "metric": "acc_norm",
+          "value": 0.2883715870771239,
+          "stderr": 0.004724957057514863,
+          "chance": 0.24990068530403567
+        },
+        "arc_challenge_it": {
+          "metric": "acc_norm",
+          "value": 0.24294268605645852,
+          "stderr": 0.012548588352773907,
+          "chance": 0.25026005132591955
+        }
+      }
+    },
+    "pilot_lr_1": {
+      "checkpoint": "/kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models/pilot_lr_1_final_weights.pt",
+      "out_dir": "/kaggle/working/bench_it/pilot_lr_1",
+      "returncode": 0,
+      "seconds": 1435.5,
+      "status": "complete",
+      "checkpoint_sha256": "4491d96ed5811a44766a60c81217fd1a6ed59307ee869b3fbaa7518786b3906c",
+      "scoring_seconds": 805.6,
+      "truncated_requests": 32,
+      "main": {
+        "evalita_te": {
+          "metric": "acc",
+          "value": 0.5070833333333332,
+          "stderr": 0.007445378108797481,
+          "chance": 0.50015
+        },
+        "evalita_sa": {
+          "metric": "f1",
+          "value": 0.39204141128234404,
+          "stderr": 0.0032603898370987343,
+          "chance": 0.4670412474135827
+        },
+        "evalita_wic": {
+          "metric": "f1",
+          "value": 0.4438778651077089,
+          "stderr": 0.014203468548684109,
+          "chance": 0.49905469697981214
+        },
+        "evalita_hs": {
+          "metric": "f1",
+          "value": 0.546412642769805,
+          "stderr": 0.009821691988806313,
+          "chance": 0.4765909176262669
+        },
+        "evalita_at": {
+          "metric": "acc",
+          "value": 0.169,
+          "stderr": 0.011759119217597145,
+          "chance": 0.199986
+        },
+        "evalita_faq": {
+          "metric": "acc",
+          "value": 0.2630922693266833,
+          "stderr": 0.015862433687192156,
+          "chance": 0.24940399002493766
+        },
+        "multiblimp_ita": {
+          "metric": "acc",
+          "value": 0.806268756252084,
+          "stderr": 0.007218117284030363,
+          "chance": 0.5002467489163054
+        },
+        "global_piqa_ita": {
+          "metric": "acc",
+          "value": 0.49,
+          "stderr": 0.05024183937956913,
+          "chance": 0.49966000000000005
+        },
+        "xcopa_it": {
+          "metric": "acc",
+          "value": 0.528,
+          "stderr": 0.022347949832668024,
+          "chance": 0.50063
+        },
+        "hellaswag_it": {
+          "metric": "acc_norm",
+          "value": 0.29250516697487217,
+          "stderr": 0.004744859963073402,
+          "chance": 0.24990068530403567
+        },
+        "arc_challenge_it": {
+          "metric": "acc_norm",
+          "value": 0.21984602224123181,
+          "stderr": 0.01211791908569347,
+          "chance": 0.25026005132591955
+        }
+      }
+    },
+    "pilot_lr_0.5": {
+      "checkpoint": "/kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models/pilot_lr_0.5_final_weights.pt",
+      "out_dir": "/kaggle/working/bench_it/pilot_lr_0.5",
+      "returncode": 0,
+      "seconds": 1443.6,
+      "status": "complete",
+      "checkpoint_sha256": "12951679fa1bc307359033eb7a78352f332c991be888febeb172d69296ce6a53",
+      "scoring_seconds": 814.8,
+      "truncated_requests": 32,
+      "main": {
+        "evalita_te": {
+          "metric": "acc",
+          "value": 0.505,
+          "stderr": 0.007990354815377802,
+          "chance": 0.50015
+        },
+        "evalita_sa": {
+          "metric": "f1",
+          "value": 0.34557795483163783,
+          "stderr": 0.0034857599769520784,
+          "chance": 0.4670412474135827
+        },
+        "evalita_wic": {
+          "metric": "f1",
+          "value": 0.37572878557789435,
+          "stderr": 0.013132869313009552,
+          "chance": 0.49905469697981214
+        },
+        "evalita_hs": {
+          "metric": "f1",
+          "value": 0.5203179755283222,
+          "stderr": 0.009742061504003842,
+          "chance": 0.4765909176262669
+        },
+        "evalita_at": {
+          "metric": "acc",
+          "value": 0.18000000000000002,
+          "stderr": 0.012250276275430683,
+          "chance": 0.199986
+        },
+        "evalita_faq": {
+          "metric": "acc",
+          "value": 0.2647547797173732,
+          "stderr": 0.015768981338840325,
+          "chance": 0.24940399002493766
+        },
+        "multiblimp_ita": {
+          "metric": "acc",
+          "value": 0.7739246415471824,
+          "stderr": 0.007639415599259848,
+          "chance": 0.5002467489163054
+        },
+        "global_piqa_ita": {
+          "metric": "acc",
+          "value": 0.51,
+          "stderr": 0.05024183937956914,
+          "chance": 0.49966000000000005
+        },
+        "xcopa_it": {
+          "metric": "acc",
+          "value": 0.518,
+          "stderr": 0.022368565117387874,
+          "chance": 0.50063
+        },
+        "hellaswag_it": {
+          "metric": "acc_norm",
+          "value": 0.2923963885565104,
+          "stderr": 0.004744342291727351,
+          "chance": 0.24990068530403567
+        },
+        "arc_challenge_it": {
+          "metric": "acc_norm",
+          "value": 0.2155688622754491,
+          "stderr": 0.012032309809849618,
+          "chance": 0.25026005132591955
+        }
+      }
+    },
+    "pilot_lr_0.25": {
+      "checkpoint": "/kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models/pilot_lr_0.25_final_weights.pt",
+      "out_dir": "/kaggle/working/bench_it/pilot_lr_0.25",
+      "returncode": 0,
+      "seconds": 1440.2,
+      "status": "complete",
+      "checkpoint_sha256": "9e3e6493fd55ce38a307dc63a76b4f036f2dfa5ca46c4c06a37755b2878aae2c",
+      "scoring_seconds": 807.4,
+      "truncated_requests": 32,
+      "main": {
+        "evalita_te": {
+          "metric": "acc",
+          "value": 0.5108333333333334,
+          "stderr": 0.00807143493753371,
+          "chance": 0.50015
+        },
+        "evalita_sa": {
+          "metric": "f1",
+          "value": 0.32232524708087856,
+          "stderr": 0.004293867292852317,
+          "chance": 0.4670412474135827
+        },
+        "evalita_wic": {
+          "metric": "f1",
+          "value": 0.4232252343584933,
+          "stderr": 0.013502905704465046,
+          "chance": 0.49905469697981214
+        },
+        "evalita_hs": {
+          "metric": "f1",
+          "value": 0.5420226824874671,
+          "stderr": 0.010633177139060175,
+          "chance": 0.4765909176262669
+        },
+        "evalita_at": {
+          "metric": "acc",
+          "value": 0.18699999999999997,
+          "stderr": 0.011945561830548089,
+          "chance": 0.199986
+        },
+        "evalita_faq": {
+          "metric": "acc",
+          "value": 0.26724854530340814,
+          "stderr": 0.015554394135711094,
+          "chance": 0.24940399002493766
+        },
+        "multiblimp_ita": {
+          "metric": "acc",
+          "value": 0.7299099699899967,
+          "stderr": 0.008109108479149687,
+          "chance": 0.5002467489163054
+        },
+        "global_piqa_ita": {
+          "metric": "acc",
+          "value": 0.46,
+          "stderr": 0.05009082659620331,
+          "chance": 0.49966000000000005
+        },
+        "xcopa_it": {
+          "metric": "acc",
+          "value": 0.514,
+          "stderr": 0.022374298166353144,
+          "chance": 0.50063
+        },
+        "hellaswag_it": {
+          "metric": "acc_norm",
+          "value": 0.2944631785053845,
+          "stderr": 0.0047541221064268694,
+          "chance": 0.24990068530403567
+        },
+        "arc_challenge_it": {
+          "metric": "acc_norm",
+          "value": 0.23011120615911035,
+          "stderr": 0.01231576694920714,
+          "chance": 0.25026005132591955
+        }
+      }
+    }
+  },
+  "note": "Italian benchmark check run on Kaggle T4 (fp16, sdpa); development numbers; no decision depends on them",
+  "code_version": "commit ed06977ca6b1cbd188e6164cdf027956c26b63d5\ntag kaggle-code-v10\nuploaded_utc 2026-12-10T00:51:15Z\nmessage Fingerprint rounds decimals; MultiBLiMP re-pinned (bench_it_check v3)\nexcluded templates/PROPOSAL.md (personal data)\n",
+  "code_source": "/kaggle/input/datasets/francescopuliti/miniple-trackf-code",
+  "pilot_models": "/kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models",
+  "quick_50b": {
+    "checkpoint": "/tmp/miniple-challenge/baselines/50b/final_l3_mix.pt",
+    "out_dir": "/kaggle/working/bench_it/quick_50b",
+    "returncode": 0,
+    "seconds": 302.2,
+    "status": "quick check only (--limit): never reported",
+    "checkpoint_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+    "scoring_seconds": 21.0,
+    "truncated_requests": 0,
+    "main": {
+      "evalita_te": {
+        "metric": "acc",
+        "value": 0.44166666666666665,
+        "stderr": 0.03354495719242955,
+        "chance": 0.4925
+      },
+      "evalita_sa": {
+        "metric": "f1",
+        "value": 0.3783266836987345,
+        "stderr": 0.0380239727784166,
+        "chance": 0.4422654885477067
+      },
+      "evalita_wic": {
+        "metric": "f1",
+        "value": 0.39970695970695974,
+        "stderr": 0.0762680438708216,
+        "chance": 0.43518076771167097
+      },
+      "evalita_hs": {
+        "metric": "f1",
+        "value": 1.0,
+        "stderr": 0.0,
+        "chance": 0.6551963369203961
+      },
+      "evalita_at": {
+        "metric": "acc",
+        "value": 0.15833333333333335,
+        "stderr": 0.060759736380348574,
+        "chance": 0.20535000000000006
+      },
+      "evalita_faq": {
+        "metric": "acc",
+        "value": 0.46666666666666673,
+        "stderr": 0.0751479669662552,
+        "chance": 0.25265
+      },
+      "multiblimp_ita": {
+        "metric": "acc",
+        "value": 0.85,
+        "stderr": 0.08191780219091253,
+        "chance": 0.5043
+      },
+      "global_piqa_ita": {
+        "metric": "acc",
+        "value": 0.5,
+        "stderr": 0.11470786693528086,
+        "chance": 0.5004000000000001
+      },
+      "xcopa_it": {
+        "metric": "acc",
+        "value": 0.5,
+        "stderr": 0.11470786693528086,
+        "chance": 0.5003
+      },
+      "hellaswag_it": {
+        "metric": "acc_norm",
+        "value": 0.45,
+        "stderr": 0.11413288653790232,
+        "chance": 0.24960000000000002
+      },
+      "arc_challenge_it": {
+        "metric": "acc_norm",
+        "value": 0.3,
+        "stderr": 0.10513149660756935,
+        "chance": 0.24764999999999998
+      }
+    }
+  },
+  "finished_utc": "2026-12-10T02:38:07Z"
+}

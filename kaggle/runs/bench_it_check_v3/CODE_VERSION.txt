@@ -1,0 +1,5 @@
+commit ed06977ca6b1cbd188e6164cdf027956c26b63d5
+tag kaggle-code-v10
+uploaded_utc 2026-12-10T00:51:15Z
+message Fingerprint rounds decimals; MultiBLiMP re-pinned (bench_it_check v3)
+excluded templates/PROPOSAL.md (personal data)

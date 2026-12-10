@@ -1,0 +1,56 @@
+# Comparisons for env_3090_mac_check_v1. $S = session scratch folder (not kept); its record files are identified by sha256.
+# $S/kaggle_env/quick_50b/records.jsonl.gz sha256 5db21ca1d3e3ba5544cb3f1b75e7b3011889e6918b8aa026a2b9ca2b29dabb28 (= records_sha256 in ../bench_it_check_v3/preflight_quick_50b_kaggle_like_env_summary.json)
+# $S/kaggle_env/dry/out/records.jsonl.gz sha256 047bc84ad2042c3363b556327075e26f458a6b7670b50c4bcc2c0f69b3ec8913 (summary: ../bench_it_check_v2/diagnosis/dry_run_tiny_model_summary.json)
+# $S/env3090/dry/out/records.jsonl.gz sha256 17776a63df94d55b3b55d51b52c7c85fa1760c8b4239b2b61103a6ef647c97e5 (summary: dry_run_tiny_model_summary.json; records not kept, 5 MB)
+
+## Quick run on the 50B (--limit 20, CPU fp32): 3090-like env vs Kaggle-like env
+$ python -I compare.py quick_50b/records.jsonl.gz $S/kaggle_env/quick_50b/records.jsonl.gz
+questions 820 / 820; same (task, doc_id): True
+doc_hash differs in 0 questions
+prompt_hash differs in 0 questions
+gold differs in 0 questions
+length differs in 0 questions
+byte_length differs in 0 questions
+text differs in 0 questions
+log-likelihood |diff| over 2560 options: max 0, median 0, identical 2560
+pred differs in 0 questions
+pred_norm differs in 0 questions
+
+## Quick run on the 50B: 3090-like env (CPU fp32) vs Kaggle T4 (fp16, bench_it_check_v3)
+$ python -I compare.py quick_50b/records.jsonl.gz ../bench_it_check_v3/bench_it/quick_50b/records.jsonl.gz
+questions 820 / 820; same (task, doc_id): True
+doc_hash differs in 0 questions
+prompt_hash differs in 0 questions
+gold differs in 0 questions
+length differs in 0 questions
+byte_length differs in 0 questions
+text differs in 0 questions
+log-likelihood |diff| over 2560 options: max 0.540405, median 0.0101357, identical 1
+pred differs in 0 questions
+pred_norm differs in 3 questions
+
+## Full dry run, tiny untrained model, all questions: 3090-like env vs Kaggle-like env
+$ python -I compare.py $S/env3090/dry/out/records.jsonl.gz $S/kaggle_env/dry/out/records.jsonl.gz
+questions 47345 / 47345; same (task, doc_id): True
+doc_hash differs in 16 questions (tasks ['multiblimp_ita'])
+prompt_hash differs in 0 questions
+gold differs in 0 questions
+length differs in 0 questions
+byte_length differs in 0 questions
+text differs in 0 questions
+log-likelihood |diff| over 153225 options: max 0, median 0, identical 153225
+pred differs in 0 questions
+pred_norm differs in 0 questions
+
+## Dry run summaries (metric values; timings skipped)
+$ python -I compare.py --json dry_run_tiny_model_summary.json ../bench_it_check_v2/diagnosis/dry_run_tiny_model_summary.json
+286 numbers compared (timings skipped); identical 286; largest |diff| 0 at truncated_requests; only in one file: []
+
+## Fingerprints (fresh download): 3090-like env vs Kaggle-like env vs Mac env
+41 tasks; equal to Kaggle-like env: True; equal to Mac env: True
+
+## Italian dev (64 windows) and English validation loss, 50B, CPU fp32: 3090-like vs Kaggle-like env
+19 numbers compared (timings skipped); identical 19; largest |diff| 0 at training_tokens; only in one file: []
+
+## English benchmarks, 50B, --limit 20, CPU fp32: 3090-like vs Kaggle-like env
+24 numbers compared (timings skipped); identical 24; largest |diff| 0 at truncated_requests; only in one file: []

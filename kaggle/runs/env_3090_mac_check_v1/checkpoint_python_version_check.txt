@@ -1,0 +1,10 @@
+$ venv_3090: python checkpoint_python_version_check.py <50B final_l3_mix.pt> <pilot_lr_1_final_weights.pt>
+Python 3.12.16, torch 2.8.0
+final_l3_mix.pt: opens; step 305174; pathlib objects inside: [('.args.data_dir', 'PosixPath'), ('.args.out_dir', 'PosixPath'), ('.args.resume', 'PosixPath')]
+pilot_lr_1_final_weights.pt: FAILS: ModuleNotFoundError: No module named 'pathlib._local'; 'pathlib' is not a package
+
+$ venv_kaggle: python checkpoint_python_version_check.py <50B final_l3_mix.pt> <pilot_lr_1_final_weights.pt>
+Python 3.13.18, torch 2.11.0
+final_l3_mix.pt: opens; step 305174; pathlib objects inside: [('.args.data_dir', 'PosixPath'), ('.args.out_dir', 'PosixPath'), ('.args.resume', 'PosixPath')]
+pilot_lr_1_final_weights.pt: opens; step 182; pathlib objects inside: [('.args.italian_dir', 'PosixPath'), ('.args.english_dir', 'PosixPath'), ('.args.english_manifest', 'PosixPath'), ('.args.out_dir', 'PosixPath'), ('.args.init_checkpoint', 'PosixPath')]
+

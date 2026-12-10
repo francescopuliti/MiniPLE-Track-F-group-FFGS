@@ -1,0 +1,48 @@
+Package versions: 3090-like environment on the Mac (pip_freeze.txt, Python 3.12.16) vs Kaggle-like environment
+(../bench_it_check_v2/diagnosis/kaggle_like_env_pip_freeze.txt, Python 3.13.18, = Kaggle's versions except the torch build).
+Only the course installer pins torch 2.8.0, datasets 5.0.1, einops 0.8.2, liger-kernel 0.8.4 and lm_eval (commit);
+every other version is whatever pip resolved on 10 December 2026.
+
+package                      3090-like (Mac)            kaggle-like
+absl-py                      2.5.1                      2.0.0
+anyio                        4.16.0                     4.15.1
+certifi                      2026.11.20                 2026.10.23
+chardet                      6.0.0.post1                5.2.0
+charset-normalizer           3.5.3                      3.4.9
+click                        8.5.1                      8.5.0
+cloudpickle                  3.1.3                      3.1.2
+defusedxml                   0.7.1                      -
+einops                       0.8.2                      -
+filelock                     4.4.2                      4.2.4
+fonttools                    4.69.1                     4.67.0
+fsspec                       2026.6.0                   2025.12.0
+hf-xet                       1.8.2                      1.7.0
+httpx                        0.29.0                     0.28.1
+idna                         3.21                       3.20
+liger-kernel                 0.8.4                      -
+lxml                         6.2.1                      6.1.3
+matplotlib                   3.11.2                     3.10.0
+more-itertools               11.2.1                     10.8.0
+multidict                    7.2.1                      7.2.0
+narwhals                     2.31.0                     -
+ninja                        1.13.2                     -
+nltk                         3.10.4                     3.9.1
+numpy                        2.5.5                      2.1.3
+packaging                    26.4                       26.3
+pandas                       3.1.2                      2.3.3
+psutil                       7.2.2                      -
+pyarrow                      26.0.1                     23.0.1
+pytz                         2026.6                     2025.2
+pyyaml                       6.0.4                      6.0.3
+regex                        2026.12.10                 2025.11.3
+scikit-learn                 1.10.0                     1.6.1
+scipy                        1.18.1                     1.16.3
+setuptools                   84.2.1                     81.0.0
+tabulate                     0.10.0                     0.9.0
+threadpoolctl                3.8.0                      3.7.0
+torch                        2.8.0                      2.11.0
+tqdm                         4.70.1                     4.67.3
+tzdata                       2026.6                     2026.5
+xxhash                       4.1.0                      4.0.2
+
+same version: 45; different or only in one: 40

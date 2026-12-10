@@ -41,6 +41,7 @@ From the pilot onwards, every launch also gets a tag `run/<folder name>`. The ta
 | [bench_it_check_v1](bench_it_check_v1/RUN.md) | 2026-12-09 | T4 | `run/bench_it_check_v1` = `kaggle-code-v8` | bench-it-check v1 | 6 min | Failed (a test read `PROPOSAL.md`, not uploaded to Kaggle) | bench_it check v1 (Kaggle T4) |
 | [bench_it_check_v2](bench_it_check_v2/RUN.md) | 2026-12-10 | T4 | `run/bench_it_check_v2` = `kaggle-code-v9` | bench-it-check v2 | 8 min | Failed (MultiBLiMP fingerprint: Kaggle's pandas 2 vs the Mac's pandas 3) | bench_it check v2 (Kaggle T4) |
 | [bench_it_check_v3](bench_it_check_v3/RUN.md) | 2026-12-10 | T4 | `run/bench_it_check_v3` = `kaggle-code-v10` | bench-it-check v3 | 1 h 46 min | Completed (4 models; about 24 min each; MultiBLiMP separates the models, most other tasks at chance) | bench_it check v3 (Kaggle T4) |
+| [env_3090_mac_check_v1](env_3090_mac_check_v1/RUN.md) | 2026-12-10 | Mac CPU | `run/env_3090_mac_check_v1` (code `2b585a6`) | — | 24 min | Done (3090 installer environment on the Mac: tests, fingerprints, quick and dry runs, losses identical to the Kaggle-like env; pilot checkpoints from Python 3.13 do not open on 3.12) | 3090 environment Mac check |
 
 Times are from the notebook's own start and end. The Kaggle queue is not included.
 

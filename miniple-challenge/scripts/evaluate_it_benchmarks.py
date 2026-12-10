@@ -79,6 +79,9 @@ BENCHMARKS = (
 )
 # sha256 of the questions of each task as loaded at the pinned revision (see content_fingerprint), computed
 # on 10 December 2026 with --fingerprints-only from a fresh download; the download of 7 December gave the same.
+# Re-pinned the same day after bench_it_check_v2, when decimals began to be rounded: only multiblimp_ita changed.
+# All 41 values were checked in two environments: the Mac (Python 3.12, pandas 3.1.2) and a copy of Kaggle's
+# (Python 3.13, the 79 packages at the versions of Kaggle's pip_freeze, pandas 2.3.3).
 FINGERPRINTS: dict[str, str | None] = {
     "evalita-mp_te_prompt-1": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
     "evalita-mp_te_prompt-2": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
@@ -116,7 +119,7 @@ FINGERPRINTS: dict[str, str | None] = {
     "evalita-mp_faq_prompt-4": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
     "evalita-mp_faq_prompt-5": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
     "evalita-mp_faq_prompt-6": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe",
-    "multiblimp_ita": "9c7118b77af0856a790a9d32d7d852f422342887cbb19614ce8fa1171a81d0b9",
+    "multiblimp_ita": "01f3f62d7919e6402d6b18f81822690eed3b568cf25fe947693ab2da27524253",
     "global_piqa_nonparallel_cloze_ita_latn": "9e45676340e98155a23124bb45f990b0781a62058beae43717d20f07c88a1370",
     "xcopa_it": "3c3878d72799a8fdd02afc21e08923b9c05e3f42e4a8a778422d1e79910d274e",
     "hellaswag_it": "3fa30b688608e9c8f8d8f239899f21422dd63b25e647ff4bcb550b7e080d708c",
@@ -160,11 +163,32 @@ def build_tasks(configs, manager):
     return {c["task"]: tasks[c["task"]] for c in configs}
 
 
+FINGERPRINT_DIGITS = 12   # significant digits kept for decimal numbers in the fingerprint
+
+
+def _rounded(value):
+    """The value with every decimal number rounded to FINGERPRINT_DIGITS significant digits.
+
+    Different pandas versions can read the same decimal text of a .tsv/.csv file into numbers that differ in
+    the last binary digit (bench_it_check_v2: pandas 2.3.3 on Kaggle vs 3.1.2 on the Mac, 16 values of the
+    unused MultiBLiMP column `sample_weight`). Rounding ignores that, while any real change of content still
+    changes the fingerprint."""
+    if isinstance(value, dict):
+        return {key: _rounded(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_rounded(item) for item in value]
+    if isinstance(value, (float, np.floating)):
+        return float(f"{float(value):.{FINGERPRINT_DIGITS}g}")
+    return value
+
+
 def content_fingerprint(docs):
-    """sha256 over the questions in order (each as canonical JSON); any change of content or order changes it."""
+    """sha256 over the questions in order (each as canonical JSON, decimals rounded to FINGERPRINT_DIGITS
+    significant digits); any change of content or order changes it."""
     digest = hashlib.sha256()
     for doc in docs:
-        digest.update(json.dumps(doc, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8") + b"\n")
+        digest.update(json.dumps(_rounded(doc), sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")
+                      + b"\n")
     return digest.hexdigest()
 
 

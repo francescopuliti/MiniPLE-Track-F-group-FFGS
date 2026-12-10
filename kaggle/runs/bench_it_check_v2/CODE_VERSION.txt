@@ -1,0 +1,5 @@
+commit 69322ec7b736a493a1eef5793b19e9b876579f08
+tag kaggle-code-v9
+uploaded_utc 2026-12-10T00:13:40Z
+message Evaluator test skips the PROPOSAL comparison when the file is absent (bench_it_check v2)
+excluded templates/PROPOSAL.md (personal data)

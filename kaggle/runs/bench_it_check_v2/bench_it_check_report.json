@@ -1,0 +1,82 @@
+{
+  "started_utc": "2026-12-10T00:15:32Z",
+  "steps": [
+    {
+      "cmd": "nvidia-smi -L | tee /kaggle/working/gpu_uuid.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "nvidia-smi -q > /kaggle/working/nvidia_smi_q.txt; nvidia-smi",
+      "returncode": 0,
+      "seconds": 0.7
+    },
+    {
+      "cmd": "(lscpu; echo; free -h; echo; df -h /tmp /kaggle/working) > /kaggle/working/machine.txt; cat /kaggle/working/machine.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "grep -v -E '^torch' requirements.txt > /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 0.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r /tmp/requirements_no_torch.txt",
+      "returncode": 0,
+      "seconds": 5.2
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip install -q -r requirements-eval.txt",
+      "returncode": 0,
+      "seconds": 35.7
+    },
+    {
+      "cmd": "/usr/bin/python3 -m pip freeze > /kaggle/working/pip_freeze.txt",
+      "returncode": 0,
+      "seconds": 1.0
+    },
+    {
+      "cmd": "/usr/bin/python3 -c \"import torch; assert torch.cuda.is_available(), 'no CUDA GPU'; print('GPU:', torch.cuda.get_device_name(0), torch.__version__, torch.version.cuda)\" | tee /kaggle/working/torch_version.txt",
+      "returncode": 0,
+      "seconds": 10.9
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_evaluate_it_benchmarks.py -v",
+      "returncode": 0,
+      "seconds": 200.3
+    },
+    {
+      "cmd": "/usr/bin/python3 -m unittest discover -s tests -p test_evaluate.py -v",
+      "returncode": 0,
+      "seconds": 7.7
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/download_checkpoints.py --checkpoint 50b",
+      "returncode": 0,
+      "seconds": 46.3
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/verify_artifacts.py --checkpoints 50b",
+      "returncode": 0,
+      "seconds": 3.8
+    },
+    {
+      "cmd": "/usr/bin/python3 scripts/evaluate_it_benchmarks.py --checkpoint /tmp/miniple-challenge/baselines/50b/final_l3_mix.pt --out-dir /kaggle/working/bench_it/quick_50b --dtype fp16 --attn sdpa --batch-size 16 --limit 20",
+      "returncode": 1,
+      "seconds": 63.9
+    }
+  ],
+  "models": {},
+  "note": "Italian benchmark check run on Kaggle T4 (fp16, sdpa); development numbers; no decision depends on them",
+  "code_version": "commit 69322ec7b736a493a1eef5793b19e9b876579f08\ntag kaggle-code-v9\nuploaded_utc 2026-12-10T00:13:40Z\nmessage Evaluator test skips the PROPOSAL comparison when the file is absent (bench_it_check v2)\nexcluded templates/PROPOSAL.md (personal data)\n",
+  "code_source": "/kaggle/input/datasets/francescopuliti/miniple-trackf-code",
+  "pilot_models": "/kaggle/input/notebooks/francescopuliti/miniple-track-f-pilot-lr/models",
+  "quick_50b": {
+    "checkpoint": "/tmp/miniple-challenge/baselines/50b/final_l3_mix.pt",
+    "out_dir": "/kaggle/working/bench_it/quick_50b",
+    "returncode": 1,
+    "seconds": 63.9,
+    "status": "failed"
+  }
+}

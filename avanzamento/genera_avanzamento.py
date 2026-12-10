@@ -664,8 +664,21 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "(<i>templates/PROPOSAL.md</i>), che non carichiamo su Kaggle perché contiene nomi e matricole. "
         "Corretto il test: quel confronto ora si fa solo dove la proposta c'è (sul Mac). Provati tutti i test "
         "anche su una copia del codice identica a quella di Kaggle. Scheda: <i>kaggle/runs/bench_it_check_v1/</i>.", note),
-      P("Prossimi passi: caricare il codice corretto su Kaggle e rifare la prova completa (v2) con il 50B e i 3 "
-        "modelli del pilota.", note),
+      P("<b>Seconda prova su Kaggle fallita (10 dicembre).</b> I test sono passati, ma il controllo delle domande ha "
+        "fermato la prova breve sul 50B dopo circa 8 minuti, prima di dare qualsiasi voto. Solo per MultiBLiMP "
+        "l'impronta era diversa. Il motivo: Kaggle ha pandas 2, il Mac pandas 3, e le due versioni leggono 16 numeri "
+        "di una colonna che non usiamo con un'ultima cifra diversa. Le frasi sono identiche. Ora l'impronta "
+        "arrotonda i decimali a 12 cifre. Scheda: <i>kaggle/runs/bench_it_check_v2/</i>.", note),
+      P("<b>Una copia dell'ambiente di Kaggle sul Mac (10 dicembre).</b> Per trovare questi problemi prima di usare "
+        "la GPU abbiamo rifatto sul Mac l'ambiente di Kaggle: Python 3.13 e gli stessi pacchetti alle stesse "
+        "versioni (79 su 79; solo torch è la versione senza GPU). Lì le 41 impronte coincidono con quelle del Mac, "
+        "tutti i test passano e la prova breve dà le stesse risposte della prova del 9 dicembre.", note),
+      P("Nella stessa copia abbiamo poi fatto girare tutte le 47.345 domande con un modello minuscolo non "
+        "addestrato (stesso vocabolario e stessa lunghezza massima del testo): finito senza errori in 5 minuti e "
+        "mezzo, tutti i voti ricalcolati coincidono con quelli di lm_eval. I voti di questo modello non contano: "
+        "serviva solo a provare ogni domanda.", note),
+      P("Prossimi passi: caricare il codice su Kaggle e rifare la prova (v3) con il 50B e i 3 modelli del "
+        "pilota.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -697,7 +710,12 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "Un test leggeva la proposta, che "
               "non carichiamo su Kaggle (nomi e matricole); sul Mac il file c'era e il test passava",
               "Il test salta quel confronto se il file manca. Lezione: provare i test anche sulla copia del codice "
-              "che va su Kaggle, prima di usare la GPU"]],
+              "che va su Kaggle, prima di usare la GPU"],
+             ["Seconda prova dei benchmark italiani su Kaggle fermata dal controllo delle domande (10 dicembre)",
+              "Kaggle ha pandas 2, il Mac pandas 3: 16 numeri di una colonna non usata di MultiBLiMP letti con "
+              "un'ultima cifra diversa, quindi impronta diversa anche se le domande erano identiche",
+              "L'impronta arrotonda i decimali a 12 cifre. Lezione: rifare sul Mac l'ambiente di Kaggle (stesse "
+              "versioni) e provare tutto lì prima di lanciare"]],
             [45, 62, 63])]),
       Spacer(1, 3),
       P("In tutti i casi le protezioni hanno funzionato: nessun numero è stato prodotto con codice non "
@@ -861,7 +879,11 @@ s += [P("Glossario", h1),
                  ["10 dicembre 2026", "Prima prova completa su Kaggle fermata dopo 6 minuti da un test che leggeva "
                                       "la proposta (non caricata su Kaggle). Test corretto e provato sul Mac anche "
                                       "sulla copia di Kaggle; prova registrata come fallita. Scheda "
-                                      "kaggle/runs/bench_it_check_v1/."]],
+                                      "kaggle/runs/bench_it_check_v1/."],
+                 ["10 dicembre 2026", "Seconda prova su Kaggle fermata dopo 8 minuti dal controllo delle domande "
+                                      "(MultiBLiMP: pandas 2 su Kaggle, pandas 3 sul Mac). Impronta corretta; "
+                                      "ambiente di Kaggle ricreato sul Mac e controlli ripetuti lì. Scheda "
+                                      "kaggle/runs/bench_it_check_v2/."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

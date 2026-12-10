@@ -34,8 +34,8 @@ PILOTS = {                      # kaggle/runs/pilot_lr_v1/models.sha256
 EVAL_ARGS = "--dtype fp16 --attn sdpa --batch-size 16"
 QUICK_LIMIT = 20
 EXPECTED_SHA256 = {            # Kaggle may mount a previous dataset version right after an upload
-    "scripts/evaluate_it_benchmarks.py": "e8aa7799e12c9b32531d0d4f33abd7332bf09df5ef197df60e11a79c37df0b53",
-    "tests/test_evaluate_it_benchmarks.py": "4bffe5245c3808c7a9757577183d9a678c05b8126008582dd6c709b6bc1cd063",
+    "scripts/evaluate_it_benchmarks.py": "df0affa15e74af2a09bd8f2e8c2cfe33cd8c2bc7406acef333ddb6b56fc5b8f1",
+    "tests/test_evaluate_it_benchmarks.py": "63edc0366a6677ff6a95e3fb8bde588f3e074eaeefb4b0a7390cd7ea1c4cd6b7",
     "scripts/evaluate.py": "b7598a137ffd17fa0b368a3b9caed542cfa411dd27d95788eb63b75eb4ffdc4f",
     "tests/test_evaluate.py": "a92ea43a4860a8dac1e2ebdb6a3f2b29f0f32e7ea74988534aa5439c3ad66425",
     "model.py": "dbe0d3eb8e4faf2f46c6856d6eee23de7264fd1b36421bc40aadaf40f664a03f",

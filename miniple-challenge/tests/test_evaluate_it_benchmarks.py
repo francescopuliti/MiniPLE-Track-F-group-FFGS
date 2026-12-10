@@ -135,6 +135,16 @@ class PieceTests(unittest.TestCase):
         self.assertNotEqual(f(docs), f(docs[::-1]))
         self.assertNotEqual(f(docs), f([{"q": "uno", "a": 1}, {"q": "due.", "a": 0}]))
 
+    def test_fingerprint_ignores_last_digit_noise_only(self):
+        f = self.M.content_fingerprint
+        # the same decimal text read by pandas 3.1.2 and 2.3.3 (MultiBLiMP sample_weight, bench_it_check_v2)
+        mac, kaggle = [{"w": 9.092501616849687e-08, "s": "x"}], [{"w": 9.092501616849688e-08, "s": "x"}]
+        self.assertEqual(f(mac), f(kaggle))
+        self.assertEqual(f([{"w": np.float32(0.5), "l": [0.1 + 0.2]}]), f([{"w": 0.5, "l": [0.3]}]))
+        self.assertNotEqual(f(mac), f([{"w": 9.0925016168e-08, "s": "x"}]))       # a real change, 11th digit
+        self.assertNotEqual(f(mac), f([{"w": 9.092501616849687e-08, "s": "y"}]))
+        self.assertNotEqual(f([{"a": 1}]), f([{"a": 1.5}]))
+
     def test_standard_errors_and_chance(self):
         M = self.M
         self.assertAlmostEqual(M.mean_stderr([1.0] * 50 + [0.0] * 50), 0.0502519, places=6)

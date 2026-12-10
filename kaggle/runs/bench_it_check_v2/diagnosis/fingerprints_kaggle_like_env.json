@@ -1,0 +1,207 @@
+{
+  "evalita-mp_te_prompt-1": {
+    "questions": 400,
+    "expected_questions": 400,
+    "fingerprint": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6"
+  },
+  "evalita-mp_te_prompt-2": {
+    "questions": 400,
+    "expected_questions": 400,
+    "fingerprint": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6"
+  },
+  "evalita-mp_te_prompt-3": {
+    "questions": 400,
+    "expected_questions": 400,
+    "fingerprint": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6"
+  },
+  "evalita-mp_te_prompt-4": {
+    "questions": 400,
+    "expected_questions": 400,
+    "fingerprint": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6"
+  },
+  "evalita-mp_te_prompt-5": {
+    "questions": 400,
+    "expected_questions": 400,
+    "fingerprint": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6"
+  },
+  "evalita-mp_te_prompt-6": {
+    "questions": 400,
+    "expected_questions": 400,
+    "fingerprint": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6"
+  },
+  "evalita-mp_sa_prompt-1": {
+    "questions": 2000,
+    "expected_questions": 2000,
+    "fingerprint": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e"
+  },
+  "evalita-mp_sa_prompt-2": {
+    "questions": 2000,
+    "expected_questions": 2000,
+    "fingerprint": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e"
+  },
+  "evalita-mp_sa_prompt-3": {
+    "questions": 2000,
+    "expected_questions": 2000,
+    "fingerprint": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e"
+  },
+  "evalita-mp_sa_prompt-4": {
+    "questions": 2000,
+    "expected_questions": 2000,
+    "fingerprint": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e"
+  },
+  "evalita-mp_sa_prompt-5": {
+    "questions": 2000,
+    "expected_questions": 2000,
+    "fingerprint": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e"
+  },
+  "evalita-mp_sa_prompt-6": {
+    "questions": 2000,
+    "expected_questions": 2000,
+    "fingerprint": "2f86b35e87587119e30a561643d0a0aab54bb278badfe04c4993db650ba7159e"
+  },
+  "evalita-mp_wic_prompt-1": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9"
+  },
+  "evalita-mp_wic_prompt-2": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9"
+  },
+  "evalita-mp_wic_prompt-3": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9"
+  },
+  "evalita-mp_wic_prompt-4": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9"
+  },
+  "evalita-mp_wic_prompt-5": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9"
+  },
+  "evalita-mp_wic_prompt-6": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "4f25218b9ccdf22a634c2852a5ec08e43a8fe46313655c144b1e3e915e1532d9"
+  },
+  "evalita-mp_hs_prompt-1": {
+    "questions": 1763,
+    "expected_questions": 1763,
+    "fingerprint": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30"
+  },
+  "evalita-mp_hs_prompt-2": {
+    "questions": 1763,
+    "expected_questions": 1763,
+    "fingerprint": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30"
+  },
+  "evalita-mp_hs_prompt-3": {
+    "questions": 1763,
+    "expected_questions": 1763,
+    "fingerprint": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30"
+  },
+  "evalita-mp_hs_prompt-4": {
+    "questions": 1763,
+    "expected_questions": 1763,
+    "fingerprint": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30"
+  },
+  "evalita-mp_hs_prompt-5": {
+    "questions": 1763,
+    "expected_questions": 1763,
+    "fingerprint": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30"
+  },
+  "evalita-mp_hs_prompt-6": {
+    "questions": 1763,
+    "expected_questions": 1763,
+    "fingerprint": "f14221bf765c91e08ceef42c4b4039904fddc258b147292446aea2642bf9dc30"
+  },
+  "evalita-mp_at_prompt-1": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462"
+  },
+  "evalita-mp_at_prompt-2": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462"
+  },
+  "evalita-mp_at_prompt-3": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462"
+  },
+  "evalita-mp_at_prompt-4": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462"
+  },
+  "evalita-mp_at_prompt-5": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462"
+  },
+  "evalita-mp_at_prompt-6": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "d5aae5b27745712f06aab22f0584cde9005745b3b120e6447e9d52825fdd8462"
+  },
+  "evalita-mp_faq_prompt-1": {
+    "questions": 401,
+    "expected_questions": 401,
+    "fingerprint": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe"
+  },
+  "evalita-mp_faq_prompt-2": {
+    "questions": 401,
+    "expected_questions": 401,
+    "fingerprint": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe"
+  },
+  "evalita-mp_faq_prompt-3": {
+    "questions": 401,
+    "expected_questions": 401,
+    "fingerprint": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe"
+  },
+  "evalita-mp_faq_prompt-4": {
+    "questions": 401,
+    "expected_questions": 401,
+    "fingerprint": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe"
+  },
+  "evalita-mp_faq_prompt-5": {
+    "questions": 401,
+    "expected_questions": 401,
+    "fingerprint": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe"
+  },
+  "evalita-mp_faq_prompt-6": {
+    "questions": 401,
+    "expected_questions": 401,
+    "fingerprint": "02a66332a0c85c43b68c1e5922b6adaae51b0fc6f6ec3ca28daced593429edfe"
+  },
+  "multiblimp_ita": {
+    "questions": 2999,
+    "expected_questions": 2999,
+    "fingerprint": "01f3f62d7919e6402d6b18f81822690eed3b568cf25fe947693ab2da27524253"
+  },
+  "global_piqa_nonparallel_cloze_ita_latn": {
+    "questions": 100,
+    "expected_questions": 100,
+    "fingerprint": "9e45676340e98155a23124bb45f990b0781a62058beae43717d20f07c88a1370"
+  },
+  "xcopa_it": {
+    "questions": 500,
+    "expected_questions": 500,
+    "fingerprint": "3c3878d72799a8fdd02afc21e08923b9c05e3f42e4a8a778422d1e79910d274e"
+  },
+  "hellaswag_it": {
+    "questions": 9193,
+    "expected_questions": 9193,
+    "fingerprint": "3fa30b688608e9c8f8d8f239899f21422dd63b25e647ff4bcb550b7e080d708c"
+  },
+  "arc_it": {
+    "questions": 1169,
+    "expected_questions": 1169,
+    "fingerprint": "b6286236ed2ece9e2b4c65190f22b3a77f70b605b49c26cd77002bedf2b6cb49"
+  }
+}

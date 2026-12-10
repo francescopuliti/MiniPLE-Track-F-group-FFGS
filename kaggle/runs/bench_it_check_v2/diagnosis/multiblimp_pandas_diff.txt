@@ -1,0 +1,21 @@
+MultiBLiMP ita (jumelet/multiblimp @ de923efa, ita/data.tsv) loaded with datasets 5.0.1 'csv' sep=\t
+pandas 3.1.2 / pyarrow 26.0.1 (Mac, Python 3.12) vs pandas 2.3.3 / pyarrow 23.0.1 (as on Kaggle)
+old fingerprint (raw floats): pandas 3 = 9c7118b7... (pinned), pandas 2 = 6acf3e12...
+rows: 2999 vs 2999
+row 127 field sample_weight: pandas3 9.092501616849687e-08  pandas2 9.092501616849688e-08
+row 153 field sample_weight: pandas3 2.3236393020838086e-07  pandas2 2.323639302083809e-07
+row 175 field sample_weight: pandas3 2.3236393020838086e-07  pandas2 2.323639302083809e-07
+row 379 field sample_weight: pandas3 8.719498952241479e-08  pandas2 8.71949895224148e-08
+row 428 field sample_weight: pandas3 2.6008559368500774e-06  pandas2 2.600855936850078e-06
+row 455 field sample_weight: pandas3 2.6008559368500774e-06  pandas2 2.600855936850078e-06
+row 459 field sample_weight: pandas3 2.6008559368500774e-06  pandas2 2.600855936850078e-06
+row 472 field sample_weight: pandas3 2.6008559368500774e-06  pandas2 2.600855936850078e-06
+row 478 field sample_weight: pandas3 2.6008559368500774e-06  pandas2 2.600855936850078e-06
+row 496 field sample_weight: pandas3 5.629558304870298e-08  pandas2 5.6295583048702984e-08
+row 1088 field sample_weight: pandas3 2.5366871109443518e-06  pandas2 2.536687110944352e-06
+row 1119 field sample_weight: pandas3 4.5050454156115533e-07  pandas2 4.505045415611554e-07
+row 1977 field sample_weight: pandas3 2.1387996517356518e-06  pandas2 2.138799651735652e-06
+row 1980 field sample_weight: pandas3 2.1387996517356518e-06  pandas2 2.138799651735652e-06
+row 1984 field sample_weight: pandas3 2.1387996517356518e-06  pandas2 2.138799651735652e-06
+row 1994 field sample_weight: pandas3 2.1387996517356518e-06  pandas2 2.138799651735652e-06
+differing values: 16; rows where sen or wrong_sen differ: 0

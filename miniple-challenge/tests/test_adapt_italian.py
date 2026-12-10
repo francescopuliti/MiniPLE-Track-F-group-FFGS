@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
 
 import numpy as np
 import torch
@@ -308,6 +309,21 @@ class AdaptItalianTests(unittest.TestCase):
                                       start=["--branch-from", str(main_run / "stable_000012.pt")]))
         with self.assertRaisesRegex(ValueError, "constant-LR phase"):
             self.run_script(self.argv(self.root / "b3", 10, start=["--branch-from", str(main_run / "final.pt")]))
+
+    def test_checkpoints_open_with_any_python_version(self):
+        # A pickled pathlib object names a module that depends on the Python version (3.13: pathlib._local,
+        # absent in 3.12), so the saved settings must hold paths as text (kaggle/runs/env_3090_mac_check_v1).
+        out = self.root / "paths"
+        self.run_script(self.argv(out, 4, save_interval=2))
+        for name in ("latest.pt", "final.pt"):
+            with self.subTest(checkpoint=name), zipfile.ZipFile(out / name) as archive:
+                pickled = b"".join(archive.read(n) for n in archive.namelist() if n.endswith("data.pkl"))
+                self.assertFalse(b"pathlib" in pickled, "a pathlib object is pickled in the checkpoint")
+                saved = torch.load(out / name, map_location="cpu", weights_only=False)["args"]
+                self.assertEqual(saved["out_dir"], str(out))
+                self.assertEqual(saved["init_checkpoint"], str(self.init))
+                self.assertEqual(saved["save_interval"], 2)  # other settings keep their type
+                self.assertIsNone(saved["resume"])
 
     def test_stopping_conditions(self):
         out = self.root / "english"

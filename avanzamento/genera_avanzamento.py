@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "10 dicembre 2026"
+AGGIORNATO = "11 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -712,10 +712,11 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "è 2,7963 (T4 2,7964, riferimento ufficiale 3090 2,7997). Scheda: <i>kaggle/runs/env_3090_mac_check_v1/</i>.", note),
       P("Due cose trovate. (1) I modelli salvati su Kaggle (Python 3.13) non si aprono con Python 3.12: dentro c'è "
         "il percorso delle cartelle, salvato in un formato che cambia con la versione di Python. Non blocca il piano "
-        "(sulla 3090 si parte dal 50B), ma conviene salvare i percorsi come testo. (2) L'installatore del corso fissa "
+        "(sulla 3090 si parte dal 50B); corretto l'11 dicembre: ora i percorsi si salvano come testo, e un "
+        "checkpoint salvato con Python 3.13 si apre e si riprende con 3.12. (2) L'installatore del corso fissa "
         "solo alcuni pacchetti: gli altri prenderebbero l'ultima versione del giorno del noleggio.", note),
       P("Prossimi passi, prima della 3090 (Vast.ai), uno alla volta con il via del gruppo: script di lancio che "
-        "registra tutto, versioni dei pacchetti fissate, percorsi salvati come testo nei checkpoint, procedura per "
+        "registra tutto, versioni dei pacchetti fissate, procedura per "
         "Vast.ai (niente credenziali né dati personali sulla macchina), prova breve sulla 3090 prima di A e B.", note),
       Spacer(1, 6)]
 
@@ -757,7 +758,7 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
              ["I modelli del pilota non si aprono con Python 3.12 (trovato sul Mac il 10 dicembre, prima della 3090)",
               "Nel checkpoint ci sono i percorsi delle cartelle, salvati in un formato che dipende dalla versione di "
               "Python (Kaggle 3.13, 3090 3.12)",
-              "Non blocca il piano: sulla 3090 si parte dal 50B. Proposto: salvare i percorsi come testo. Lezione: "
+              "Corretto l'11 dicembre: i percorsi si salvano come testo (test nuovo). Lezione: "
               "ricreare sul Mac anche l'ambiente della 3090 prima di noleggiarla"]],
             [45, 62, 63])]),
       Spacer(1, 3),
@@ -777,7 +778,7 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
              ["<i>scripts/evaluate.py</i>", "modificato", "opzioni <i>--attn</i> e <i>--dtype</i> per i benchmark "
               "su qualsiasi scheda; default invariati", "5 test"],
              ["<i>adapt_italian.py</i>", "nuovo", "fa ripartire il 50B sull'italiano con la quota di inglese "
-              "scelta (decisioni 1–5 del passo 3)", "10 test"],
+              "scelta (decisioni 1–5 del passo 3)", "11 test"],
              ["<i>docs/SETUP.md</i>", "modificato", "due righe che spiegano le nuove opzioni", "—"],
              ["<i>templates/PROPOSAL.md</i>", "compilato", "la proposta dell'esperimento per il professore", "—"]],
             [50, 26, 70, 24]),
@@ -934,7 +935,10 @@ s += [P("Glossario", h1),
                  ["10 dicembre 2026", "Ambiente della RTX 3090 ricreato sul Mac (Python 3.12, torch 2.8): test, "
                                       "impronte, prove dei benchmark e loss identici all'ambiente di Kaggle. Trovati "
                                       "due punti da sistemare prima del noleggio (modelli di Kaggle non apribili con "
-                                      "Python 3.12; pacchetti non fissati). Scheda kaggle/runs/env_3090_mac_check_v1/."]],
+                                      "Python 3.12; pacchetti non fissati). Scheda kaggle/runs/env_3090_mac_check_v1/."],
+                 ["11 dicembre 2026", "Scelta Vast.ai per la 3090 (proposta aggiornata). Corretto adapt_italian.py: "
+                                      "i percorsi nei checkpoint si salvano come testo, così si aprono con ogni "
+                                      "versione di Python (test nuovo; ripresa da 3.13 a 3.12 provata)."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

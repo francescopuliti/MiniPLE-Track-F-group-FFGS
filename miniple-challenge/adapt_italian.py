@@ -435,7 +435,13 @@ def run(args) -> dict:
 
     def checkpoint(name: str, step_index: int) -> Path:
         path = args.out_dir / name
-        save_checkpoint(path, raw_model, optimizer, step_index, mixture.state_dict(), args, schedule, scaler)
+        # Paths are saved as text, as train.py does in its log. A pickled pathlib object names a module that
+        # depends on the Python version (3.13 writes pathlib._local, which 3.12 lacks), so a checkpoint saved
+        # on Kaggle would not open on the RTX 3090 (kaggle/runs/env_3090_mac_check_v1). Resume and branch
+        # check the saved schedule, not these settings.
+        saved_args = argparse.Namespace(**{key: str(value) if isinstance(value, Path) else value
+                                           for key, value in vars(args).items()})
+        save_checkpoint(path, raw_model, optimizer, step_index, mixture.state_dict(), saved_args, schedule, scaler)
         log_metrics(args.out_dir, "checkpoint", step=step_index + 1, path=str(path),
                     tokens=(step_index + 1) * tokens_per_update)
         return path

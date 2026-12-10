@@ -54,7 +54,7 @@
     - Full-vocabulary softmax throughout (no sampled softmax).
 - GPU model/allocation, estimated per-run and total GPU-hours:
   - No GPU budget was announced, so the team declares its own.
-  - Final runs: 1 × NVIDIA RTX 3090 24 GB (rented: Vast.ai or Runpod), BF16, FlashAttention.
+  - Final runs: 1 × NVIDIA RTX 3090 24 GB rented on Vast.ai (chosen 10 December 2026), BF16, FlashAttention. The software environment is the course installer's (`scripts/install.sh`: Python 3.12, PyTorch 2.8.0 with CUDA 12.8); it was rebuilt on the Mac and checked without a GPU before renting (`env_3090_mac_check_v1`).
   - Development runs: Kaggle Tesla T4 (fp16, sdpa). These are recorded separately and never mixed with final numbers. The instructor confirmed that development runs on a T4 are acceptable, provided the final results are run on an RTX 3090 (recorded 6 December 2026). A T4 with fp16 reproduced the 50B English validation CE within 0.0034 and all eight benchmark scores within 0.0033 (less than half a standard error).
   - Estimates for the RTX 3090, from the reference throughput with full softmax (about 75,000 tokens/s; the 3B reference took 10.6 h):
 
@@ -242,6 +242,7 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
   - `bench_it_check_v1`: a test read `templates/PROPOSAL.md`, which is not uploaded to Kaggle. That comparison now runs only where the file exists.
   - `bench_it_check_v2`: Kaggle's pandas (2.3.3, against 3.1.2 on the Mac) read 16 values of an unused MultiBLiMP column with a different last digit, so the fingerprint differed although the questions were identical. The fingerprint now rounds decimals to 12 significant digits, and MultiBLiMP's value was pinned again; the other 40 did not change.
   - Since then the checks also run in a copy of Kaggle's environment on the Mac (see "Checks before any GPU use"). The list, the metrics and the plan are unchanged.
+- 10 December: the RTX 3090 is rented on Vast.ai, chosen by the group, instead of "Vast.ai or Runpod". Before renting, the course installer's environment was rebuilt on the Mac and every check that needs no GPU was run there (`env_3090_mac_check_v1`).
 
 ## Experiment ledger
 

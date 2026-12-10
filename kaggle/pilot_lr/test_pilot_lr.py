@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -19,6 +20,13 @@ import torch
 import pilot_lr as P
 
 REPO = Path(__file__).resolve().parents[2] / "miniple-challenge"
+RAN_WITH = "run/pilot_lr_v1"   # git tag of the code the pilot ran with; later commits change adapt_italian.py
+
+
+def code_file(name):
+    """A file of miniple-challenge/ as it was at RAN_WITH, so the notebook's sha256 pins still match."""
+    return subprocess.run(["git", "show", f"{RAN_WITH}:miniple-challenge/{name}"], cwd=REPO,
+                          check=True, capture_output=True).stdout
 
 
 def run(scale, bpb, english=3.0, status="complete"):
@@ -68,7 +76,7 @@ class NotebookFlowTests(unittest.TestCase):
         code = self.tmp / "input/code"
         for name in P.EXPECTED_SHA256:                       # the real files, so the sha256 check passes
             (code / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(REPO / name, code / name)
+            (code / name).write_bytes(code_file(name))
         (code / "CODE_VERSION.txt").write_text("commit abc\ntag kaggle-code-v6\n")
         corpus = self.tmp / "input/data/fineweb2_ita_3b"
         corpus.mkdir(parents=True)

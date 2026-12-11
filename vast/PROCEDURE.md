@@ -154,6 +154,8 @@ caffeinate -i python3 vast/mac_sync.py pull --host HOST --port PORT --backup-dir
 
 The commands chain in one tmux session when nothing needs checking in between, for example `train A && branch A 0.5B && …`. The operator checks progress with `status` and reports to the group at agreed times.
 
+**Divergence check.** The PROPOSAL also stops a run whose training loss stays above its starting value after the warmup (62 updates). The launcher stops a run by itself only for a non-finite loss or gradients, so this check is the operator's. At every progress check after update 62, the operator compares the latest training losses in `runs/<run>/metrics.jsonl` with the first logged one (update 10). If they stay above it, the operator stops the run with Ctrl-C in its tmux session, reports to the group, and the group decides. The segment ends as `interrupted`, and the run is kept as it is.
+
 ## 7. Problems
 
 | Problem | What happens |
@@ -161,6 +163,7 @@ The commands chain in one tmux session when nothing needs checking in between, f
 | Installation reports different versions | Stop; the difference is discussed before anything else runs |
 | A preflight step fails | Stop; `sessions/<id>/preflight.json` names the step; fixed and recorded before a new preflight |
 | Training stops on its own (exit 3: loss or gradients not finite) | Stop; the run is kept as it is, and the group decides |
+| The training loss stays above its starting value after the warmup (divergence, PROPOSAL stopping condition) | The operator stops the run (see "Divergence check" in section 6); the run is kept as it is, and the group decides |
 | The connection drops | Nothing is lost: the work continues in tmux; reconnect and check `status` |
 | The process dies (out of memory, crash) | `train ARM` again resumes from the newest checkpoint; the segment is recorded as interrupted or failed |
 | The instance or host goes down | Rent a new instance (steps 1–4), then `push … --restore-run ARM --backup-dir BACKUP_DIR` and `train ARM`. It resumes from the last backed-up checkpoint (`latest.pt` every 1,000 updates, about 40 minutes of training). The replayed compute and the downtime are recorded. |

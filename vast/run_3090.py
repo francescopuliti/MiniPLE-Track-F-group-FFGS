@@ -933,13 +933,15 @@ def main(argv=None) -> int:
     sub.add_parser("preflight")
     p = sub.add_parser("train")
     p.add_argument("arm")
-    p.add_argument("--no-compile", action="store_true", help="for the session-1 comparison only")
+    p.add_argument("--no-compile", action="store_true",
+                   help="run without torch.compile (the course launcher compiles): a fallback only after a "
+                        "group decision, recorded in the segment; the tests use it on the CPU")
     p.add_argument("--restart-fresh", action="store_true",
                    help="move aside an attempt that has no checkpoint and start again")
     p = sub.add_parser("branch")
     p.add_argument("arm")
     p.add_argument("point")
-    p.add_argument("--no-compile", action="store_true")
+    p.add_argument("--no-compile", action="store_true", help="as for train")
     p = sub.add_parser("evaluate")
     p.add_argument("model")
     p.add_argument("--quick", action="store_true", help="few questions: pipeline check, never reported")

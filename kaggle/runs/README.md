@@ -44,6 +44,7 @@ From the pilot onwards, every launch also gets a tag `run/<folder name>`. The ta
 | [bench_it_check_v3](bench_it_check_v3/RUN.md) | 2026-12-10 | T4 | `run/bench_it_check_v3` = `kaggle-code-v10` | bench-it-check v3 | 1 h 46 min | Completed (4 models; about 24 min each; MultiBLiMP separates the models, most other tasks at chance) | bench_it check v3 (Kaggle T4) |
 | [env_3090_mac_check_v1](env_3090_mac_check_v1/RUN.md) | 2026-12-10 | Mac CPU | `run/env_3090_mac_check_v1` (code `2b585a6`) | — | 24 min | Done (3090 installer environment on the Mac: tests, fingerprints, quick and dry runs, losses identical to the Kaggle-like env; pilot checkpoints from Python 3.13 do not open on 3.12) | 3090 environment Mac check |
 | [tokenizer_stats_v1](tokenizer_stats_v1/RUN.md) | 2026-12-10 | Mac CPU | `run/tokenizer_stats_v1` (script in the folder) | — | 0.1 s | Done (0.369 tokens/character, 0.363 tokens/byte; 1.1% of FineWeb2 `ita_Latn` documents) | tokenizer statistics (Mac CPU) |
+| [constraints_mac_check_v1](constraints_mac_check_v1/RUN.md) | 2026-12-11 | Mac CPU | `run/constraints_mac_check_v1` (`vast/constraints_3090.txt`) | — | 10 min | Done (tested versions reproduced; all resolve for Linux with PyPI added for three torch dependencies) | package versions (Mac CPU) |
 
 Times are from the notebook's own start and end. The Kaggle queue is not included.
 

@@ -1,0 +1,29 @@
+test_constraints_agree_with_the_course_pins (test_run_3090.InstallTests.test_constraints_agree_with_the_course_pins) ... ok
+test_constraints_are_the_versions_tested_on_10_december (test_run_3090.InstallTests.test_constraints_are_the_versions_tested_on_10_december) ... ok
+test_install_uses_the_tested_versions_and_checks_them (test_run_3090.InstallTests.test_install_uses_the_tested_versions_and_checks_them) ... ok
+test_install_without_constraints_is_the_plain_course_installer (test_run_3090.InstallTests.test_install_without_constraints_is_the_plain_course_installer) ... ok
+test_version_check (test_run_3090.InstallTests.test_version_check) ... ok
+test_branch_equals_a_direct_shorter_run_and_records_lineage (test_run_3090.LauncherRunTests.test_branch_equals_a_direct_shorter_run_and_records_lineage) ... ok
+test_evaluations_follow_the_plan_and_never_overwrite (test_run_3090.LauncherRunTests.test_evaluations_follow_the_plan_and_never_overwrite) ... ok
+test_final_test_runs_once_after_the_dev_evaluations (test_run_3090.LauncherRunTests.test_final_test_runs_once_after_the_dev_evaluations) ... ok
+test_fresh_run_is_recorded_and_not_repeated (test_run_3090.LauncherRunTests.test_fresh_run_is_recorded_and_not_repeated) ... ok
+test_interrupted_run_resumes_to_the_same_weights (test_run_3090.LauncherRunTests.test_interrupted_run_resumes_to_the_same_weights) ... ok
+test_preflight_records_every_step_and_stops_at_the_first_failure (test_run_3090.LauncherRunTests.test_preflight_records_every_step_and_stops_at_the_first_failure) ... ok
+test_refusals (test_run_3090.LauncherRunTests.test_refusals) ... ok
+test_resume_after_the_launcher_itself_was_lost (test_run_3090.LauncherRunTests.test_resume_after_the_launcher_itself_was_lost) ... ok
+test_resume_uses_the_most_advanced_checkpoint (test_run_3090.LauncherRunTests.test_resume_uses_the_most_advanced_checkpoint) ... ok
+test_status_and_hashes (test_run_3090.LauncherRunTests.test_status_and_hashes) ... ok
+test_train_needs_a_preflight_on_this_gpu_with_this_code (test_run_3090.LauncherRunTests.test_train_needs_a_preflight_on_this_gpu_with_this_code) ... ok
+test_training_code_may_not_change_between_segments (test_run_3090.LauncherRunTests.test_training_code_may_not_change_between_segments) ... ok
+test_waits_while_another_process_uses_the_gpu (test_run_3090.LauncherRunTests.test_waits_while_another_process_uses_the_gpu) ... ok
+test_arms_match_the_proposal (test_run_3090.PlanTests.test_arms_match_the_proposal) ... ok
+test_common_settings_are_the_course_launcher_settings (test_run_3090.PlanTests.test_common_settings_are_the_course_launcher_settings) ... ok
+test_decay_rule_and_mixes_are_those_of_adapt_italian (test_run_3090.PlanTests.test_decay_rule_and_mixes_are_those_of_adapt_italian) ... ok
+test_evaluation_settings (test_run_3090.PlanTests.test_evaluation_settings) ... ok
+test_preflight_follows_the_setup_order (test_run_3090.PlanTests.test_preflight_follows_the_setup_order) ... ok
+test_proposal_text_states_the_same_plan (test_run_3090.PlanTests.test_proposal_text_states_the_same_plan) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 17.614s
+
+OK

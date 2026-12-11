@@ -1,0 +1,9 @@
++(eval):1> /tmp/work/py312/python/bin/python3.12 -m venv /tmp/work/constraints/venv_c
++(eval):2> /tmp/work/constraints/venv_c/bin/python -m pip install -q --upgrade pip
++(eval):3> /tmp/work/constraints/venv_c/bin/python -m pip install -q 'torch==2.8.0'
++(eval):4> /tmp/work/constraints/venv_c/bin/python -m pip install -q -r requirements.txt packaging ninja psutil 'einops==0.8.2'
++(eval):5> /tmp/work/constraints/venv_c/bin/python -m pip install -q --no-deps 'liger-kernel==0.8.4'
++(eval):6> /tmp/work/constraints/venv_c/bin/python -m pip install -q -r requirements-eval.txt
++(eval):6> echo 'exit 0'
+exit 0
++(eval):6> set +x

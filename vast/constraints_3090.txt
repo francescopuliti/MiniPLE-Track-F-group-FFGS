@@ -1,0 +1,104 @@
+# Package versions for the RTX 3090 (Vast.ai), used by `python3 vast/run_3090.py install` (its default).
+#
+# These are the versions of the environment that passed every check on 10 December 2026
+# (record kaggle/runs/env_3090_mac_check_v1, pip_freeze.txt, sha256 below). The launcher passes this file
+# as PIP_CONSTRAINT to every pip call of the course installer (scripts/install.sh) and of
+# requirements-eval.txt: pip still installs only what those ask for, but in exactly these versions.
+# It also lets pip look on PyPI during install.sh's torch step: the PyTorch index lacks three of these
+# versions (filelock, setuptools, MarkupSafe). After installing, it checks pip freeze against this file.
+#
+# Derived from pip_freeze.txt with these changes (see vast/test_run_3090.py):
+#   - lm_eval is left out: pip does not accept a git link as a constraint, and requirements-eval.txt
+#     already pins it to commit d6de81643928d653435c431bae19945d41d32520;
+#   - pip is added (pip freeze does not list it), because install.sh upgrades pip first;
+#   - torch==2.8.0 also matches the CUDA build 2.8.0+cu128 that install.sh takes from the PyTorch index.
+# Not listed, and fixed by install.sh or by torch itself on Linux: flash_attn (a pinned wheel URL),
+# triton and the nvidia-* CUDA libraries (exact dependencies of torch 2.8.0).
+#
+# Source: kaggle/runs/env_3090_mac_check_v1/pip_freeze.txt
+# sha256 2a821e1c0ca2649227587b078db0f37f3841a8793eaa3a43be9da846b048fc14
+pip==26.3.1
+absl-py==2.5.1
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.5
+aiosignal==1.4.0
+anyio==4.16.0
+attrs==26.1.0
+certifi==2026.11.20
+chardet==6.0.0.post1
+charset-normalizer==3.5.3
+click==8.5.1
+cloudpickle==3.1.3
+colorama==0.4.6
+contourpy==1.4.0
+cycler==0.12.1
+DataProperty==1.1.1
+datasets==5.0.1
+defusedxml==0.7.1
+dill==0.4.1
+einops==0.8.2
+evaluate==0.4.6
+filelock==4.4.2
+fonttools==4.69.1
+frozenlist==1.8.0
+fsspec==2026.6.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore==1.0.9
+httpx==0.29.0
+huggingface_hub==1.33.0
+idna==3.21
+Jinja2==3.1.6
+joblib==1.6.0
+kiwisolver==1.5.1
+liger_kernel==0.8.4
+lxml==6.2.1
+MarkupSafe==3.0.4
+matplotlib==3.11.2
+mbstrdecoder==1.1.5
+more-itertools==11.2.1
+mpmath==1.3.0
+multidict==7.2.1
+multiprocess==0.70.19
+narwhals==2.31.0
+networkx==3.7
+ninja==1.13.2
+nltk==3.10.4
+numpy==2.5.5
+packaging==26.4
+pandas==3.1.2
+pathvalidate==3.3.1
+pillow==13.0.0
+portalocker==4.4.2
+propcache==0.5.4
+psutil==7.2.2
+pyarrow==26.0.1
+pyparsing==3.3.3
+pytablewriter==1.2.1
+python-dateutil==2.9.0.post0
+pytz==2026.6
+PyYAML==6.0.4
+regex==2026.12.10
+requests==2.34.2
+rouge_score==0.1.2
+sacrebleu==2.6.0
+scikit-learn==1.10.0
+scipy==1.18.1
+setuptools==84.2.1
+six==1.17.0
+sqlitedict==2.1.0
+sympy==1.14.0
+tabledata==1.3.5
+tabulate==0.10.0
+tcolorpy==0.1.7
+threadpoolctl==3.8.0
+tokenizers==0.23.3
+torch==2.8.0
+tqdm==4.70.1
+typepy==1.3.5
+typing_extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.0
+word2number==1.1
+xxhash==4.1.0
+yarl==1.25.1

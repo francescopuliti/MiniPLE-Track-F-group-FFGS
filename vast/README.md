@@ -7,6 +7,7 @@ Two tools; the plan they follow is in `miniple-challenge/templates/PROPOSAL.md`,
 |---|---|---|
 | `run_3090.py` | the instance | install, preflight (SETUP order), training runs and resumes, branches, evaluations, records |
 | `mac_sync.py` | the Mac | push the committed code (without PROPOSAL.md) and the Italian corpus; pull results and check their hashes |
+| `constraints_3090.txt` | the instance | the package versions tested on the Mac (`kaggle/runs/constraints_mac_check_v1`), used by `install` |
 | `test_run_3090.py`, `test_mac_sync.py` | both | `python -m unittest discover -s vast -p "test_*.py"` from the Track F folder |
 
 ## Commands
@@ -21,7 +22,7 @@ python3 vast/mac_sync.py pull --host root@ADDRESS --port PORT --backup-dir STABL
 On the instance, in `/workspace/trackf`, inside tmux:
 
 ```bash
-python3 vast/run_3090.py install [--constraints FILE]
+python3 vast/run_3090.py install                # course installer, with the versions of constraints_3090.txt
 python3 vast/run_3090.py preflight
 python3 vast/run_3090.py train smoke            # then A, B, C1, C2, D
 python3 vast/run_3090.py branch A 1B            # 0.5B, 1B, 2B for A and B
@@ -29,6 +30,11 @@ python3 vast/run_3090.py evaluate A             # 50B, A, A_0.5B, ..., C1, C2, D
 python3 vast/run_3090.py final-test             # once, at the end: Italian test split on 50B, A, B
 python3 vast/run_3090.py status
 ```
+
+`install` runs `scripts/install.sh` and `requirements-eval.txt` unchanged, with `PIP_CONSTRAINT` set to
+`constraints_3090.txt` and PyPI added as an extra index (the PyTorch index that `install.sh` uses for torch
+lacks three of the tested versions of torch's dependencies). It then compares pip freeze with the file and
+stops if any version differs. `--no-constraints` runs the plain course installer.
 
 `train` resumes by itself from the newest checkpoint of the run, recording each segment
 (`runs/<run>/segments.jsonl`: start, end, downtime, replayed updates). Nothing is deleted or overwritten:

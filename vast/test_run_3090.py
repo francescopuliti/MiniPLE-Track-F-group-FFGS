@@ -125,6 +125,81 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(R.TEST_MODELS, ("50B", "A", "B"))
 
 
+class InstallTests(unittest.TestCase):
+    """vast/constraints_3090.txt holds the tested versions, and `install` uses it and checks the result."""
+    CONSTRAINTS = HERE / "constraints_3090.txt"
+
+    def test_constraints_are_the_versions_tested_on_10_december(self):
+        freeze = HERE.parent / "kaggle/runs/env_3090_mac_check_v1/pip_freeze.txt"
+        if not freeze.exists():     # run records are not copied to the instance
+            self.skipTest("run records are only on the Mac")
+        tested = R.read_pins(freeze)
+        pins = R.read_pins(self.CONSTRAINTS)
+        self.assertEqual(pins, {**tested, "pip": "26.3.1"})
+        self.assertIn(sha(freeze), self.CONSTRAINTS.read_text())
+        self.assertIn("lm_eval @ git+", freeze.read_text())    # left out: pip refuses links as constraints
+
+    def test_constraints_agree_with_the_course_pins(self):
+        text = self.CONSTRAINTS.read_text()
+        self.assertFalse([l for l in text.splitlines() if l.strip() and not l.startswith("#") and "==" not in l])
+        pins = R.read_pins(self.CONSTRAINTS)
+        install = (REPO / "scripts/install.sh").read_text()
+        found = re.findall(r"\b(torch|einops|liger-kernel)==([\w.]+)", install)
+        self.assertEqual(len(found), 3)
+        for name, version in found:
+            self.assertEqual(pins[R.package_key(name)], version, name)
+        self.assertEqual(pins["datasets"], re.search(r"datasets==([\w.]+)", (REPO / "requirements.txt").read_text()).group(1))
+
+    def test_version_check(self):
+        pins = {"torch": "2.8.0", "numpy": "2.5.5", "liger-kernel": "0.8.4"}
+        good = "torch==2.8.0+cu128\nnumpy==2.5.5\nliger_kernel==0.8.4\ntriton==3.4.0\nlm_eval @ git+https://x@d6de\n"
+        self.assertEqual(R.version_mismatches(good, pins), [])
+        self.assertEqual(R.version_mismatches(good.replace("numpy==2.5.5", "numpy==2.6.0"), pins),
+                         ["numpy 2.6.0 (tested 2.5.5)"])
+        self.assertEqual(R.version_mismatches("torch==2.9.0+cu128\n", pins), ["torch 2.9.0+cu128 (tested 2.8.0)"])
+
+    def run_install(self, freeze, *argv):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "vast").mkdir()
+        shutil.copy(self.CONSTRAINTS, root / "vast/constraints_3090.txt")
+        calls = []
+
+        def fake_run_logged(cmd, log, cwd, env=None, name="", **kw):
+            calls.append((name, dict(env or {})))
+            return {"name": name, "exit": 0}
+        out = io.StringIO()
+        with patch.object(R, "L", R.Layout(root)), patch.object(R.shutil, "which", lambda name: "/usr/bin/" + name), \
+                patch.object(R, "run_logged", fake_run_logged), patch.object(R, "capture", lambda cmd, **kw: (0, freeze)), \
+                contextlib.redirect_stdout(out):
+            code = R.main(["--root", str(root), "install", *argv])
+        log = R.read_jsonl(root / "install_logs/install_log.jsonl")
+        return root, code, calls, log, out.getvalue()
+
+    def test_install_uses_the_tested_versions_and_checks_them(self):
+        tested = "\n".join(f"{n}=={v}" for n, v in R.read_pins(self.CONSTRAINTS).items()).replace(
+            "torch==2.8.0", "torch==2.8.0+cu128")
+        root, code, calls, log, out = self.run_install(tested)
+        self.assertEqual(code, 0, out)
+        self.assertEqual([name for name, _ in calls], ["install_sh", "requirements_eval", "pip_freeze"])
+        for _, env in calls:
+            self.assertEqual(env["PIP_CONSTRAINT"], str((root / "vast/constraints_3090.txt").resolve()))
+            self.assertEqual(env["PIP_EXTRA_INDEX_URL"], "https://pypi.org/simple")
+        self.assertEqual(log[-1]["mismatches"], [])
+        # a version that is not the tested one stops the install
+        _, code, _, log, out = self.run_install(tested.replace("pandas==3.1.2", "pandas==2.3.3"))
+        self.assertEqual(code, 1)
+        self.assertIn("pandas 2.3.3 (tested 3.1.2)", out)
+        self.assertEqual(log[-1]["mismatches"], ["pandas 2.3.3 (tested 3.1.2)"])
+
+    def test_install_without_constraints_is_the_plain_course_installer(self):
+        _, code, calls, log, _ = self.run_install("pandas==2.3.3\n", "--no-constraints")
+        self.assertEqual(code, 0)
+        self.assertTrue(all(env == {} for _, env in calls))
+        self.assertEqual(log[-1]["pinned"], 0)
+
+
 @unittest.skipIf(torch is None, "needs torch")
 class LauncherRunTests(unittest.TestCase):
     """Real tiny runs through the launcher; GPU queries and the environment record are stand-ins."""

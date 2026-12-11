@@ -17,7 +17,8 @@ Layout under ROOT (the folder that holds vast/; /workspace/trackf on the instanc
   caches/                       compiler caches (not copied back)
 
 Commands (run from anywhere; nothing is ever deleted or overwritten):
-  install [--constraints FILE]   course installer (scripts/install.sh) + requirements-eval.txt
+  install [--constraints FILE]   course installer (scripts/install.sh) + requirements-eval.txt, with the
+                                 tested versions of vast/constraints_3090.txt (--no-constraints: without)
   preflight                      the docs/SETUP.md checks in order, before any training
   train ARM                      fresh run from the 50B, or resume from its newest checkpoint
   branch ARM POINT               a shorter endpoint decayed from a stable-phase checkpoint of ARM
@@ -37,6 +38,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import signal
 import socket
@@ -126,6 +128,8 @@ class Layout:
 
 L = Layout(Path(os.path.abspath(__file__)).parents[1])
 TRAIN_ENTRY = "adapt_italian.py"     # relative to the repo; tests may point it to a wrapper
+CONSTRAINTS_FILE = "vast/constraints_3090.txt"   # relative to the root: the tested package versions
+PYPI_INDEX = "https://pypi.org/simple"
 
 
 class LaunchError(RuntimeError):
@@ -487,16 +491,51 @@ def cmd_preflight(_args) -> int:
     return 0
 
 
+def package_key(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def read_pins(path: Path) -> dict[str, str]:
+    """name -> version of the `name==version` lines of a constraints or pip freeze file."""
+    pins = {}
+    for line in path.read_text().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if "==" in line and " @ " not in line:
+            name, version = line.split("==", 1)
+            pins[package_key(name)] = version.strip()
+    return pins
+
+
+def version_mismatches(freeze_text: str, pins: dict[str, str]) -> list[str]:
+    """Installed packages whose version differs from the pinned one. A local build label is ignored
+    (torch 2.8.0+cu128 is torch 2.8.0), as pip does for a constraint without one."""
+    bad = []
+    for line in freeze_text.splitlines():
+        if "==" not in line or " @ " in line:
+            continue
+        name, version = line.strip().split("==", 1)
+        pinned = pins.get(package_key(name))
+        if pinned is not None and version.split("+", 1)[0] != pinned:
+            bad.append(f"{name} {version} (tested {pinned})")
+    return bad
+
+
 def cmd_install(args) -> int:
-    log = L.root / "install_logs" / f"{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.log"
+    stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    log = L.root / "install_logs" / f"{stamp}.log"
     if not shutil.which("python3.12"):
         raise LaunchError("python3.12 not found: the course installer needs Linux x86_64 with Python 3.12")
-    env = {}
-    if args.constraints:
-        constraints = Path(args.constraints).resolve()
+    env, pins = {}, {}
+    if not args.no_constraints:
+        constraints = (Path(args.constraints) if args.constraints else L.root / CONSTRAINTS_FILE).resolve()
         if not constraints.exists():
             raise LaunchError(f"constraints file not found: {constraints}")
         env["PIP_CONSTRAINT"] = str(constraints)     # applies to every pip call of the installer
+        # install.sh takes torch only from the PyTorch index, which lacks some tested versions of torch's
+        # own dependencies (filelock 4.4.2, setuptools 84.2.1, MarkupSafe 3.0.4 on 11 December 2026). pip may
+        # also look on PyPI; torch still comes from the PyTorch index, as 2.8.0+cu128 ranks above PyPI's 2.8.0.
+        env["PIP_EXTRA_INDEX_URL"] = PYPI_INDEX
+        pins = read_pins(constraints)
     steps = [(["bash", "scripts/install.sh"], "install_sh"),
              ([str(L.python), "-m", "pip", "install", "-r", "requirements-eval.txt"], "requirements_eval"),
              ([str(L.python), "-m", "pip", "freeze"], "pip_freeze")]
@@ -506,7 +545,16 @@ def cmd_install(args) -> int:
         if record["exit"] != 0:
             print(f"INSTALL FAILED at {name}; log {log}", flush=True)
             return 1
-    print(f"INSTALL DONE; log {log}", flush=True)
+    code, freeze = capture([str(L.python), "-m", "pip", "freeze"])
+    (L.root / "install_logs" / f"{stamp}_pip_freeze.txt").write_text(freeze + "\n")
+    bad = version_mismatches(freeze, pins) if code == 0 else ["pip freeze failed"]
+    append_jsonl(L.root / "install_logs" / "install_log.jsonl",
+                 {"name": "version_check", "utc": utc_now(), "constraints": env.get("PIP_CONSTRAINT"),
+                  "pinned": len(pins), "mismatches": bad})
+    if bad:
+        print("INSTALL DIFFERS from the tested versions: " + "; ".join(bad), flush=True)
+        return 1
+    print(f"INSTALL DONE; log {log}" + (f"; all versions as in {env['PIP_CONSTRAINT']}" if pins else ""), flush=True)
     return 0
 
 
@@ -880,7 +928,8 @@ def main(argv=None) -> int:
     parser.add_argument("--root", help="the folder that holds vast/ (default: found from this file)")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("install")
-    p.add_argument("--constraints", help="pip constraints file with the tested package versions")
+    p.add_argument("--constraints", help=f"pip constraints file with the tested package versions (default {CONSTRAINTS_FILE})")
+    p.add_argument("--no-constraints", action="store_true", help="run the course installer without fixed versions")
     sub.add_parser("preflight")
     p = sub.add_parser("train")
     p.add_argument("arm")

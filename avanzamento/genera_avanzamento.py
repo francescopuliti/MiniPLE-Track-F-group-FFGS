@@ -763,6 +763,17 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "salva anche il rapporto completo della GPU (<i>nvidia-smi -q</i>: limiti di potenza e frequenze). "
         "Nessuna impostazione dell'esperimento cambia. Da scrivere nel report: il task <i>word in context</i> "
         "di Evalita non dichiara una licenza.", note),
+      P("<b>Le versioni fissate dei pacchetti (11 dicembre).</b> Lo script di installazione del corso fissa la "
+        "versione solo di pochi pacchetti; tutti gli altri arrivano nell'ultima versione del giorno in cui si "
+        "installa. Il file <i>vast/constraints_3090.txt</i> elenca le versioni dell'ambiente provato sul Mac il "
+        "10 dicembre, e il lanciatore obbliga pip a usare proprio quelle; alla fine controlla le versioni "
+        "installate e si ferma se una è diversa. Provato sul Mac: un ambiente ricostruito da zero con il file è "
+        "identico a quello provato (84 pacchetti), con gli stessi test e le stesse impronte dei benchmark. "
+        "Simulando l'installazione su Linux abbiamo trovato un problema vero: l'indice di PyTorch, da cui il "
+        "corso prende torch, non ha tre delle versioni provate (filelock, setuptools, MarkupSafe), quindi "
+        "l'installazione si sarebbe fermata; e senza il file la 3090 avrebbe avuto versioni diverse da quelle "
+        "provate. Corretto lasciando a pip anche l'indice ufficiale PyPI: torch arriva comunque nella versione "
+        "CUDA. Scheda <i>kaggle/runs/constraints_mac_check_v1/</i>.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -994,7 +1005,11 @@ s += [P("Glossario", h1),
                                       "per la scelta del corpus, rilanciate con risultati identici (scheda "
                                       "kaggle/runs/source_choice_v1/); dato inglese corretto da 4,66 a 4,67 byte "
                                       "per token; due numeri della proposta corretti; rapporto completo della GPU "
-                                      "nello script di lancio."]],
+                                      "nello script di lancio."],
+                 ["11 dicembre 2026", "Preparato e provato sul Mac il file con le versioni fissate dei pacchetti "
+                                      "per la 3090 (vast/constraints_3090.txt): ambiente identico a quello provato; "
+                                      "trovato e corretto un blocco dell'installazione di torch su Linux. Scheda "
+                                      "kaggle/runs/constraints_mac_check_v1/."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

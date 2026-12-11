@@ -2,6 +2,7 @@
 
 Two tools; the plan they follow is in `miniple-challenge/templates/PROPOSAL.md`, the course rules in
 `miniple-challenge/docs/SETUP.md` and `docs/PROTOCOL.md`, the instance setup in the course's Vast.ai quickstart.
+The step-by-step procedure for each session is in [PROCEDURE.md](PROCEDURE.md).
 
 | File | Runs on | Purpose |
 |---|---|---|
@@ -17,6 +18,9 @@ On the Mac (the ssh key must be in the agent: `ssh-add --apple-load-keychain`):
 ```bash
 python3 vast/mac_sync.py push --host root@ADDRESS --port PORT --italian-dir DATA_IT_V3_DIR
 python3 vast/mac_sync.py pull --host root@ADDRESS --port PORT --backup-dir STABLE_DIR --every 30
+# on a new instance: also send saved runs and evaluations back (never replacing files there; sha256 checked)
+python3 vast/mac_sync.py push --host root@ADDRESS --port PORT --italian-dir DATA_IT_V3_DIR --backup-dir STABLE_DIR \
+  --restore-run A --restore-eval A
 ```
 
 On the instance, in `/workspace/trackf`, inside tmux:

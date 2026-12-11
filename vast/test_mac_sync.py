@@ -115,19 +115,23 @@ class MacSyncTests(unittest.TestCase):
         self.assertFalse(any(p.suffix in {".pt", ".bin"} and p.stat().st_size > 50_000_000 for p in stage.rglob("*")))
 
     @unittest.skipUnless(head_has_launcher(), "needs the git repository with vast/ committed")
-    def test_push_sends_code_and_corpus_and_restores_a_run_without_overwriting(self):
+    def test_push_sends_code_and_corpus_and_restores_runs_and_evals_without_overwriting(self):
         folder, listing = self.italian_copy()
         backup = self.base / "backup"
         (backup / "runs/A").mkdir(parents=True)
         (backup / "runs/A/latest.pt").write_bytes(b"mac copy")
         (backup / "runs/A/metrics.jsonl").write_text("{}\n")
+        (backup / "runs/B").mkdir(parents=True)
+        (backup / "runs/B/final.pt").write_bytes(b"B weights")
+        (backup / "evals/50B").mkdir(parents=True)
+        (backup / "evals/50B/it_dev.json").write_text('{"bpb": 2.2}')
         instance = Path(self.remote.root)
         (instance / "runs/A").mkdir(parents=True)
         (instance / "runs/A/metrics.jsonl").write_text("newer on the instance\n")
         with patch.object(M, "ITALIAN_SHA256", listing), patch.object(M, "check_clean_tree", lambda: None), \
                 patch.object(M, "next_vast_tag", lambda commit: None):    # no tag from the tests
-            code, out = self.run_main("push", "--italian-dir", str(folder), "--restore-run", "A",
-                                      "--backup-dir", str(backup))
+            code, out = self.run_main("push", "--italian-dir", str(folder), "--restore-run", "A", "--restore-run", "B",
+                                      "--restore-eval", "50B", "--backup-dir", str(backup))
         self.assertEqual(code, 0, out)
         self.assertTrue((instance / "miniple-challenge/train.py").exists())
         self.assertTrue((instance / "vast/mac_sync.py").exists())
@@ -137,6 +141,14 @@ class MacSyncTests(unittest.TestCase):
             self.assertEqual(sha((instance / M.ITALIAN_DIR / name).read_bytes()), digest)
         self.assertEqual((instance / "runs/A/latest.pt").read_bytes(), b"mac copy")
         self.assertEqual((instance / "runs/A/metrics.jsonl").read_text(), "newer on the instance\n")
+        self.assertIn("runs/A: the instance already had different versions of ['runs/A/metrics.jsonl']", out)
+        self.assertEqual((instance / "runs/B/final.pt").read_bytes(), b"B weights")
+        self.assertEqual((instance / "evals/50B/it_dev.json").read_text(), '{"bpb": 2.2}')
+        self.assertIn("RESTORED evals/50B: 1 files identical", out)
+        # names that are not a run or model, and runs that were never saved, are refused
+        for bad in ("../A", "missing"):
+            with self.assertRaises(M.SyncError):
+                M.restore(self.remote, backup, "runs", bad)
 
     # ---------------------------------------------------------------- pull
     def fake_instance(self):

@@ -4,11 +4,13 @@
 The Mac always starts the transfer (ssh with the key in the macOS keychain), so the instance holds no
 credentials of ours. Nothing is ever deleted on either side.
 
-  push  --host root@IP --port N --italian-dir DIR [--restore-run NAME --backup-dir DIR]
+  push  --host root@IP --port N --italian-dir DIR [--restore-run NAME ...] [--restore-eval NAME ...] [--backup-dir DIR]
         code exactly as committed (git archive of miniple-challenge/ and vast/, without
         templates/PROPOSAL.md, checked for personal data) plus CODE_VERSION.txt; the Italian corpus
-        data_it_v3, checked against the PROPOSAL hashes on both sides; optionally a run saved on the Mac,
-        to resume it on a new instance. Tags the commit vast-code-vN after the first successful push.
+        data_it_v3, checked against the PROPOSAL hashes on both sides; optionally runs and evaluations
+        saved on the Mac, to resume a run on a new instance or to score the final test there. Restored files
+        never replace files already on the instance, and are checked against the Mac's copies by sha256.
+        Tags the commit vast-code-vN after the first successful push.
   pull  --host root@IP --port N --backup-dir DIR [--every MINUTES]
         runs/, evals/, sessions/ and MANIFEST.sha256 into DIR, then checks every copied file against the
         instance's hashes. The English corpus is never copied (course L3 notice: no rehosting).
@@ -180,6 +182,32 @@ def next_vast_tag(commit: str) -> str | None:
     return f"vast-code-v{len(git('tag', '-l', 'vast-code-v*').split()) + 1}"
 
 
+def restore(remote: Remote, backup: Path, kind: str, name: str) -> None:
+    """Send backup/kind/name to the instance without replacing anything there, then compare hashes."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.]*", name):
+        raise SyncError(f"not a run or model name: {name!r}")
+    source = backup / kind / name
+    if not source.is_dir():
+        raise SyncError(f"nothing saved at {source}")
+    remote.run(f"mkdir -p {kind}/{name}")
+    remote.rsync([f"{source}/"], remote.path(f"{kind}/{name}/"), ["--ignore-existing"])
+    local = {str(p.relative_to(backup)): sha256_file(p) for p in sorted(source.rglob("*"))
+             if p.is_file() and p.name != "job.lock" and p.suffix != ".tmp"}
+    listing = remote.run("(sha256sum -- {0} 2>/dev/null || shasum -a 256 -- {0})".format(
+        " ".join(shlex.quote(rel) for rel in local)), check=False)
+    there = {}
+    for line in listing.splitlines():
+        digest, _, rel = line.partition("  ")
+        there[rel.strip()] = digest
+    missing = [rel for rel in local if rel not in there]
+    if missing:
+        raise SyncError(f"restore of {kind}/{name}: not on the instance after copying: {missing}")
+    kept = [rel for rel in local if there[rel] != local[rel]]
+    if kept:
+        print(f"WARNING: {kind}/{name}: the instance already had different versions of {kept}; kept them", flush=True)
+    print(f"RESTORED {kind}/{name}: {len(local) - len(kept)} files identical to the Mac's copies", flush=True)
+
+
 def cmd_push(args, remote: Remote) -> int:
     check_clean_tree()
     commit = git("rev-parse", "HEAD")
@@ -200,12 +228,9 @@ def cmd_push(args, remote: Remote) -> int:
     remote.run(f"mkdir -p {shlex.quote(ITALIAN_DIR)}")
     remote.rsync([f"{italian}/"], remote.path(ITALIAN_DIR + "/"), [])
     remote.run(f"cd {shlex.quote(ITALIAN_DIR)} && (sha256sum --check data.sha256 || shasum -a 256 -c data.sha256)")
-    if args.restore_run:
-        source = Path(args.backup_dir).resolve() / "runs" / args.restore_run
-        if not source.is_dir():
-            raise SyncError(f"no saved run {source}")
-        remote.run(f"mkdir -p runs/{shlex.quote(args.restore_run)}")
-        remote.rsync([f"{source}/"], remote.path(f"runs/{args.restore_run}/"), ["--ignore-existing"])
+    for kind, names in (("runs", args.restore_run or []), ("evals", args.restore_eval or [])):
+        for name in names:
+            restore(remote, Path(args.backup_dir).resolve(), kind, name)
     tag = next_vast_tag(commit)
     if tag:
         git("tag", "-a", tag, commit, "-m", f"code pushed to a Vast.ai instance ({utc_now()})")
@@ -305,7 +330,9 @@ def main(argv=None, remote: Remote | None = None) -> int:
         p.add_argument("--remote-root", default=REMOTE_ROOT)
     push = sub.choices["push"]
     push.add_argument("--italian-dir", required=True, help="data_it_v3 on the Mac (fineweb2_ita_3b_v3)")
-    push.add_argument("--restore-run", help="also send runs/NAME from --backup-dir, to resume it here")
+    push.add_argument("--restore-run", action="append", help="also send runs/NAME from --backup-dir (repeatable)")
+    push.add_argument("--restore-eval", action="append",
+                      help="also send evals/NAME from --backup-dir (repeatable), e.g. before final-test")
     push.add_argument("--backup-dir")
     pull = sub.choices["pull"]
     pull.add_argument("--backup-dir", required=True, help="stable folder on the Mac (not /tmp, not in the repo)")
@@ -315,8 +342,8 @@ def main(argv=None, remote: Remote | None = None) -> int:
         if not args.host or not args.port:
             parser.error("--host and --port are required")
         remote = Remote(args.host, args.port, args.remote_root)
-    if args.command == "push" and args.restore_run and not args.backup_dir:
-        parser.error("--restore-run needs --backup-dir")
+    if args.command == "push" and (args.restore_run or args.restore_eval) and not args.backup_dir:
+        parser.error("--restore-run and --restore-eval need --backup-dir")
     try:
         return cmd_push(args, remote) if args.command == "push" else cmd_pull(args, remote)
     except SyncError as error:

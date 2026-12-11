@@ -774,6 +774,17 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "l'installazione si sarebbe fermata; e senza il file la 3090 avrebbe avuto versioni diverse da quelle "
         "provate. Corretto lasciando a pip anche l'indice ufficiale PyPI: torch arriva comunque nella versione "
         "CUDA. Scheda <i>kaggle/runs/constraints_mac_check_v1/</i>.", note),
+      P("<b>La procedura per la 3090 (11 dicembre).</b> Il file <i>vast/PROCEDURE.md</i> descrive passo per "
+        "passo ogni sessione: come scegliere la macchina su Vast.ai (una sola RTX 3090, a richiesta e non "
+        "interrompibile, CUDA 12.8, disco da 100 GB, Ubuntu 24.04 con Python 3.12), l'installazione e i "
+        "controlli nell'ordine del corso, le copie di sicurezza sul Mac ogni 30 minuti, cosa fare se la "
+        "macchina si guasta, e come chiudere una sessione (copia verificata, poi distruzione della macchina). "
+        "Le sessioni previste sono quattro: (1) prova breve e misura del 50B, circa 3 ore; (2) A; (3) B; (4) "
+        "C1, C2, D e il test finale; in tutto circa 46–52 ore, circa 9 dollari. Preparandola abbiamo trovato "
+        "un buco: per il test finale, su una macchina nuova servono di nuovo i modelli A e B e le loro "
+        "valutazioni, ma lo strumento di copia sapeva rimandare una sola run e nessuna valutazione. Ora ne "
+        "rimanda quante servono, senza sovrascrivere nulla e controllando le impronte. Restano da decidere: "
+        "il budget massimo e le cartelle del Mac per il corpus e le copie.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -1009,7 +1020,10 @@ s += [P("Glossario", h1),
                  ["11 dicembre 2026", "Preparato e provato sul Mac il file con le versioni fissate dei pacchetti "
                                       "per la 3090 (vast/constraints_3090.txt): ambiente identico a quello provato; "
                                       "trovato e corretto un blocco dell'installazione di torch su Linux. Scheda "
-                                      "kaggle/runs/constraints_mac_check_v1/."]],
+                                      "kaggle/runs/constraints_mac_check_v1/."],
+                 ["11 dicembre 2026", "Scritta la procedura per le sessioni sulla 3090 (vast/PROCEDURE.md); lo "
+                                      "strumento di copia ora rimanda più run e anche le valutazioni, per il test "
+                                      "finale."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

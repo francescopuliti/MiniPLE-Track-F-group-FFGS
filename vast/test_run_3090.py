@@ -160,6 +160,7 @@ class LauncherRunTests(unittest.TestCase):
         for target, value in [("L", layout), ("ARMS", arms), ("COMMON_TRAIN", tiny), ("TOKENS_PER_UPDATE", TPU),
                               ("CKPT_50B", str(self.data.init)), ("CKPT_50B_SHA256", sha(self.data.init)),
                               ("gpu_info", lambda: dict(self.gpu)), ("gpu_compute_pids", lambda uuid=None: []),
+                              ("gpu_report", lambda: (0, "Power Limit : 350.00 W (fake -q report)")),
                               ("software_info", lambda: {"python": sys.version.split()[0], "torch": torch.__version__})]:
             p = patch.object(R, target, value)
             p.start()
@@ -202,6 +203,10 @@ class LauncherRunTests(unittest.TestCase):
             self.assertEqual([s["name"] for s in result["steps"]], ["one", "two"])
             self.assertEqual(len(R.read_jsonl(session / "session_log.jsonl")), 2)
             self.assertTrue((session / "environment.json").exists())
+            self.assertIn("Power Limit", (session / "nvidia_smi_q.txt").read_text())   # power/clock policy
+            env_record = json.loads((session / "environment.json").read_text())
+            self.assertEqual((env_record["nvidia_smi_q"]["file"], env_record["nvidia_smi_q"]["exit"]),
+                             ("nvidia_smi_q.txt", 0))
             # train refuses after a failed preflight
             code, out = self.main("train", "A", "--no-compile")
             self.assertEqual(code, 2)
@@ -249,6 +254,8 @@ class LauncherRunTests(unittest.TestCase):
         self.assertIn("update     20/20", (run / "train.log").read_text())
         session_log = R.read_jsonl(sorted(R.L.sessions.glob("*"))[-1] / "session_log.jsonl")
         self.assertEqual(session_log[-1]["exit"], 0)
+        segment_dir = sorted(R.L.sessions.glob("*"))[-1] / "segments" / "A_01"
+        self.assertIn("Power Limit", (segment_dir / "nvidia_smi_q.txt").read_text())
         # running it again does nothing
         code, out = self.main("train", "A", "--no-compile")
         self.assertEqual(code, 0)

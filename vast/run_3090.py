@@ -259,6 +259,11 @@ def gpu_info() -> dict:
     return info
 
 
+def gpu_report() -> tuple[int, str]:
+    """Full `nvidia-smi -q` text: power limits, clocks, persistence and compute mode (power/clock policy)."""
+    return capture(["nvidia-smi", "-q"])
+
+
 def gpu_compute_pids(uuid: str | None = None) -> list[str]:
     cmd = ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"] + (["-i", uuid] if uuid else [])
     code, text = capture(cmd)
@@ -338,6 +343,10 @@ def snapshot(dest: Path) -> dict:
               "thread_env": THREAD_ENV,
               "code_version": L.code_version.read_text() if L.code_version.exists() else None}
     dest.mkdir(parents=True, exist_ok=True)
+    code, report = gpu_report()
+    (dest / "nvidia_smi_q.txt").write_text(report + "\n")
+    record["nvidia_smi_q"] = {"file": "nvidia_smi_q.txt", "exit": code,
+                              "sha256": hashlib.sha256((report + "\n").encode()).hexdigest()}
     (dest / "environment.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     return record
 

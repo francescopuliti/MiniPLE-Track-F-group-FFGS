@@ -1,0 +1,29 @@
+
+=== Clean mC4 IT (validation shard 0): 12,670 docs, 12,889,225 tokens
+  bytes/token 2.76 | tokens/word 2.38
+  doc tokens: p10 276, median 697, mean 1017, p90 1958; <200 tok 4.5%; >2048 9.1%
+  lines/doc median 6
+  crawl years: {'2013': 128, '2014': 36, '2015': 16, '2016': 387, '2017': 2123, '2018': 2937, '2019': 3890, '2020': 3153}
+  docs with cookie: 1.2%
+  docs with copyright/©: 0.7%
+  docs with url_in_text: 4.3%
+  docs with Ã-mojibake: 0.2%
+  --- http://www.forthesakeofthesong.com/logo0uw/148287/domr-com.qohtml
+      Portiamo messaggi sulla Terra captati quassù. Distribuiamo amore posandoci a riposare nei rifugi di montagna. Ci avviciniamo agli esseri umani per mangiare e guardarli più da vicino.SCARPE DA CALCIO DA ADULTO PUMA FUTURE 19.4 MG multiground multiterreno,. ⏎ PFIF
+  --- https://www.gioconews.it/politica-generale/58431-gap-sotto-la-lente-al
+      Durante la fiera 'Fa’ la cosa giusta! Umbria' l'assessore regionale alla Salute Luca Barberini consegnerà il marchio “Umbria No Slot” ai sindaci. ⏎ A “Fa’ la cosa giusta! Umbria”, la fiera del consumo critico e degli stili di vita sostenibili, in programma all’U
+
+=== FineWeb2 ita_Latn (test split): 41,029 docs, 49,966,014 tokens
+  bytes/token 2.75 | tokens/word 2.37
+  doc tokens: p10 211, median 705, mean 1218, p90 2513; <200 tok 8.8%; >2048 13.7%
+  lines/doc median 9
+  crawl years: {'2013': 67, '2014': 483, '2015': 230, '2016': 1071, '2017': 2722, '2018': 3359, '2019': 4999, '2020': 5423, '2021': 7411, '2022': 5703, '2023': 6938, '2024': 2623}
+  docs with cookie: 2.3%
+  docs with copyright/©: 3.0%
+  docs with url_in_text: 6.4%
+  docs with Ã-mojibake: 0.0%
+  minhash_cluster_size>1: 65.6% (median 2.0, max 5974)
+  --- https://www.lum.it/un-ciclo-di-convegni-nellambito-del-progetto-di-ric
+      condividi ⏎ Nell’ambito di Artificial Intelligence for European Justice (AI4EJ) il progetto di ricerca, di durata triennale, risultato vincitore nell’ambito del prestigioso Programma Jean Monnet (Jean Monnet Actions in the field of Higher Education Teaching and 
+  --- https://www.samboat.fr/location-bateau/nettuno/voilier/27046
+      Noleggio CON SKIPPER - non obbligatoria patente nautica. Barca a vela di 14 metri, è un Centurion 45s del prestigioso cantiere Wauquiez, con base alla Marina di Nettuno a sud di Roma (Italia). La grande superficie velica di 126 mt quadri e il motore sovradimen

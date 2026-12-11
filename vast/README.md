@@ -38,7 +38,8 @@ kept as `*.incomplete_<time>`.
 ## What is recorded where
 
 - `sessions/<id>/`: `environment.json` (GPU model, UUID, driver, CUDA, PyTorch, FlashAttention, Liger,
-  threads, machine, disk), `environment.txt` (pip freeze), `code_sha256.json`, `preflight.json`,
+  threads, machine, disk), `nvidia_smi_q.txt` (the full `nvidia-smi -q`: power limits, clocks, persistence
+  and compute mode), `environment.txt` (pip freeze), `code_sha256.json`, `preflight.json`,
   `session_log.jsonl` (every command with exit code and duration), `logs/`, and one environment record per
   training segment.
 - `runs/<run>/`: `metrics.jsonl` and `run_info.json` from `adapt_italian.py` (losses, evaluations, peak

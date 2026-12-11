@@ -25,6 +25,7 @@ From the pilot onwards, every launch also gets a tag `run/<folder name>`. The ta
 
 | Run | Date (UTC) | Kind | Code | Notebook version | Time | Status | Ledger row |
 |---|---|---|---|---|---|---|---|
+| [source_choice_v1](source_choice_v1/RUN.md) | 2026-12-02 (recorded 2026-12-11) | Mac CPU | `run/source_choice_v1` (scripts in the folder) | — | minutes | Done (FineWeb2 chosen; same tokenizer efficiency as Clean mC4; English 4.67 bytes/token; re-run identically) | source choice (Mac CPU) |
 | [setup_v1](setup_v1/RUN.md) | 2026-12-02 | T4 | `kaggle-code-v1` | setup v1 | 3 min | Done | setup (Kaggle T4) |
 | [data_it_v1_failed](data_it_v1_failed/RUN.md) | 2026-12-02 | CPU | `kaggle-code-v1` | data-it v1 | < 2 min | Failed | data_it v1 |
 | [data_it_v2](data_it_v2/RUN.md) | 2026-12-02 | CPU | `kaggle-code-v1` | data-it v2 | 1.93 h | Done | data_it v2 |
@@ -42,6 +43,7 @@ From the pilot onwards, every launch also gets a tag `run/<folder name>`. The ta
 | [bench_it_check_v2](bench_it_check_v2/RUN.md) | 2026-12-10 | T4 | `run/bench_it_check_v2` = `kaggle-code-v9` | bench-it-check v2 | 8 min | Failed (MultiBLiMP fingerprint: Kaggle's pandas 2 vs the Mac's pandas 3) | bench_it check v2 (Kaggle T4) |
 | [bench_it_check_v3](bench_it_check_v3/RUN.md) | 2026-12-10 | T4 | `run/bench_it_check_v3` = `kaggle-code-v10` | bench-it-check v3 | 1 h 46 min | Completed (4 models; about 24 min each; MultiBLiMP separates the models, most other tasks at chance) | bench_it check v3 (Kaggle T4) |
 | [env_3090_mac_check_v1](env_3090_mac_check_v1/RUN.md) | 2026-12-10 | Mac CPU | `run/env_3090_mac_check_v1` (code `2b585a6`) | — | 24 min | Done (3090 installer environment on the Mac: tests, fingerprints, quick and dry runs, losses identical to the Kaggle-like env; pilot checkpoints from Python 3.13 do not open on 3.12) | 3090 environment Mac check |
+| [tokenizer_stats_v1](tokenizer_stats_v1/RUN.md) | 2026-12-10 | Mac CPU | `run/tokenizer_stats_v1` (script in the folder) | — | 0.1 s | Done (0.369 tokens/character, 0.363 tokens/byte; 1.1% of FineWeb2 `ita_Latn` documents) | tokenizer statistics (Mac CPU) |
 
 Times are from the notebook's own start and end. The Kaggle queue is not included.
 

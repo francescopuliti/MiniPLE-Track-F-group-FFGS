@@ -158,10 +158,10 @@ s += [P("Decisioni prese e perché", h1),
              ["<b>Corpus FineWeb2</b>, parte italiana, a una versione fissata",
               "Confrontato con Clean mC4: col nostro tokenizer rendono uguale, ma FineWeb2 è più recente (fino "
               "al 2024) e ha una parte di test ufficiale da cui ricavare dev e test. La versione fissata rende "
-              "il lavoro ripetibile da chiunque."],
+              "il lavoro ripetibile da chiunque. Misure e script nella scheda kaggle/runs/source_choice_v1/."],
              ["<b>3 miliardi di token</b> di train",
               "Il tokenizer è fatto per l'inglese e spezza l'italiano in molti pezzi (circa 2,75 byte per "
-              "token contro circa 5), quindi 1 miliardo sarebbe poco testo. Con 3 miliardi possiamo misurare "
+              "token contro 4,67 dell'inglese), quindi 1 miliardo sarebbe poco testo. Con 3 miliardi possiamo misurare "
               "una curva: fermarci a 0,5 / 1 / 2 / 3 miliardi e vedere quanto italiano si guadagna e quanto "
               "inglese si perde."],
              ["<b>Dev e test da circa 5 milioni di token</b>, dalla parte di test ufficiale",
@@ -340,7 +340,7 @@ s += [P("Passo 2 — Punto di partenza del 50B", h1),
           "<b>In italiano il modello va molto peggio che in inglese:</b> per ogni token esita tra circa 68 "
           "possibilità invece che tra circa 16.",
           "<b>Il divario reale è ancora più grande.</b> Un token italiano è più corto di uno inglese (in media "
-          "2,75 caratteri contro 4,66), quindi la loss per token lo sottostima. Misurato per carattere (bits per "
+          "2,75 byte di testo contro 4,67), quindi la loss per token lo sottostima. Misurato per carattere (bits per "
           "byte), il modello sbaglia circa <b>2,6 volte di più</b> in italiano.",
           "<b>Qualcosa di italiano lo sa già:</b> 4,22 è molto meglio di 10,4. Nei suoi 50 miliardi di token "
           "inglesi c'erano quasi certamente frammenti di italiano, e le due lingue hanno in comune alfabeto, "
@@ -750,6 +750,19 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "28 test: tra questi una run interrotta e ripresa che finisce con gli stessi pesi di una run senza "
         "interruzioni. Con 23 errori inseriti apposta i test ne hanno scoperti 22 (l'ultimo si controlla dopo "
         "il commit); le prove hanno trovato e fatto correggere tre difetti veri.", note),
+      P("<b>Il controllo a ritroso (11 dicembre).</b> Abbiamo ricontrollato tutto il lavoro contro i documenti "
+        "del corso. In regola: file del corso intatti, 18 schede delle run con il loro esito, ore T4 che "
+        "tornano, nessuna credenziale o dato personale dove non deve stare, citazioni e licenze verificate. "
+        "Corretto quello che mancava: (1) le misure fatte il 2 dicembre <i>prima</i> di scegliere il corpus, "
+        "come chiede la traccia, erano solo nella chat; ora sono nella scheda <i>source_choice_v1</i>, con gli "
+        "script originali rilanciati sugli stessi file, che danno numeri identici; (2) il dato inglese "
+        "\"4,66 byte per token\" non aveva una scheda: rimisurato con uno script salvato, il valore giusto è "
+        "<b>4,67</b> (il 4,66 contava anche i separatori tra documenti, che non sono testo); (3) nella proposta "
+        "il numero di token del dev era ancora quello della v2 (5.000.541 invece di 5.000.022); (4) mancava il "
+        "conteggio dei parametri \"deployed\" (uguale agli altri, 146.496.016); (5) lo script di lancio ora "
+        "salva anche il rapporto completo della GPU (<i>nvidia-smi -q</i>: limiti di potenza e frequenze). "
+        "Nessuna impostazione dell'esperimento cambia. Da scrivere nel report: il task <i>word in context</i> "
+        "di Evalita non dichiara una licenza.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -976,7 +989,12 @@ s += [P("Glossario", h1),
                                       "le statistiche del tokenizer e del corpus (scheda "
                                       "kaggle/runs/tokenizer_stats_v1/)."],
                  ["11 dicembre 2026", "Chiave SSH creata e caricata su Vast.ai. Scritto e provato lo script di "
-                                      "lancio per la 3090 (cartella vast/): 28 test, nessun noleggio ancora."]],
+                                      "lancio per la 3090 (cartella vast/): 28 test, nessun noleggio ancora."],
+                 ["11 dicembre 2026", "Controllo a ritroso di tutto il lavoro. Registrate le misure del 2 dicembre "
+                                      "per la scelta del corpus, rilanciate con risultati identici (scheda "
+                                      "kaggle/runs/source_choice_v1/); dato inglese corretto da 4,66 a 4,67 byte "
+                                      "per token; due numeri della proposta corretti; rapporto completo della GPU "
+                                      "nello script di lancio."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

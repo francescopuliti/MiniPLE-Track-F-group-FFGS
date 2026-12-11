@@ -37,7 +37,7 @@ All numbers are from `tokenizer_stats_v1.json`. Tokens are counted without the B
 | Characters per token | 2.713 | 2.715 | 2.712 |
 | Tokens per whitespace word | 2.377 | 2.375 | 2.378 |
 
-The statistics count whole documents (`SplitStats` in `prepare_italian_data.py`). `train_it.bin` stops at exactly 3,000,000,001 tokens and cuts its last document, so the train total here, plus one BOS per document, is 1,454 tokens more than the file holds. The three splits agree to the third digit. For comparison, the PROPOSAL gives about 4.66 bytes per token on the English validation (not measured in this run), so the same amount of text takes about 70% more tokens in Italian.
+The statistics count whole documents (`SplitStats` in `prepare_italian_data.py`). `train_it.bin` stops at exactly 3,000,000,001 tokens and cuts its last document, so the train total here, plus one BOS per document, is 1,454 tokens more than the file holds. The three splits agree to the third digit. For comparison, the PROPOSAL gives about 4.66 bytes per token on the English validation (not measured in this run), so the same amount of text takes about 70% more tokens in Italian. (Note added 11 December: that figure was re-measured with a saved script in `source_choice_v1` as 4.67 bytes per token, BOS excluded; the comparison is unchanged.)
 
 **Document lengths (tokens)**
 

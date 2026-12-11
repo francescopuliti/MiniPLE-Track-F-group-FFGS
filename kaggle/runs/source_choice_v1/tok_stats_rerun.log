@@ -1,0 +1,22 @@
+Italian shard: 12,670 docs, exact-duplicate docs: 0
+
+== Italian clean_mc4_it (validation shard 0): 12,670 docs, 12,889,225 tokens
+  bytes/token 2.76 | chars/token 2.72 | tokens/word 2.38
+  doc tokens: median 697, mean 1017, p90 1958, max 33357; >2048 tok: 9.1%
+  round-trip failures: 0
+
+== English frozen val_l2 (first 2M tokens): 2,504 docs, 1,997,270 tokens
+  bytes/token 4.69 | chars/token 4.67 | tokens/word 1.33
+  doc tokens: median 436, mean 798, p90 1526, max 29428; >2048 tok: 6.4%
+  round-trip failures: 0
+
+Example splits:
+  'perché'               -> 3 tok ['per', 'ch', 'Ã©']
+  'città'                -> 3 tok ['c', 'itt', 'Ãł']
+  'università'           -> 4 tok ['un', 'ivers', 'it', 'Ãł']
+  'è'                    -> 1 tok ['Ã¨']
+  'Repubblica'           -> 5 tok ['Rep', 'ub', 'b', 'lic', 'a']
+  'incredibilmente'      -> 6 tok ['inc', 'red', 'ib', 'il', 'ment', 'e']
+  'gli'                  -> 2 tok ['g', 'li']
+  "dell'anno"            -> 5 tok ['d', 'ell', "'", 'ann', 'o']
+  'sarebbero'            -> 5 tok ['s', 'are', 'b', 'ber', 'o']

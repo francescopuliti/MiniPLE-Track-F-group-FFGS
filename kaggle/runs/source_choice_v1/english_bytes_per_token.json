@@ -1,0 +1,47 @@
+{
+  "inputs": {
+    "tokenizer.json": "baselines/validation/tokenizer.json",
+    "val_l2.bin": "baselines/validation/val_l2.bin"
+  },
+  "sha256": {
+    "tokenizer.json": "78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272",
+    "val_l2.bin": "cd9b0e5cbf20e45922905d249a1dfe397d66abe886aa622d2632eaeb604e81a8"
+  },
+  "software": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "tokenizers": "0.23.3",
+    "machine": "arm64",
+    "system": "macOS-27.2.1-arm64-arm-64bit"
+  },
+  "context": 2048,
+  "dec5_method": {
+    "positions": 5000001,
+    "bos_positions": 5809,
+    "token_string_bytes": 23313721,
+    "bytes_per_position": 4.662743267451346,
+    "bytes_per_non_bos_token": 4.668166742488074
+  },
+  "complete_documents": {
+    "complete_documents": 5808,
+    "tokens_before_first_bos": 0,
+    "tokens_after_last_bos_left_out": 1911,
+    "tokens": 4992281,
+    "utf8_bytes": 23304797,
+    "token_string_bytes": 23304797,
+    "characters": 23193605,
+    "whitespace_words": 3720033,
+    "bytes_per_token": 4.668166114848103,
+    "characters_per_token": 4.645893330123044,
+    "tokens_per_character": 0.21524385708905536,
+    "tokens_per_byte": 0.2142168841891221,
+    "tokens_per_word": 1.3419991166745027,
+    "doc_tokens_mean": 859.5525137741047,
+    "doc_tokens_median": 451.0,
+    "doc_tokens_p10": 142.0,
+    "doc_tokens_p90": 1602.9000000000005,
+    "doc_tokens_max": 43120,
+    "share_docs_over_context": 0.0690426997245179,
+    "share_tokens_in_docs_over_context": 0.4052852794143599
+  }
+}

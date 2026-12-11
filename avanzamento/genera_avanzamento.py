@@ -783,8 +783,11 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "C1, C2, D e il test finale; in tutto circa 46–52 ore, circa 9 dollari. Preparandola abbiamo trovato "
         "un buco: per il test finale, su una macchina nuova servono di nuovo i modelli A e B e le loro "
         "valutazioni, ma lo strumento di copia sapeva rimandare una sola run e nessuna valutazione. Ora ne "
-        "rimanda quante servono, senza sovrascrivere nulla e controllando le impronte. Restano da decidere: "
-        "il budget massimo e le cartelle del Mac per il corpus e le copie.", note),
+        "rimanda quante servono, senza sovrascrivere nulla e controllando le impronte. Cartelle del Mac scelte "
+        "l'11 dicembre: <i>~/MiniPLE-TrackF-data/italian_corpus</i> per il corpus italiano (scaricato da Kaggle, "
+        "5,6 GB, impronte verificate) e <i>~/MiniPLE-TrackF-data/backup_3090</i> per le copie dei risultati; "
+        "Time Machine non è attivo, quindi dopo ogni sessione serve una seconda copia su un disco esterno o un "
+        "cloud. Resta da decidere il budget massimo.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -1023,7 +1026,10 @@ s += [P("Glossario", h1),
                                       "kaggle/runs/constraints_mac_check_v1/."],
                  ["11 dicembre 2026", "Scritta la procedura per le sessioni sulla 3090 (vast/PROCEDURE.md); lo "
                                       "strumento di copia ora rimanda più run e anche le valutazioni, per il test "
-                                      "finale."]],
+                                      "finale."],
+                 ["11 dicembre 2026", "Scelte le cartelle del Mac per corpus e copie (~/MiniPLE-TrackF-data); "
+                                      "scaricato da Kaggle il corpus italiano data_it_v3 (5,6 GB), impronte "
+                                      "identiche a quelle della proposta."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

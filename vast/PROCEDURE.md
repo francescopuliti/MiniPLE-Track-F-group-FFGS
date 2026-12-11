@@ -2,9 +2,12 @@
 
 This is the step-by-step procedure for the final runs of Track F. It follows the course's Vast.ai quickstart (SSH key, instance choice, disk fixed at creation, `~/.no_auto_tmux`, tmux, copy results out before destroying), `docs/SETUP.md` (installation and checks in its order) and `docs/PROTOCOL.md` (what is recorded). The tools are `vast/run_3090.py` (on the instance) and `vast/mac_sync.py` (on the Mac), described in `vast/README.md`.
 
-**Status (11 December 2026):** written and checked against the tools; not yet used. Before session 1 the group still has to:
-- approve the budget and the maximum spend;
-- choose the stable Mac folders for the Italian corpus and for the backups.
+**Status (11 December 2026):** written and checked against the tools; not yet used. Before session 1 the group still has to approve the budget and the maximum spend.
+
+**Folders on the Mac** (chosen on 11 December 2026). Both are in the home folder: outside the repository, outside `/tmp`, and not synced to iCloud.
+- `ITALIAN_DIR` = `~/MiniPLE-TrackF-data/italian_corpus/fineweb2_ita_3b_v3`. This is the output of the Kaggle notebook `miniple-track-f-data-it-v3` (record `data_it_v3`), downloaded on 11 December 2026. Its three `.bin` files match `data.sha256` and the PROPOSAL hashes, and its other files are identical to the record's copies.
+- `BACKUP_DIR` = `~/MiniPLE-TrackF-data/backup_3090`. Up to about 50 GB; the disk has more than 300 GB free.
+- Time Machine is not set up on this Mac. After each session, a second copy of `BACKUP_DIR` goes to an external disk or a cloud service chosen by the group, at the latest before the session-2 instance is destroyed.
 
 ## Roles and rules
 
@@ -85,7 +88,7 @@ The working tree must be committed, except for `templates/PROPOSAL.md`. The push
 python3 vast/mac_sync.py push --host HOST --port PORT --italian-dir ITALIAN_DIR
 ```
 
-`ITALIAN_DIR` is the stable Mac folder that holds `fineweb2_ita_3b_v3` (to be chosen). The first push of a commit tags it `vast-code-vN`.
+`ITALIAN_DIR` is given above. The first push of a commit tags it `vast-code-vN`.
 
 ## 4. Installation and checks (the operator, on the instance, in tmux)
 
@@ -115,7 +118,7 @@ As soon as training starts, a pull every 30 minutes runs on the Mac. It keeps th
 caffeinate -i python3 vast/mac_sync.py pull --host HOST --port PORT --backup-dir BACKUP_DIR --every 30
 ```
 
-`BACKUP_DIR` is a stable folder outside the repository and outside `/tmp` (to be chosen); the tool refuses unsafe folders.
+`BACKUP_DIR` is given above; the tool refuses folders inside the repository or under `/tmp`.
 - Each pull copies `runs/`, `evals/` and `sessions/`, and checks every file against the instance's sha256 manifest. Files rewritten after hashing (`latest.pt`, logs) are copied again at the next pull.
 - `BACKUP_DIR/pull_log.jsonl` records every pull.
 - If the Mac sleeps or goes offline, training continues; only the backups pause.

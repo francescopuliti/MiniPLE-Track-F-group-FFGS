@@ -2,7 +2,7 @@
 
 This is the step-by-step procedure for the final runs of Track F. It follows the course's Vast.ai quickstart (SSH key, instance choice, disk fixed at creation, `~/.no_auto_tmux`, tmux, copy results out before destroying), `docs/SETUP.md` (installation and checks in its order) and `docs/PROTOCOL.md` (what is recorded). The tools are `vast/run_3090.py` (on the instance) and `vast/mac_sync.py` (on the Mac), described in `vast/README.md`.
 
-**Status (11 December 2026):** written and checked against the tools; not yet used. On 11 December the group reduced the plan to A and B at 1B tokens, with branches at 0.25B and 0.5B and no C1, C2 or D, all on one instance (PROPOSAL "Changes to the plan"). Before renting, the group still has to approve the budget and the maximum spend.
+**Status (11 December 2026):** written and checked against the tools; not yet used. On 11 December the group reduced the plan to A and B at 1B tokens, with branches at 0.25B and 0.5B and no C1, C2 or D, all on one instance (PROPOSAL "Changes to the plan"). Budget approved on 11 December: 10 $ of prepaid Vast.ai credit, no automatic top-up, maximum spend 9 $ (PROPOSAL).
 
 **Folders on the Mac** (chosen on 11 December 2026). Both are in the home folder: outside the repository, outside `/tmp`, and not synced to iCloud.
 - `ITALIAN_DIR` = `~/MiniPLE-TrackF-data/italian_corpus/fineweb2_ita_3b_v3`. This is the output of the Kaggle notebook `miniple-track-f-data-it-v3` (record `data_it_v3`), downloaded on 11 December 2026. Its three `.bin` files match `data.sha256` and the PROPOSAL hashes, and its other files are identical to the record's copies.
@@ -35,7 +35,7 @@ All the work runs on one instance, which is destroyed only after every result is
 | 5 | The Italian test split, once, on the 50B, A and B | <0.5 | <0.1 $ |
 | | **Total** | **~13–15** | **~2.5 $** |
 
-The price depends on the offer chosen. Disk and network may be billed separately (see the offer). The group fixes a maximum spend before renting. If an estimate grows by more than about 25% (for example, because phase 2 measures a lower speed), work stops and the plan is discussed again. The plan before 11 December used four instances (one per session) and about 46–52 hours.
+The price depends on the offer chosen. Disk and network may be billed separately (see the offer). The maximum spend is 9 $, from 10 $ of prepaid credit without automatic top-up; the operator reports the spend at every progress report. If an estimate grows by more than about 25% (for example, because phase 2 measures a lower speed), work stops and the plan is discussed again. The plan before 11 December used four instances (one per session) and about 46–52 hours.
 
 ## 1. Choosing and renting the instance (group, on the website)
 

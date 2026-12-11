@@ -1049,7 +1049,9 @@ s += [P("Glossario", h1),
                                       "identiche a quelle della proposta."],
                  ["11 dicembre 2026", "Cambio di programma deciso dal gruppo: A e B fino a 1 miliardo di token "
                                       "(punti a 0,25 e 0,5), niente C1, C2, D; tutto su un'unica macchina, circa "
-                                      "13–15 ore. Aggiornati proposta, script di lancio, test e procedura."]],
+                                      "13–15 ore. Aggiornati proposta, script di lancio, test e procedura."],
+                 ["11 dicembre 2026", "Budget approvato dal gruppo: 10 dollari di credito su Vast.ai, senza "
+                                      "ricarica automatica; spesa massima 9 dollari (stima prudente circa 7)."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

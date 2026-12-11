@@ -58,7 +58,9 @@
     - Other optimizer settings are unchanged from the 50B: weight decay 0.1, same betas, gradient clipping at 1.0.
     - Full-vocabulary softmax throughout (no sampled softmax).
 - GPU model/allocation, estimated per-run and total GPU-hours:
-  - No GPU budget was announced, so the team declares its own.
+  - No GPU budget was announced, so the team declares its own. Budget for the RTX 3090 (approved by the group on 11 December 2026): 10 $ of prepaid Vast.ai credit, with a maximum spend of 9 $ and no automatic top-up.
+    - It covers the reduced plan (about 13–15 GPU-hours) with a 25% margin for a slower machine, at up to about 0.30 $/h for GPU and disk together (the course slides assume 0.30 $/h), plus data transfer: about 7 $ in all.
+    - If the spend approaches 9 $, the work stops at the next checkpoint and the group decides. The actual spend is recorded in the ledger.
   - Final runs: 1 × NVIDIA RTX 3090 24 GB rented on Vast.ai (chosen 10 December 2026), BF16, FlashAttention. The software environment is the course installer's (`scripts/install.sh`: Python 3.12, PyTorch 2.8.0 with CUDA 12.8); it was rebuilt on the Mac and checked without a GPU before renting (`env_3090_mac_check_v1`). The installer fixes only some versions, so every package is installed in the version tested on the Mac (`vast/constraints_3090.txt`, checked in `constraints_mac_check_v1`); the installation stops if any installed version differs.
   - Development runs: Kaggle Tesla T4 (fp16, sdpa). These are recorded separately and never mixed with final numbers. The instructor confirmed that development runs on a T4 are acceptable, provided the final results are run on an RTX 3090 (recorded 6 December 2026). A T4 with fp16 reproduced the 50B English validation CE within 0.0034 and all eight benchmark scores within 0.0033 (less than half a standard error).
   - Estimates for the RTX 3090, from the reference throughput with full softmax (about 75,000 tokens/s; the 3B reference took 10.6 h):
@@ -260,6 +262,7 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
   - Options considered: 2B with branches at 0.5 and 1B (about 21–24 GPU-hours), and 1B without branches (about 11–12). The branches were kept because they cost about 15% more and show how the Italian gain and the English loss evolve.
   - The estimate is now about 13–15 GPU-hours on one instance, with a stop after the smoke run for the group to confirm the measured speed (`vast/PROCEDURE.md`).
   - Stated as limitations: nothing is measured beyond 1B, and only one replay share and one English composition are tested.
+- 11 December: the RTX 3090 budget was declared (see "GPU model/allocation"): 10 $ of prepaid credit, maximum spend 9 $.
 
 ## Experiment ledger
 

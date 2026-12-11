@@ -741,6 +741,15 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
       P("Prossimi passi, prima della 3090 (Vast.ai), uno alla volta con il via del gruppo: script di lancio che "
         "registra tutto, versioni dei pacchetti fissate, procedura per "
         "Vast.ai (niente credenziali né dati personali sulla macchina), prova breve sulla 3090 prima di A e B.", note),
+      P("<b>Lo script di lancio per la 3090 (11 dicembre).</b> Nella cartella <i>vast/</i> ci sono due strumenti: "
+        "<i>run_3090.py</i>, che sulla macchina fa i controlli nell'ordine del corso, lancia le run con le "
+        "impostazioni del PROPOSAL e del lanciatore del corso, riprende da solo dopo un'interruzione e registra "
+        "GPU, versioni, tempi persi e impronte; <i>mac_sync.py</i>, che dal Mac manda codice e corpus italiano "
+        "(senza la proposta, che ha i nostri dati) e riporta indietro i risultati controllandone le impronte. "
+        "I comandi sulla macchina partono via SSH dal Mac, così sulla macchina non ci sono credenziali. "
+        "28 test: tra questi una run interrotta e ripresa che finisce con gli stessi pesi di una run senza "
+        "interruzioni. Con 23 errori inseriti apposta i test ne hanno scoperti 22 (l'ultimo si controlla dopo "
+        "il commit); le prove hanno trovato e fatto correggere tre difetti veri.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -965,7 +974,9 @@ s += [P("Glossario", h1),
                  ["11 dicembre 2026", "Proposta riletta contro i documenti del corso: risultati inglesi indicati "
                                       "come misure sul set di sviluppo, scadenza del 29 dicembre annotata. Misurate "
                                       "le statistiche del tokenizer e del corpus (scheda "
-                                      "kaggle/runs/tokenizer_stats_v1/)."]],
+                                      "kaggle/runs/tokenizer_stats_v1/)."],
+                 ["11 dicembre 2026", "Chiave SSH creata e caricata su Vast.ai. Scritto e provato lo script di "
+                                      "lancio per la 3090 (cartella vast/): 28 test, nessun noleggio ancora."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

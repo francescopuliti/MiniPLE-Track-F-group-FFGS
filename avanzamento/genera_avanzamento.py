@@ -113,8 +113,9 @@ s += [P("Avanzamento step by step", title),
           "• <b>Punto di partenza:</b> il 50B ha loss 4,22 in italiano e 2,80 in inglese (più bassa è meglio). "
           "La T4 gratuita di Kaggle riproduce i numeri della RTX 3090.<br/>"
           "• <b>Pilota:</b> l'italiano migliora di un terzo, l'inglese peggiora di più con learning rate "
-          "alti. Scelto <b>1×</b> (quello del 50B). <b>Ora:</b> passo 5, benchmark italiani; il corpus è già "
-          "stato ripulito dai testi dei benchmark."),
+          "alti. Scelto <b>1×</b>.<br/>"
+          "• <b>Ora:</b> pronti per la RTX 3090, con il <b>piano ridotto</b> dell'11 dicembre (tempo e costi): A "
+          "e B fino a 1 miliardo di token, niente C1, C2, D; circa 13–15 ore su un'unica macchina."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -134,8 +135,7 @@ s += [P("Avanzamento step by step", title),
       P("La challenge fornisce il modello <b>50B</b>: circa 146 milioni di parametri, addestrato su 50 "
         "miliardi di token di inglese. Lo facciamo continuare ad addestrarsi su testo italiano (<i>continued "
         "pretraining</i>). Il rischio è che dimentichi l'inglese. Il rimedio che studiamo è il replay: "
-        "mescolare un po' di inglese all'italiano. Confrontiamo 0% e 20% di inglese, più 10% e 40% come prova "
-        "aggiuntiva, a parità di tutto il resto. Il termine di confronto è il 50B originale. Il tokenizer, che "
+        "mescolare un po' di inglese all'italiano. Confrontiamo 0% e 20% di inglese, a parità di tutto il resto. Il termine di confronto è il 50B originale. Il tokenizer, che "
         "spezza il testo in token, è fissato dalle regole e non si può cambiare."),
       P("Mappa dei passi", h2),
       table([["#", "Passo", "Stato"],
@@ -143,13 +143,13 @@ s += [P("Avanzamento step by step", title),
              ["1", "Corpus italiano (train 3 miliardi di token, dev e test separati)", FATTO],
              ["2", "Punto di partenza del 50B: loss italiana, loss inglese, 4 benchmark inglesi",
               FATTO + " (su Kaggle)"],
-             ["3", "Codice di adattamento: 50B + optimizer nuovo + dati italiano/inglese + learning rate",
+             ["3", "Codice di adattamento (50B, optimizer nuovo, dati, learning rate)",
               FATTO + " (provato su Kaggle)"],
              ["4", "Pilota corto su Kaggle: scelta del learning rate", FATTO + " (scelto 1×)"],
-             ["5", "Scelta dei benchmark italiani", "<b>In corso</b> (prova completa su Kaggle riuscita)"],
-             ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, prove 10% / 40%)", DA_FARE],
+             ["5", "Scelta dei benchmark italiani (prova completa su Kaggle riuscita)", "<b>In corso</b>"],
+             ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, fino a 1 miliardo di token)", DA_FARE],
              ["7", "PROPOSAL.md, report, consegna", DA_FARE]],
-            [10, 120, 40]),
+            [10, 110, 50]),
       PageBreak()]
 
 # ============================================================================================= #
@@ -163,7 +163,8 @@ s += [P("Decisioni prese e perché", h1),
               "Il tokenizer è fatto per l'inglese e spezza l'italiano in molti pezzi (circa 2,75 byte per "
               "token contro 4,67 dell'inglese), quindi 1 miliardo sarebbe poco testo. Con 3 miliardi possiamo misurare "
               "una curva: fermarci a 0,5 / 1 / 2 / 3 miliardi e vedere quanto italiano si guadagna e quanto "
-              "inglese si perde."],
+              "inglese si perde. <b>Aggiornamento 11 dicembre:</b> per tempo e costi l'addestramento ne legge "
+              "solo il primo miliardo (curva a 0,25 / 0,5 / 1); il corpus preparato resta lo stesso."],
              ["<b>Dev e test da circa 5 milioni di token</b>, dalla parte di test ufficiale",
               "Abbastanza per una misura stabile, misurabili in pochi minuti."],
              ["<b>Mescolamento con seme fisso</b> (1337)",
@@ -264,7 +265,8 @@ s += [P("Passo 0 — Ambiente di prova su Kaggle", h1),
       bullets([
           "La loss per token non è confrontabile tra le due lingue: per questo riportiamo anche i bits per byte.",
           "3 miliardi di token italiani sono circa 1,26 miliardi di parole, contro i circa 2,3 miliardi che "
-          "avremmo in inglese: è uno dei motivi per cui abbiamo scelto 3B e non 1B.",
+          "avremmo in inglese: era uno dei motivi per scegliere 3B. Con il piano ridotto dell'11 dicembre "
+          "(1 miliardo di token) leggiamo circa 420 milioni di parole italiane.",
           "La finestra del modello (2.048 token) contiene circa 1.500 parole inglesi ma solo circa 860 italiane.",
           "Il modello deve imparare a ricomporre le parole dai frammenti, quindi l'italiano è più difficile da "
           "imparare.",
@@ -433,6 +435,8 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
              ["D", "20%", "solo web", "1 miliardo", "aggiuntiva: <i>quale</i> inglese"]],
             [24, 20, 36, 46, 44]),
       Spacer(1, 3),
+      P("<b>Aggiornamento 11 dicembre:</b> piano ridotto per tempo e costi. A e B arrivano a 1 miliardo "
+        "(punti a 0,25 / 0,5 / 1), C1, C2 e D sono tolte. Vedi il paragrafo sul cambio di programma.", note),
       P("Si cambia una cosa alla volta. Costo stimato sulla 3090: circa 44–52 ore. Ogni prova si fa con un solo "
         "seme, quindi i risultati sono preliminari e le differenze piccolissime possono essere casuali.", note),
       P("<b>Proposta scritta.</b> Il modello del professore <i>templates/PROPOSAL.md</i> è compilato (in inglese, "
@@ -788,6 +792,19 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "5,6 GB, impronte verificate) e <i>~/MiniPLE-TrackF-data/backup_3090</i> per le copie dei risultati; "
         "Time Machine non è attivo, quindi dopo ogni sessione serve una seconda copia su un disco esterno o un "
         "cloud. Resta da decidere il budget massimo.", note),
+      P("<b>Cambio di programma (11 dicembre, sera).</b> Il piano completo richiedeva circa 46–52 ore di 3090 "
+        "in quattro noleggi: troppo, sia per il tempo che serve a preparare la presentazione prima della "
+        "scadenza (29 dicembre), sia per il costo. Il gruppo ha scelto la versione ridotta: A (solo italiano) e "
+        "B (20% di inglese) arrivano a <b>1 miliardo di token</b> (6.103 aggiornamenti) invece di 3, con punti "
+        "intermedi a 0,25 e 0,5 miliardi; le prove C1, C2 e D sono tolte. Restano uguali la domanda (A contro "
+        "B), le soglie dell'ipotesi, il learning rate (sempre 1× come valore massimo, con la stessa forma), i "
+        "dati, le valutazioni e il test finale. La traccia non chiede 3 miliardi né le prove aggiuntive: il "
+        "budget di adattamento lo dichiariamo noi e il replay è indicato come facoltativo. Si fa tutto su "
+        "<b>un'unica macchina</b>, circa 13–15 ore e circa 2,5 dollari, con una pausa dopo la prova breve per "
+        "controllare la velocità vera prima di partire con A e B. Opzioni scartate: 2 miliardi (circa 21–24 "
+        "ore) e 1 miliardo senza punti intermedi (circa 11–12 ore; i punti costano solo il 15% in più e danno "
+        "una curva). Nel report diremo che non sappiamo cosa succede oltre 1 miliardo e che proviamo una sola "
+        "quota di inglese. Aggiornati la proposta, lo script di lancio con i suoi test e la procedura.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -1029,7 +1046,10 @@ s += [P("Glossario", h1),
                                       "finale."],
                  ["11 dicembre 2026", "Scelte le cartelle del Mac per corpus e copie (~/MiniPLE-TrackF-data); "
                                       "scaricato da Kaggle il corpus italiano data_it_v3 (5,6 GB), impronte "
-                                      "identiche a quelle della proposta."]],
+                                      "identiche a quelle della proposta."],
+                 ["11 dicembre 2026", "Cambio di programma deciso dal gruppo: A e B fino a 1 miliardo di token "
+                                      "(punti a 0,25 e 0,5), niente C1, C2, D; tutto su un'unica macchina, circa "
+                                      "13–15 ore. Aggiornati proposta, script di lancio, test e procedura."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

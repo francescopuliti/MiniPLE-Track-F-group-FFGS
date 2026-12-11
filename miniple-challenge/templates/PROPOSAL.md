@@ -2,18 +2,18 @@
 
 - Team / authors: Francesco Puliti, Sara Marini
 - Primary track (A/B/C/D/E/F; specify D objective or F starting condition): **F — Italian model, starting condition 1: continued pretraining of the supplied 50B English base model** (not scratch training, no SFT).
-- One-sentence research question: When the 50B model is adapted to Italian with a fixed budget of 3B training tokens, how much English replay (0–40% of the tokens, drawn from the 50B's final English data mixture) is needed to limit English forgetting, and how much Italian quality does it cost?
-- Hypothesis and mechanism: Continued pretraining on Italian alone reuses the model's limited capacity (146.5M parameters) for a strongly shifted distribution, so English quality degrades (catastrophic forgetting). Mixing a fixed share of the English data the model last trained on rehearses that distribution and should reduce forgetting, at the cost of fewer Italian tokens. Measurable prediction at 3B tokens: 20% replay (B) reduces the rise in English validation CE over the unmodified 50B by at least half compared with 0% replay (A), while B's Italian dev bits-per-byte is at most 2% worse than A's. The hypothesis is rejected if B's English retention is not clearly better than A's, or if B's Italian cost exceeds 2%. The thresholds are fixed before the final runs and are not changed afterwards.
+- One-sentence research question: When the 50B model is adapted to Italian with a fixed budget of 1B training tokens, how much does English replay (20% of the tokens, drawn from the 50B's final English data mixture, against none) limit English forgetting, and how much Italian quality does it cost?
+- Hypothesis and mechanism: Continued pretraining on Italian alone reuses the model's limited capacity (146.5M parameters) for a strongly shifted distribution, so English quality degrades (catastrophic forgetting). Mixing a fixed share of the English data the model last trained on rehearses that distribution and should reduce forgetting, at the cost of fewer Italian tokens. Measurable prediction at 1B tokens: 20% replay (B) reduces the rise in English validation CE over the unmodified 50B by at least half compared with 0% replay (A), while B's Italian dev bits-per-byte is at most 2% worse than A's. The hypothesis is rejected if B's English retention is not clearly better than A's, or if B's Italian cost exceeds 2%. The thresholds are fixed before the final runs and are not changed afterwards; they were kept unchanged when the budget was reduced from 3B to 1B tokens on 11 December 2026, before any final run.
 - Primary metric and exact success criterion:
   - Italian quality: bits per byte (and token CE) on the full Italian dev split (5,000,022 tokens, all 2,441 windows of 2,048 tokens), computed with `scripts/evaluate_loss_it.py`.
   - English retention: full-vocabulary CE on the frozen L2 validation (128 × 2,048), plus the four original zero-shot benchmarks without `--limit` (HellaSwag `acc_norm`, PIQA `acc`, ARC-Easy `acc`, ARC-Challenge `acc_norm`; raw and normalized accuracy are both reported where available).
-  - Success criterion: the prediction above, evaluated at the final 3B checkpoints of A and B; benchmark differences are reported with their standard errors.
+  - Success criterion: the prediction above, evaluated at the final 1B checkpoints of A and B; benchmark differences are reported with their standard errors.
   - Starting point of the 50B (development measurement on a Kaggle T4, fp16, sdpa): Italian dev CE 4.2211 / 2.2155 bits per byte on the decontaminated dev split (`eval_50b_dev_v3`; 2.2154 on the dev split before decontamination); English validation CE 2.7964 (official reference 2.79972, RTX 3090 BF16); HellaSwag 0.3906, PIQA 0.6779, ARC-Easy 0.5829, ARC-Challenge 0.2782 (official 0.3923 / 0.6795 / 0.5838 / 0.2765). For the report, the 50B is re-measured on the RTX 3090 with the same settings as the adapted models.
 - Control and treatment (what changes, what is held fixed):
   - Reference: the unmodified 50B (no adaptation).
   - Control A: 0% replay (Italian only).
   - Treatment B: 20% English replay.
-  - Changes between A and B: only the replay share. With the same total budget, B reads 2.4B Italian + 0.6B English tokens; A reads 3.0B Italian.
+  - Changes between A and B: only the replay share. With the same total budget, B reads 0.8B Italian + 0.2B English tokens; A reads 1.0B Italian.
   - Held fixed: starting weights, fresh optimizer and its settings, total token budget, learning-rate schedule, batch geometry, the Italian document order (B reads a prefix of the same Italian stream as A), replay composition, seed 1337, evaluation protocol, hardware and precision.
 - Parameters: total / trainable / active / auxiliary; expected peak VRAM:
   - Parameters: 146,496,016 total = trainable = deployed = active per token; no auxiliary heads or experts; architecture unchanged.
@@ -43,16 +43,16 @@
     - `val_l2.bin` is never used for training.
     - The L3 data are not redistributed: on Kaggle they are downloaded into temporary storage only.
   - Mixing: every update reads 80 sequences of 2,048 tokens, and a fixed per-sequence pattern gives the exact replay share. For example, 20% = 64 Italian, 8 L2, 4 QA and 4 style sequences in every update. Each source is read once, in order, from its start. The data of an update therefore does not depend on the micro-batch size, so the Kaggle T4 and the RTX 3090 read the same sequences.
-  - Repeat exposure: none within a run (Italian ≤ 3.0B of 3.0B tokens, English ≤ 1.2B of the available streams). The English replay documents were very likely already seen by the 50B, since they come from the same sources; this is the intended rehearsal and will be stated in the report.
+  - Repeat exposure: none within a run (Italian ≤ 1.0B of the 3.0B prepared tokens, read from the start of the stream; English ≤ 0.2B of the available streams). The English replay documents were very likely already seen by the 50B, since they come from the same sources; this is the intended rehearsal and will be stated in the report.
 - Training token budget, evaluation grid, learning-rate schedule:
-  - Budget per arm: 18,310 updates × 163,840 tokens = 2,999,910,400 predicted tokens (Italian + English together). Ablations stop at the 1B branch point.
+  - Budget per arm: 6,103 updates × 163,840 tokens = 999,915,520 predicted tokens (Italian + English together). It was reduced on 11 December 2026 from 18,310 updates (2,999,910,400 tokens), and the ablations C1, C2 and D were dropped, for time and cost (see "Changes to the plan").
   - Evaluation grid:
     - every 250 updates (40,960,000 tokens), a quick check on a fixed subset of the Italian dev plus the English validation;
-    - at each branch endpoint (0.5 / 1 / 2 / 3B), the full Italian dev, the English validation and the four English benchmarks;
+    - at each branch endpoint (0.25 / 0.5 / 1B), the full Italian dev, the English validation and the four English benchmarks;
     - Italian benchmarks at the final checkpoints.
   - Learning-rate schedule: a re-warmed warmup–stable–decay (WSD) schedule with a new linear warmup to a peak LR, a constant phase, then a linear decay to 0.
     - Warmup: 10M tokens, rounded up to 62 updates (10,158,080 tokens), from 0 to the peak LR.
-    - Decay: linear to 0 over the last 20% of each endpoint. Branch endpoints at 0.5 / 1 / 2 / 3B are produced by decaying from checkpoints of the constant phase. For example, the 1B point decays from the 0.8B checkpoint. The branch decays add about 0.7B tokens per main arm.
+    - Decay: linear to 0 over the last 20% of each endpoint. The final 1B point decays from update 4,882 (0.8B). The branch endpoints at 0.25B (1,525 updates) and 0.5B (3,051 updates) are produced by decaying from checkpoints of the constant phase, at updates 1,220 (0.2B) and 2,441 (0.4B). The branch decays add about 0.15B tokens per main arm.
     - Peak LR: chosen in the pilot among the 50B peak (Muon 8e-4 / AdamW 6e-4), ½ and ¼ of it (both optimizers scaled together), then fixed for all arms. Chosen: 1×, i.e. Muon 8e-4 / AdamW 6e-4 (pilot of 6 December, confirmed by the group on 7 December; see "Changes to the plan").
     - Selection rule, fixed before the pilot: the lowest Italian bits per byte on the full dev split at the end of the pilot run wins. If two values are within 0.01 bpb, the lower LR is chosen, since it should cause less forgetting. A value is discarded if the English validation CE rises above 3.5.
     - Other optimizer settings are unchanged from the 50B: weight decay 0.1, same betas, gradient clipping at 1.0.
@@ -65,13 +65,13 @@
 
     | Run | Replay | Tokens | Estimated hours |
     |---|---|---|---|
-    | A | 0% | 3B, with branches | ~15–17 |
-    | B | 20% (50/25/25) | 3B, with branches | ~15–17 |
-    | C1 | 10% (50/25/25) | 1B | ~4–5 |
-    | C2 | 40% (50/25/25) | 1B | ~4–5 |
-    | D | 20% (L2 only) | 1B | ~4–5 |
-    | Evaluations, including the 50B re-measurement | — | — | ~2–3 |
-    | **Total** | | | **~44–52 GPU-hours** |
+    | Setup and checks, smoke run, 50B evaluation | — | — | ~2.5–3 |
+    | A, with the evaluation of its three endpoints | 0% | 1B, with branches at 0.25 / 0.5B | ~5–5.5 |
+    | B, with the evaluation of its three endpoints | 20% (50/25/25) | 1B, with branches at 0.25 / 0.5B | ~5–5.5 |
+    | Italian test split, once (50B, A, B) | — | — | <0.5 |
+    | **Total** | | | **~13–15 GPU-hours** |
+
+    All of it runs on one rented instance, with a stop after the smoke run for the group to confirm the measured speed (`vast/PROCEDURE.md`). The plan before 11 December (A and B to 3B, plus C1, C2 and D) was estimated at about 44–52 GPU-hours.
 
   - Kaggle T4: about 8.5 GPU-hours used so far (smoke test, pilot, the 50B re-measurement and the Italian benchmark check included: two failed attempts and the full check run, 1.8; the pilot took 5.3), plus about 4.9 CPU-hours for corpus preparation (v2 1.9, v3 3.0).
 - Pilot, correctness check, and ablation:
@@ -89,26 +89,23 @@
     - Branching from a stable checkpoint gave the intended decay to the new endpoint.
   - Pilot on Kaggle T4, in one notebook (about 5 GPU-hours): three runs with 20% replay at 1×, ½× and ¼× the 50B peak LR.
     - Each run reads about 30M tokens (183 updates: 62 warmup, 84 constant, 37 decay), about 75 minutes at the measured speed. All three read the same data in the same order. Every run includes the decay, so that the peak LRs are compared fairly.
-    - A quick evaluation every 25 updates (256 Italian dev sequences and the full English validation) shows the trend as well as the endpoint. If a lower LR is catching up, it would likely do better over 3B tokens; this is reported as a secondary signal and does not change the rule.
+    - A quick evaluation every 25 updates (256 Italian dev sequences and the full English validation) shows the trend as well as the endpoint. If a lower LR is catching up, it would likely do better over a final run; this is reported as a secondary signal and does not change the rule.
     - At the end of each run, the full Italian dev split and the English validation are measured with `scripts/evaluate_loss_it.py` on the final checkpoint and on the checkpoint saved just before the decay (update 146). This measures what the decay adds.
     - The four English benchmarks are run on the three final checkpoints. This is also a rehearsal of the evaluation of adapted models before the RTX 3090.
     - The selection rule above is applied to the full-dev results. The three final models (weights only) are kept to try the Italian benchmarks later, without new training.
     - The 0% against 20% comparison is not part of the pilot: no decision depends on it, and A and B measure it at full scale.
     - The pilot selects settings only. It is too short to predict final values, and a short run tends to favour a higher LR; the tie rule partly offsets this.
-  - Ablations on the RTX 3090, at 1B tokens and compared with the 1B branch points of A and B:
-    - C1/C2 vary the replay share (10% / 40%) with the composition fixed;
-    - D varies the composition (L2 only) with the share fixed at 20%.
-    - One factor changes at a time.
+  - Ablations: none in the final plan. C1/C2 (10% / 40% replay) and D (20% replay, L2 only), planned at 1B tokens, were dropped on 11 December 2026 for time and cost (see "Changes to the plan"). If time remains after A and B, one of them may be added as a declared extra run, compared with the 1B endpoints of A and B.
 - Stopping conditions and target-checkpoint saving:
   - Stop a run if:
     - the loss becomes non-finite or gradients overflow repeatedly;
     - the training loss diverges, i.e. stays above its starting value after warmup;
     - the English validation CE rises above 3.5 during the pilot, which indicates a learning rate far too high.
   - Saved checkpoints:
-    - the stable-phase branch checkpoints at 0.4 / 0.8 / 1.6 / 2.4B;
-    - the decayed endpoints at 0.5 / 1 / 2 / 3B;
+    - the stable-phase branch checkpoints at 0.2 / 0.4 / 0.8B;
+    - the decayed endpoints at 0.25 / 0.5 / 1B;
     - a recovery checkpoint every 1,000 updates.
-  - The submitted model is the final decayed 3B checkpoint of each main arm, with its SHA256.
+  - The submitted model is the final decayed 1B checkpoint of each main arm, with its SHA256.
 - Final evaluation / untouched test plan:
   - The untouched Italian test split is scored once at the end, with `--allow-test`, on the final checkpoints of A and B and on the unmodified 50B. All other decisions use the dev split only.
   - English retention is measured on the frozen L2 validation (128 × 2,048), which is public and was used during development. Following docs/PROTOCOL.md, English results are labelled development-set results; as far as the group knows, no separate English test set will be provided (11 December 2026).
@@ -201,12 +198,13 @@
     - Global PIQA (Chang et al., 2025, `mrlbenchmarks.github.io`), XCOPA (Ponti et al., 2020) and the Okapi translations of HellaSwag and ARC (Lai et al., 2023), as used by the pinned `lm_eval` tasks; full citations in the report.
 - Known risks or uncertainties:
   - Each arm is run with a single seed, so results are preliminary and small differences may be noise.
-  - The tokenizer is inefficient on Italian: 3B tokens are only about 1.26B Italian words, and the 2,048-token context holds about 860 Italian words. About half of the dev tokens are in documents longer than the context, so much text is seen without the start of its document.
+  - The budget is 1B tokens per arm (reduced from 3B on 11 December, for time and cost). Nothing is measured beyond 1B, so whether the benefit of replay grows or shrinks over a longer adaptation is not known. Only one replay share (20%) and one English composition are tested.
+  - The tokenizer is inefficient on Italian: 1B tokens are only about 0.42B Italian words, and the 2,048-token context holds about 860 Italian words. About half of the dev tokens are in documents longer than the context, so much text is seen without the start of its document.
   - The Italian train split comes from one of the 85 FineWeb2 `ita_Latn` files; whether that file represents the others was not checked.
-  - The pilot is short (about 1% of a final run) and cannot predict final values.
+  - The pilot is short (about 3% of a final run) and cannot predict final values.
   - fp16 on the T4 may overflow in training (mitigated by the gradient scaler).
   - RTX 3090 time estimates are extrapolated from the reference throughput; our script was measured only on the T4 (about 6,700 tokens/s in the smoke test, 6,160 in the pilot).
-  - The chosen peak LR (1×) had the highest English cost in the pilot: English CE +14% over the 50B against +7% at ½×, and 3.1 to 8.5 points lower English benchmark accuracy than the 50B. During the constant phase ½× was closing the Italian gap, so a lower LR might do better over 3B tokens. Both are reported as limitations.
+  - The chosen peak LR (1×) had the highest English cost in the pilot: English CE +14% over the 50B against +7% at ½×, and 3.1 to 8.5 points lower English benchmark accuracy than the 50B. During the constant phase ½× was closing the Italian gap, so a lower LR might do better over 1B tokens. Both are reported as limitations.
   - The replay data overlaps the 50B's own training sources.
   - Tuning budget: the peak LR is selected once, in the pilot with 20% replay, and then used for every arm, including the 0% control. All arms therefore share one tuning budget instead of each arm being tuned separately. This is a deliberate simplification: the LR is fixed before the final runs and is not a setting given to one arm only. It is reported as a limitation.
   - The instruction-style Evalita-LLM tasks may score near chance for a 146.5M base model, before and after adaptation. If so, this is reported as a result; the grammatical and completion tasks (MultiBLiMP, Global PIQA, translated set) are expected to be more informative. Global PIQA has only 100 items.
@@ -254,6 +252,14 @@ The proposal was first filled on 5 December 2026. Later changes, with their reas
   - Since then the checks also run in a copy of Kaggle's environment on the Mac (see "Checks before any GPU use"). The list, the metrics and the plan are unchanged.
 - 10 December: the RTX 3090 is rented on Vast.ai, chosen by the group, instead of "Vast.ai or Runpod". Before renting, the course installer's environment was rebuilt on the Mac and every check that needs no GPU was run there (`env_3090_mac_check_v1`).
 - 11 December: after re-reading the course documents, English results are labelled development-set results (the frozen validation is public and no separate English test set is expected), and the project deadline (29 December 2026) is recorded. Two omissions in "Our changes" were corrected. The tokenizer statistics the track asks for (tokens per character and byte, corpus coverage, document lengths) were measured on `data_it_v3` and recorded (`tokenizer_stats_v1`). The launcher for the RTX 3090 was written and tested before renting (see "Our changes"); the commands on the instance are run over ssh from the Mac, so the instance holds no credentials. An audit of the work so far found that the measurements made before choosing the Italian corpus (2 December) and the English bytes-per-token figure (5 December) had no record. Both are now recorded in `source_choice_v1`, and the 2 December measurements were re-run with identical results. The English figure is corrected from about 4.66 to 4.67 bytes/token; the earlier value also divided by the BOS positions. The same audit corrected the dev token count of v3 (5,000,022, not v2's 5,000,541) and added the deployed parameter count. The RTX 3090 will be installed with the package versions tested on the Mac (`vast/constraints_3090.txt`). Without them, it would have taken older versions of three torch dependencies from the PyTorch index and the newest version of every other package (`constraints_mac_check_v1`). The procedure for the RTX 3090 sessions was written (`vast/PROCEDURE.md`). It plans one instance per session, destroyed after its results are copied to the Mac and verified: (1) setup, smoke run and the 50B evaluation; (2) A; (3) B; (4) C1, C2, D and the final test. For the last session `mac_sync.py` can now send saved runs and evaluations back to a new instance, checked by sha256. No experimental setting changed.
+- 11 December, before any RTX 3090 run: the plan was reduced for time and cost. The group needs the results early enough to prepare the presentation before the deadline (29 December), and the full plan (about 46–52 GPU-hours in four rented sessions) was too long and too expensive.
+  - A and B now end at 1B tokens (6,103 updates, 999,915,520 tokens) instead of 3B, with branch endpoints at 0.25B and 0.5B instead of 0.5, 1 and 2B. The stable-phase checkpoints are at 0.2 / 0.4 / 0.8B.
+  - The ablations C1, C2 and D are dropped.
+  - Unchanged: the comparison of A and B, the hypothesis and its thresholds (now evaluated at 1B), the peak LR (1×) and the shape of the schedule, the data and their order, the evaluations and the final test.
+  - The course leaves the adaptation budget to the team and lists English replay as optional (docs/TRACKS.md). Every item of the track's minimum evidence is still produced.
+  - Options considered: 2B with branches at 0.5 and 1B (about 21–24 GPU-hours), and 1B without branches (about 11–12). The branches were kept because they cost about 15% more and show how the Italian gain and the English loss evolve.
+  - The estimate is now about 13–15 GPU-hours on one instance, with a stop after the smoke run for the group to confirm the measured speed (`vast/PROCEDURE.md`).
+  - Stated as limitations: nothing is measured beyond 1B, and only one replay share and one English composition are tested.
 
 ## Experiment ledger
 
@@ -280,7 +286,7 @@ Each row names its record folder in the Track F working repository: `kaggle/runs
 | 3090 environment Mac check (Mac CPU), `env_3090_mac_check_v1` | The RTX 3090 software environment of the course installer (Python 3.12, torch 2.8.0) rebuilt on the Mac; every check that runs without a GPU, compared with the Kaggle-like environment | — | eval only | CPU (Mac, ~0.4 h) | Done (10 Dec 2026): 96 tests pass; 41 fingerprints, quick run on the 50B, dry run on all questions, Italian and English losses identical to the Kaggle-like environment (English CE 2.796270, CPU fp32); pilot checkpoints saved with Python 3.13 do not open on 3.12; only some packages are pinned by the installer | Before the RTX 3090: launcher that records the run, pinned package versions, paths saved as text in checkpoints, Vast.ai procedure, short first run |
 | tokenizer statistics (Mac CPU), `tokenizer_stats_v1` | Tokens per character/byte, corpus coverage and document lengths of `data_it_v3`, as the track asks | — | measurement only | CPU (Mac, seconds) | Done (11 Dec 2026): 0.369 tokens/character, 0.363 tokens/byte on all splits; about 1.1% of FineWeb2 `ita_Latn` documents, from 1 of 85 files; median document 689 tokens, 12% longer than 2,048 | No setting changes; numbers used in the report |
 | package versions (Mac CPU), `constraints_mac_check_v1` | The tested package versions as a constraints file for the RTX 3090 installation | — | none | CPU (Mac, 10 min) | Done (11 Dec 2026): Mac environment rebuilt with the file is identical (84 packages; tests and fingerprints the same); all versions resolve for Linux, with PyPI added for three torch dependencies | Use the file for the 3090 installation |
-| A — control (RTX 3090) | 0% replay | 1337 | 3.0B | ~15–17 | Planned | — |
-| B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 3.0B | ~15–17 | Planned | — |
-| C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | ~4–5 each | Planned | — |
-| D — ablation (RTX 3090) | 20% replay, L2 only | 1337 | 1.0B | ~4–5 | Planned | — |
+| A — control (RTX 3090) | 0% replay | 1337 | 1.0B, with branches at 0.25 / 0.5B | ~5–5.5 | Planned (reduced from 3B on 11 Dec 2026) | — |
+| B — candidate (RTX 3090) | 20% replay (50/25/25) | 1337 | 1.0B, with branches at 0.25 / 0.5B | ~5–5.5 | Planned (reduced from 3B on 11 Dec 2026) | — |
+| C1 / C2 — ablation (RTX 3090) | 10% / 40% replay | 1337 | 1.0B | — | Dropped (11 Dec 2026, time and cost; never run) | — |
+| D — ablation (RTX 3090) | 20% replay, L2 only | 1337 | 1.0B | — | Dropped (11 Dec 2026, time and cost; never run) | — |

@@ -46,27 +46,30 @@ class PlanTests(unittest.TestCase):
     def test_arms_match_the_proposal(self):
         tpu = R.TOKENS_PER_UPDATE
         self.assertEqual(tpu, 163_840)
-        self.assertEqual(R.ARMS["A"]["end_tokens"] // tpu, 18_310)
-        self.assertEqual(R.ARMS["A"]["end_tokens"] // tpu * tpu, 2_999_910_400)
-        self.assertEqual((R.ARMS["A"]["replay_share"], R.ARMS["B"]["replay_share"]), (0.0, 0.2))
-        self.assertEqual(R.ARMS["B"]["replay_mix"], "l2_qa_style")
-        self.assertEqual({a: R.ARMS[a]["replay_share"] for a in ("C1", "C2", "D")}, {"C1": 0.1, "C2": 0.4, "D": 0.2})
-        self.assertEqual({a: R.ARMS[a]["replay_mix"] for a in ("C1", "C2", "D")},
-                         {"C1": "l2_qa_style", "C2": "l2_qa_style", "D": "l2"})
-        self.assertEqual({a: R.ARMS[a]["end_tokens"] for a in ("C1", "C2", "D")}, {a: 10**9 for a in ("C1", "C2", "D")})
+        # Reduced plan of 11 December 2026: A and B to 1B, branches at 0.25B and 0.5B, no C1, C2, D.
+        self.assertEqual(set(R.ARMS), {"A", "B", "smoke"})
         for arm in ("A", "B"):
-            self.assertEqual(R.ARMS[arm]["branches"], {"0.5B": 5 * 10**8, "1B": 10**9, "2B": 2 * 10**9})
-        # Stable-phase checkpoints at 0.4 / 0.8 / 1.6 / 2.4B (within one update).
-        starts = [R.stable_step("A", p) for p in ("0.5B", "1B", "2B")] + [R.decay_start(18_310)]
-        for step, tokens in zip(starts, (0.4e9, 0.8e9, 1.6e9, 2.4e9)):
+            self.assertEqual(R.ARMS[arm]["end_tokens"] // tpu, 6_103)
+            self.assertEqual(R.ARMS[arm]["end_tokens"] // tpu * tpu, 999_915_520)
+            self.assertEqual(R.ARMS[arm]["branches"], {"0.25B": 25 * 10**7, "0.5B": 5 * 10**8})
+            self.assertEqual(R.ARMS[arm]["replay_mix"], "l2_qa_style")
+        self.assertEqual((R.ARMS["A"]["replay_share"], R.ARMS["B"]["replay_share"]), (0.0, 0.2))
+        self.assertEqual({label: R.ARMS["A"]["branches"][label] // tpu for label in ("0.25B", "0.5B")},
+                         {"0.25B": 1_525, "0.5B": 3_051})
+        # Stable-phase checkpoints at 0.2 / 0.4 / 0.8B (within one update): updates 1,220 / 2,441 / 4,882.
+        starts = [R.stable_step("A", p) for p in ("0.25B", "0.5B")] + [R.decay_start(6_103)]
+        self.assertEqual(starts, [1_220, 2_441, 4_882])
+        for step, tokens in zip(starts, (0.2e9, 0.4e9, 0.8e9)):
             self.assertLess(abs(step * tpu - tokens), tpu)
+        self.assertEqual(R.known_models(), ["50B", "A", "A_0.25B", "A_0.5B", "B", "B_0.25B", "B_0.5B",
+                                            "smoke", "smoke_90u"])
         self.assertEqual(R.COMMON_TRAIN["--warmup-tokens"], "10000000")
         self.assertEqual(R.CKPT_50B_SHA256, "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898")
 
     @unittest.skipIf(torch is None, "needs torch")
     def test_decay_rule_and_mixes_are_those_of_adapt_italian(self):
         warmup = -(-R.WARMUP_TOKENS // R.TOKENS_PER_UPDATE)
-        for tokens in (5 * 10**8, 10**9, 2 * 10**9, 3 * 10**9, R.ARMS["smoke"]["end_tokens"], 90 * R.TOKENS_PER_UPDATE):
+        for tokens in (25 * 10**7, 5 * 10**8, 10**9, 3 * 10**9, R.ARMS["smoke"]["end_tokens"], 90 * R.TOKENS_PER_UPDATE):
             steps = tokens // R.TOKENS_PER_UPDATE
             self.assertEqual(R.decay_start(steps), adapt_italian.decay_start(steps, R.DECAY_FRACTION, warmup))
         for spec in R.ARMS.values():
@@ -78,8 +81,8 @@ class PlanTests(unittest.TestCase):
         if not proposal.exists():   # not uploaded to the instance (personal data)
             self.skipTest("PROPOSAL.md is only on the Mac")
         text = proposal.read_text()
-        for phrase in ("18,310 updates × 163,840 tokens", "0.4 / 0.8 / 1.6 / 2.4B", "branch endpoint (0.5 / 1 / 2 / 3B)",
-                       "C1/C2 vary the replay share (10% / 40%)", "D varies the composition (L2 only)",
+        for phrase in ("6,103 updates × 163,840 tokens = 999,915,520", "0.2 / 0.4 / 0.8B", "branch endpoint (0.25 / 0.5 / 1B)",
+                       "the ablations C1, C2 and D were dropped",
                        "Warmup: 10M tokens", "linear to 0 over the last 20%", "Muon 8e-4 / AdamW 6e-4",
                        "`957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898`",
                        "a recovery checkpoint every 1,000 updates", "every 250 updates (40,960,000 tokens)"):

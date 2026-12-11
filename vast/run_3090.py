@@ -22,7 +22,7 @@ Commands (run from anywhere; nothing is ever deleted or overwritten):
   preflight                      the docs/SETUP.md checks in order, before any training
   train ARM                      fresh run from the 50B, or resume from its newest checkpoint
   branch ARM POINT               a shorter endpoint decayed from a stable-phase checkpoint of ARM
-  evaluate MODEL [--quick]       the PROPOSAL evaluations of one model (50B, A, A_1B, ..., C1, C2, D)
+  evaluate MODEL [--quick]       the PROPOSAL evaluations of one model (50B, A, A_0.25B, A_0.5B, B, ...)
   final-test                     the untouched Italian test split, once, on the 50B, A and B
   status                         short summary of runs, GPU and disk
   hashes                         sha256 of every file under runs/, evals/, sessions/ (MANIFEST.sha256)
@@ -68,14 +68,13 @@ B = 1_000_000_000
 SMOKE_UPDATES = 100
 ARMS = {
     # name: replay share, replay mix, end tokens, branch endpoints {label: tokens}, settings that differ
-    "A": {"replay_share": 0.0, "replay_mix": "l2_qa_style", "end_tokens": 3 * B,
-          "branches": {"0.5B": B // 2, "1B": B, "2B": 2 * B}},
-    "B": {"replay_share": 0.2, "replay_mix": "l2_qa_style", "end_tokens": 3 * B,
-          "branches": {"0.5B": B // 2, "1B": B, "2B": 2 * B}},
-    "C1": {"replay_share": 0.1, "replay_mix": "l2_qa_style", "end_tokens": B, "branches": {}},
-    "C2": {"replay_share": 0.4, "replay_mix": "l2_qa_style", "end_tokens": B, "branches": {}},
-    "D": {"replay_share": 0.2, "replay_mix": "l2", "end_tokens": B, "branches": {}},
-    # Session 1 on the RTX 3090: speed, memory, compile, save/resume, a branch, the evaluation pipeline.
+    # Reduced plan of 11 December 2026 (PROPOSAL "Changes to the plan"): A and B end at 1B tokens, with
+    # branch endpoints at 0.25B and 0.5B; the ablations C1, C2 and D were dropped.
+    "A": {"replay_share": 0.0, "replay_mix": "l2_qa_style", "end_tokens": B,
+          "branches": {"0.25B": B // 4, "0.5B": B // 2}},
+    "B": {"replay_share": 0.2, "replay_mix": "l2_qa_style", "end_tokens": B,
+          "branches": {"0.25B": B // 4, "0.5B": B // 2}},
+    # Phase 2 on the RTX 3090 (vast/PROCEDURE.md): speed, memory, compile, save/resume, a branch, the evaluation pipeline.
     "smoke": {"replay_share": 0.2, "replay_mix": "l2_qa_style", "end_tokens": SMOKE_UPDATES * TOKENS_PER_UPDATE,
               "branches": {"90u": 90 * TOKENS_PER_UPDATE},
               "overrides": {"--save-interval": "25", "--eval-interval": "50"}},

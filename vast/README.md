@@ -2,7 +2,7 @@
 
 Two tools; the plan they follow is in `miniple-challenge/templates/PROPOSAL.md`, the course rules in
 `miniple-challenge/docs/SETUP.md` and `docs/PROTOCOL.md`, the instance setup in the course's Vast.ai quickstart.
-The step-by-step procedure for each session is in [PROCEDURE.md](PROCEDURE.md).
+The step-by-step procedure (one instance; plan of 11 December: A and B to 1B) is in [PROCEDURE.md](PROCEDURE.md).
 
 | File | Runs on | Purpose |
 |---|---|---|
@@ -28,9 +28,9 @@ On the instance, in `/workspace/trackf`, inside tmux:
 ```bash
 python3 vast/run_3090.py install                # course installer, with the versions of constraints_3090.txt
 python3 vast/run_3090.py preflight
-python3 vast/run_3090.py train smoke            # then A, B, C1, C2, D
-python3 vast/run_3090.py branch A 1B            # 0.5B, 1B, 2B for A and B
-python3 vast/run_3090.py evaluate A             # 50B, A, A_0.5B, ..., C1, C2, D
+python3 vast/run_3090.py train smoke            # then A and B
+python3 vast/run_3090.py branch A 0.5B          # 0.25B and 0.5B, for A and B
+python3 vast/run_3090.py evaluate A             # 50B, A, A_0.25B, A_0.5B, B, B_0.25B, B_0.5B
 python3 vast/run_3090.py final-test             # once, at the end: Italian test split on 50B, A, B
 python3 vast/run_3090.py status
 ```

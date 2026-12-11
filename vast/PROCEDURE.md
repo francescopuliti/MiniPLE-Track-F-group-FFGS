@@ -1,13 +1,13 @@
-# Procedure for the RTX 3090 sessions on Vast.ai
+# Procedure for the RTX 3090 work on Vast.ai
 
 This is the step-by-step procedure for the final runs of Track F. It follows the course's Vast.ai quickstart (SSH key, instance choice, disk fixed at creation, `~/.no_auto_tmux`, tmux, copy results out before destroying), `docs/SETUP.md` (installation and checks in its order) and `docs/PROTOCOL.md` (what is recorded). The tools are `vast/run_3090.py` (on the instance) and `vast/mac_sync.py` (on the Mac), described in `vast/README.md`.
 
-**Status (11 December 2026):** written and checked against the tools; not yet used. Before session 1 the group still has to approve the budget and the maximum spend.
+**Status (11 December 2026):** written and checked against the tools; not yet used. On 11 December the group reduced the plan to A and B at 1B tokens, with branches at 0.25B and 0.5B and no C1, C2 or D, all on one instance (PROPOSAL "Changes to the plan"). Before renting, the group still has to approve the budget and the maximum spend.
 
 **Folders on the Mac** (chosen on 11 December 2026). Both are in the home folder: outside the repository, outside `/tmp`, and not synced to iCloud.
 - `ITALIAN_DIR` = `~/MiniPLE-TrackF-data/italian_corpus/fineweb2_ita_3b_v3`. This is the output of the Kaggle notebook `miniple-track-f-data-it-v3` (record `data_it_v3`), downloaded on 11 December 2026. Its three `.bin` files match `data.sha256` and the PROPOSAL hashes, and its other files are identical to the record's copies.
 - `BACKUP_DIR` = `~/MiniPLE-TrackF-data/backup_3090`. Up to about 50 GB; the disk has more than 300 GB free.
-- Time Machine is not set up on this Mac. After each session, a second copy of `BACKUP_DIR` goes to an external disk or a cloud service chosen by the group, at the latest before the session-2 instance is destroyed.
+- Time Machine is not set up on this Mac. A second copy of `BACKUP_DIR` goes to an external disk or a cloud service chosen by the group: once A is finished, and again at the end, before the instance is destroyed.
 
 ## Roles and rules
 
@@ -21,19 +21,21 @@ This is the step-by-step procedure for the final runs of Track F. It follows the
 - **The English corpus never leaves the instance** (course L3 notice: no rehosting). `mac_sync.py pull` copies only `runs/`, `evals/` and `sessions/`.
 - **Nothing is deleted or overwritten.** The tools refuse to repeat completed work, and keep interrupted attempts.
 
-## Sessions
+## Phases on one instance
 
-One instance per session; it is destroyed after its results are copied to the Mac and verified. Hours are estimates from the reference throughput (about 75,000 tokens/s); session 1 measures the real speed.
+All the work runs on one instance, which is destroyed only after every result is copied to the Mac and verified. Hours are estimates from the reference throughput (about 75,000 tokens/s); phase 2 measures the real speed.
 
-| Session | Work | Hours (estimate) | Cost at 0.18 $/h |
+| Phase | Work | Hours (estimate) | Cost at 0.18 $/h |
 |---|---|---:|---:|
-| 1 | Setup and checks; smoke run (100 updates) with an interruption and resume, a branch, a quick evaluation; full evaluation of the 50B | ~3 | ~0.5 $ |
-| 2 | A (3B, 0% replay), its branches A_0.5B, A_1B, A_2B; evaluation of the four | ~15–17 | ~3 $ |
-| 3 | B (3B, 20% replay), its branches; evaluation of the four | ~15–17 | ~3 $ |
-| 4 | C1, C2, D (1B each); their evaluation; then the Italian test split, once, on the 50B, A and B | ~13–15 | ~2.5 $ |
-| | **Total** | **~46–52** | **~9 $** |
+| 1 | Setup and checks (sections 2–4) | ~1 | ~0.2 $ |
+| 2 | Smoke run (100 updates) with an interruption and resume, a branch, a quick evaluation; full evaluation of the 50B | ~1.5–2 | ~0.3 $ |
+| — | **Stop.** The operator reports the measured speed, memory and evaluation times and the recomputed estimate; phases 3–5 start only after the group's go | — | the instance is billed while it waits |
+| 3 | A (1B, 0% replay), its branches A_0.25B and A_0.5B; evaluation of the three | ~5–5.5 | ~1 $ |
+| 4 | B (1B, 20% replay), its branches B_0.25B and B_0.5B; evaluation of the three | ~5–5.5 | ~1 $ |
+| 5 | The Italian test split, once, on the 50B, A and B | <0.5 | <0.1 $ |
+| | **Total** | **~13–15** | **~2.5 $** |
 
-The price depends on the offer chosen. Disk and network may be billed separately (see the offer). The group fixes a maximum spend before session 1. If an estimate grows by more than about 25% (for example, because session 1 measures a lower speed), work stops and the plan is discussed again.
+The price depends on the offer chosen. Disk and network may be billed separately (see the offer). The group fixes a maximum spend before renting. If an estimate grows by more than about 25% (for example, because phase 2 measures a lower speed), work stops and the plan is discussed again. The plan before 11 December used four instances (one per session) and about 46–52 hours.
 
 ## 1. Choosing and renting the instance (group, on the website)
 
@@ -52,7 +54,8 @@ Filters on the Vast.ai search page:
   | English corpus | 12 GB during extraction, 6 GB after |
   | Italian corpus | 6 GB |
   | 50B | 1.4 GB |
-  | checkpoints of a 3B run with its branches | about 15 GB |
+  | checkpoints of the smoke run | about 6 GB |
+  | checkpoints of A and B with their branches | about 10 GB each |
   | compiler caches | a few GB |
 
   No separate volume is needed: the Mac keeps the backup.
@@ -78,7 +81,7 @@ These are checked before going on:
 - the disk has the size requested;
 - `python3.12`, `rsync` and `tmux` work.
 
-The host key fingerprint shown at the first connection is noted in the session record.
+The host key fingerprint shown at the first connection is noted in the record card (section 8).
 
 ## 3. Code and Italian corpus (the operator, on the Mac)
 
@@ -110,7 +113,7 @@ ssh -p PORT HOST "tmux capture-pane -p -t install | tail -20"      # progress
    - `scripts/debug.sh`.
 3. `python3 vast/run_3090.py status`: GPU, disk free, runs.
 
-## 5. Backups during the session (the operator, on the Mac)
+## 5. Backups during the work (the operator, on the Mac)
 
 As soon as training starts, a pull every 30 minutes runs on the Mac. It keeps the Mac awake (`caffeinate`), so the Mac must stay on power and online.
 
@@ -123,36 +126,31 @@ caffeinate -i python3 vast/mac_sync.py pull --host HOST --port PORT --backup-dir
 - `BACKUP_DIR/pull_log.jsonl` records every pull.
 - If the Mac sleeps or goes offline, training continues; only the backups pause.
 
-## 6. The work of each session (the operator, on the instance, in tmux, after a go)
+## 6. The work on the instance (the operator, in tmux, after a go)
 
-**Session 1**
+**Phase 2**
 1. `train smoke`: 100 updates with 20% replay, compiled, at the course launcher's settings. It saves every 25 updates and evaluates every 50.
 2. **Interrupt and resume.** When the log shows an update after 50, the operator sends Ctrl-C to the tmux session (`tmux send-keys -t smoke C-c`). The segment ends as `interrupted`. `train smoke` is then run again: it resumes from the newest checkpoint, and records the downtime and the replayed updates.
 3. `branch smoke 90u`: a shorter endpoint, decayed from a stable-phase checkpoint.
 4. `evaluate smoke --quick`: every evaluator, on a few windows and questions. This checks the pipeline only, and is never reported.
 5. `evaluate 50B`: the full evaluation of the 50B on the RTX 3090 (Italian dev, English validation, English and Italian benchmarks). This is the starting point of the report.
-6. **What session 1 measures** (`status`, `segments.jsonl`, `metrics.jsonl`):
+6. **What phase 2 measures** (`status`, `segments.jsonl`, `metrics.jsonl`):
    - tokens per second after compilation;
    - the compile time;
    - peak allocated and reserved memory (about 19 GiB expected);
    - the time of each evaluation.
 
-   Before session 2 these numbers are compared with the estimates above, and the plan is confirmed or revised with the group.
+   **Stop.** The operator reports these numbers with the estimate recomputed from them. The plan is confirmed or revised with the group, and phases 3–5 start only after its go.
 
-**Session 2:** `train A`; then `branch A 0.5B`, `branch A 1B`, `branch A 2B`; then `evaluate A`, `evaluate A_0.5B`, `evaluate A_1B`, `evaluate A_2B`.
+**Phases 3–5**, after the go, as one chain in a tmux session:
+```bash
+train A && branch A 0.25B && branch A 0.5B && evaluate A && evaluate A_0.25B && evaluate A_0.5B \
+  && train B && branch B 0.25B && branch B 0.5B && evaluate B && evaluate B_0.25B && evaluate B_0.5B \
+  && final-test
+```
+Each name stands for `python3 vast/run_3090.py NAME`. The branches start from the stable checkpoints that `train` leaves (updates 1,220 and 2,441). `final-test` runs once: the untouched Italian test split on the 50B, A and B; the launcher refuses a second run. If one command fails, the chain stops there, and nothing after it runs.
 
-**Session 3:** the same with B.
-
-**Session 4:**
-1. `train C1`, `train C2`, `train D`, then `evaluate` for each.
-2. While C1 trains, the Mac sends back what the final test needs, without replacing anything and checking hashes:
-   ```bash
-   python3 vast/mac_sync.py push --host HOST --port PORT --italian-dir ITALIAN_DIR --backup-dir BACKUP_DIR \
-     --restore-run A --restore-run B --restore-eval 50B --restore-eval A --restore-eval B
-   ```
-3. `final-test`, once: the untouched Italian test split on the 50B, A and B. The launcher refuses a second run.
-
-The commands chain in one tmux session when nothing needs checking in between, for example `train A && branch A 0.5B && …`. The operator checks progress with `status` and reports to the group at agreed times.
+The operator checks progress with `status` and reports to the group at agreed times.
 
 **Divergence check.** The PROPOSAL also stops a run whose training loss stays above its starting value after the warmup (62 updates). The launcher stops a run by itself only for a non-finite loss or gradients, so this check is the operator's. At every progress check after update 62, the operator compares the latest training losses in `runs/<run>/metrics.jsonl` with the first logged one (update 10). If they stay above it, the operator stops the run with Ctrl-C in its tmux session, reports to the group, and the group decides. The segment ends as `interrupted`, and the run is kept as it is.
 
@@ -166,17 +164,17 @@ The commands chain in one tmux session when nothing needs checking in between, f
 | The training loss stays above its starting value after the warmup (divergence, PROPOSAL stopping condition) | The operator stops the run (see "Divergence check" in section 6); the run is kept as it is, and the group decides |
 | The connection drops | Nothing is lost: the work continues in tmux; reconnect and check `status` |
 | The process dies (out of memory, crash) | `train ARM` again resumes from the newest checkpoint; the segment is recorded as interrupted or failed |
-| The instance or host goes down | Rent a new instance (steps 1–4), then `push … --restore-run ARM --backup-dir BACKUP_DIR` and `train ARM`. It resumes from the last backed-up checkpoint (`latest.pt` every 1,000 updates, about 40 minutes of training). The replayed compute and the downtime are recorded. |
+| The instance or host goes down | Rent a new instance (steps 1–4), then `push … --backup-dir BACKUP_DIR --restore-run ARM` and `train ARM`. It resumes from the last backed-up checkpoint (`latest.pt` every 1,000 updates, about 40 minutes of training). The replayed compute and the downtime are recorded. Everything already finished is sent back too (for example `--restore-run A --restore-run A_0.25B --restore-run A_0.5B --restore-eval 50B --restore-eval A`), because `final-test` needs the runs and dev evaluations of A and B and the evaluation of the 50B. Restored files never replace files on the instance and are checked by sha256. |
 | Disk almost full | `status` shows it; nothing is deleted on the instance without a backup and a go |
 | Cost above the agreed maximum | Stop at the next checkpoint and discuss |
 
-## 8. End of a session
+## 8. End of the work on the instance
 
 1. Wait until every command in tmux has finished (`status`: no run `running`).
-2. Run a final `pull` without `--every`, then check that `pull_log.jsonl` shows 0 files changed and 0 missing. Also check that every `hashes.json` of the session's runs matches the copied checkpoints.
+2. Run a final `pull` without `--every`, then check that `pull_log.jsonl` shows 0 files changed and 0 missing. Also check that every `hashes.json` of the runs matches the copied checkpoints.
 3. The operator reports the result to the group (what ran, times, verified files). Only then does the group **destroy** the instance from the website. Destroy, not stop: a stopped instance keeps charging for storage, and may not get its GPU back.
 4. On the Mac, remove the old host key, because Vast.ai reuses addresses and ports: `ssh-keygen -R "[ADDRESS]:PORT"`.
-5. **Record.** A record card for the session, with:
+5. **Record.** A record card for the instance, with:
    - the commands, exits and times;
    - the GPU and driver, and the instance and price;
    - the host key fingerprint;

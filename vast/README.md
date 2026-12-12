@@ -3,6 +3,7 @@
 Two tools; the plan they follow is in `miniple-challenge/templates/PROPOSAL.md`, the course rules in
 `miniple-challenge/docs/SETUP.md` and `docs/PROTOCOL.md`, the instance setup in the course's Vast.ai quickstart.
 The step-by-step procedure (one instance; plan of 11 December: A and B to 1B) is in [PROCEDURE.md](PROCEDURE.md).
+The record of the RTX 3090 session (11–12 December 2026: setup, 50B, A, B, final test) is [records/rtx3090_20261211/RUN.md](records/rtx3090_20261211/RUN.md).
 
 | File | Runs on | Purpose |
 |---|---|---|

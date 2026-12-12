@@ -1,0 +1,58 @@
+{
+  "checkpoint": "/workspace/trackf/runs/A/final.pt",
+  "step": 6103,
+  "zero_shot": true,
+  "limit": null,
+  "dataset_revisions": {
+    "Rowan/hellaswag": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+    "baber/piqa": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453"
+  },
+  "truncated_requests": 0,
+  "environment": {
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "attention_backend": "flash",
+    "dtype": "torch.bfloat16",
+    "batch_size": 8,
+    "torch_version": "2.8.0+cu128"
+  },
+  "results": {
+    "hellaswag": {
+      "name": "hellaswag",
+      "alias": "hellaswag",
+      "sample_len": 10042,
+      "acc,none": 0.27086237801234814,
+      "acc_stderr,none": 0.004434969257446433,
+      "acc_norm,none": 0.28231428002389963,
+      "acc_norm_stderr,none": 0.004492055279407451
+    },
+    "piqa": {
+      "name": "piqa",
+      "alias": "piqa",
+      "sample_len": 1838,
+      "acc,none": 0.5658324265505985,
+      "acc_stderr,none": 0.011564264866016225,
+      "acc_norm,none": 0.5495103373231773,
+      "acc_norm_stderr,none": 0.011608491028638193
+    },
+    "arc_easy": {
+      "name": "arc_easy",
+      "alias": "arc_easy",
+      "sample_len": 2376,
+      "acc,none": 0.3207070707070707,
+      "acc_stderr,none": 0.009577474571108819,
+      "acc_norm,none": 0.3202861952861953,
+      "acc_norm_stderr,none": 0.009574152668739516
+    },
+    "arc_challenge": {
+      "name": "arc_challenge",
+      "alias": "arc_challenge",
+      "sample_len": 1172,
+      "acc,none": 0.17235494880546076,
+      "acc_stderr,none": 0.011037113093461288,
+      "acc_norm,none": 0.22440273037542663,
+      "acc_norm_stderr,none": 0.012191404938603725
+    }
+  }
+}

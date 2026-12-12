@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "11 dicembre 2026"
+AGGIORNATO = "12 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -114,8 +114,8 @@ s += [P("Avanzamento step by step", title),
           "La T4 gratuita di Kaggle riproduce i numeri della RTX 3090.<br/>"
           "• <b>Pilota:</b> l'italiano migliora di un terzo, l'inglese peggiora di più con learning rate "
           "alti. Scelto <b>1×</b>.<br/>"
-          "• <b>Ora:</b> pronti per la RTX 3090, con il <b>piano ridotto</b> dell'11 dicembre (tempo e costi): A "
-          "e B fino a 1 miliardo di token, niente C1, C2, D; circa 13–15 ore su un'unica macchina."),
+          "• <b>12 dicembre:</b> A (0%) e B (20%) fatti sulla RTX 3090 fino a 1 miliardo di token, 3,54 dollari. "
+          "<b>Previsione confermata.</b> Ora: grafici, analisi, report."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -147,8 +147,8 @@ s += [P("Avanzamento step by step", title),
               FATTO + " (provato su Kaggle)"],
              ["4", "Pilota corto su Kaggle: scelta del learning rate", FATTO + " (scelto 1×)"],
              ["5", "Scelta dei benchmark italiani (prova completa su Kaggle riuscita)", "<b>In corso</b>"],
-             ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, fino a 1 miliardo di token)", DA_FARE],
-             ["7", "PROPOSAL.md, report, consegna", DA_FARE]],
+             ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, fino a 1 miliardo di token)", FATTO],
+             ["7", "PROPOSAL.md, report, consegna", PROSSIMO]],
             [10, 110, 50]),
       PageBreak()]
 
@@ -805,6 +805,32 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "ore) e 1 miliardo senza punti intermedi (circa 11–12 ore; i punti costano solo il 15% in più e danno "
         "una curva). Nel report diremo che non sappiamo cosa succede oltre 1 miliardo e che proviamo una sola "
         "quota di inglese. Aggiornati la proposta, lo script di lancio con i suoi test e la procedura.", note),
+      P("<b>La sessione sulla RTX 3090 (11–12 dicembre).</b> Una sola macchina in Belgio (0,246 dollari "
+        "l'ora), dalle 23:25 dell'11 alle 13:00 circa del 12 (ora italiana). Installazione e controlli passati; "
+        "prova breve con interruzione e ripresa identica (loss 3,0414 prima, 3,0413 dopo); il 50B dà gli stessi "
+        "numeri ufficiali (loss inglese 2,7996, benchmark uguali alla quarta cifra). Velocità circa 68.600 "
+        "token al secondo, circa il 9% sotto il riferimento. Poi, di fila e senza errori: A (4 ore e 14 minuti), le "
+        "sue diramazioni, le valutazioni, B (4 ore e 12 minuti), le sue diramazioni, le valutazioni e il test "
+        "finale, usato una sola volta. Spesa <b>3,54 dollari</b> su 9 di massimo. Tutto è copiato e verificato "
+        "sul Mac (29 GB, 214 file, 0 differenze), poi la macchina è stata distrutta. Scheda: "
+        "<i>vast/records/rtx3090_20261211/RUN.md</i>.", note),
+      table([["Modello", "Italiano dev (bpb)", "Inglese (loss)", "HellaSwag", "MultiBLiMP", "Italiano test (bpb)"],
+             ["50B (partenza)", "2,216", "2,800", "0,392", "0,564", "2,214"],
+             ["A 0,25 / 0,5 / 1 mld", "1,104 / 1,061 / 1,026", "4,333 / 4,445 / 4,483", "0,282", "0,953", "1,022"],
+             ["B 0,25 / 0,5 / 1 mld", "1,127 / 1,081 / 1,043", "3,204 / 3,193 / 3,177", "0,320", "0,948", "1,040"]],
+            [30, 36, 34, 20, 22, 28]),
+      Spacer(1, 3),
+      P("Bpb = bit per byte; per bpb e loss più basso è meglio. HellaSwag (inglese) e MultiBLiMP (grammatica "
+        "italiana) sono dei modelli a 1 miliardo. <b>La previsione della proposta è confermata</b>, con soglie "
+        "fissate prima: con il 20% di inglese la loss inglese sale di 0,38 invece di 1,68 (−78%, serviva almeno "
+        "−50%) e l'italiano costa l'1,7% (massimo ammesso 2%). Il margine sull'italiano è stretto. Nel report "
+        "vanno ancora le differenze dei benchmark con i loro errori e l'analisi degli errori di MultiBLiMP.", note),
+      P("<b>Due cose andate diversamente dalla procedura.</b> (1) Verso le 3:30 la macchina ha cambiato "
+        "indirizzo IP: il lavoro è andato avanti, ma per circa 9 ore il Mac non l'ha raggiunta, quindi niente "
+        "copie e niente controllo di divergenza. Il controllo è stato rifatto dopo su tutte le loss registrate "
+        "e non scatta mai. (2) L'interruzione voluta della prova breve è registrata come «failed (exit 1)» "
+        "invece che «interrupted»; la ripresa ha funzionato e il codice non è stato cambiato durante la "
+        "sessione, per non rifare i controlli.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -846,7 +872,12 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "Nel checkpoint ci sono i percorsi delle cartelle, salvati in un formato che dipende dalla versione di "
               "Python (Kaggle 3.13, 3090 3.12)",
               "Corretto l'11 dicembre: i percorsi si salvano come testo (test nuovo). Lezione: "
-              "ricreare sul Mac anche l'ambiente della 3090 prima di noleggiarla"]],
+              "ricreare sul Mac anche l'ambiente della 3090 prima di noleggiarla"],
+             ["Contatto con la 3090 perso per circa 9 ore (12 dicembre, notte)",
+              "La macchina ha cambiato indirizzo IP pubblico; porta e chiave sono rimaste uguali e il lavoro è "
+              "continuato",
+              "Nuovo indirizzo letto dalla console di Vast.ai, chiave dell'host confrontata. Lezione: se la porta "
+              "non risponde, guardare subito l'indirizzo nella console invece di aspettare"]],
             [45, 62, 63])]),
       Spacer(1, 3),
       P("In tutti i casi le protezioni hanno funzionato: nessun numero è stato prodotto con codice non "
@@ -886,6 +917,8 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
              ["Log e risultati di ogni esecuzione", "<i>MiniPLE-TrackF/kaggle/runs/</i>, una cartella per "
               "tentativo, compresi quelli falliti, con la scheda <i>RUN.md</i> (scopo, versione del codice, "
               "comandi esatti, risultato, decisione) e il sorgente esatto del notebook"],
+             ["Risultati finali della RTX 3090", "scheda e file piccoli in <i>MiniPLE-TrackF/vast/records/"
+              "rtx3090_20261211/</i>; i checkpoint (29 GB) in <i>~/MiniPLE-TrackF-data/backup_3090</i> sul Mac"],
              ["Corpus italiano (circa 6 GB)", "output del notebook Kaggle <i>miniple-track-f-data-it-v3</i> (quello "
               "in uso); il precedente è in <i>miniple-track-f-data-it</i>"],
              ["Questo documento", "generato da <i>MiniPLE-TrackF/avanzamento/genera_avanzamento.py</i>"]],
@@ -1051,7 +1084,14 @@ s += [P("Glossario", h1),
                                       "(punti a 0,25 e 0,5), niente C1, C2, D; tutto su un'unica macchina, circa "
                                       "13–15 ore. Aggiornati proposta, script di lancio, test e procedura."],
                  ["11 dicembre 2026", "Budget approvato dal gruppo: 10 dollari di credito su Vast.ai, senza "
-                                      "ricarica automatica; spesa massima 9 dollari (stima prudente circa 7)."]],
+                                      "ricarica automatica; spesa massima 9 dollari (stima prudente circa 7)."],
+                 ["11 dicembre 2026", "Noleggiata la RTX 3090 su Vast.ai (Belgio, 0,246 dollari l'ora). Fasi 1 e 2: "
+                                      "installazione, controlli, prova breve con ripresa, 50B identico ai valori "
+                                      "ufficiali. Via del gruppo per A e B."],
+                 ["12 dicembre 2026", "A e B finiti con diramazioni, valutazioni e test finale, senza errori. "
+                                      "Previsione confermata (inglese −78%, italiano +1,7%). Copia verificata sul "
+                                      "Mac, macchina distrutta; spesa 3,54 dollari. Scheda vast/records/"
+                                      "rtx3090_20261211/; proposta aggiornata."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

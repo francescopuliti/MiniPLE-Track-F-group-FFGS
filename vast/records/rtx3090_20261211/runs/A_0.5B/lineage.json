@@ -1,0 +1,9 @@
+{
+  "final.pt": {
+    "sha256": "d3361d86ec1b199b4465e67603dfc683ccefc27a1a0621d4e6867dd1d992909c",
+    "started_from": "/workspace/trackf/runs/A/stable_002441.pt",
+    "started_from_sha256": "f0af733083723b22f3a7c9971da90eed4cb9e9f16d91be48e5be5ffc507b2ba1",
+    "mode": "branch"
+  },
+  "stable_checkpoints": {}
+}

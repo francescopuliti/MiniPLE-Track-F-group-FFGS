@@ -1,0 +1,24 @@
+
+### 2026-12-11T22:58:48Z /workspace/trackf/miniple-challenge/.venv/bin/python scripts/download_checkpoints.py --checkpoint 50b (cwd /workspace/trackf/miniple-challenge)
+Downloading 50b checkpoint (1.41 GB)
+  5%
+  10%
+  14%
+  19%
+  24%
+  29%
+  33%
+  38%
+  43%
+  48%
+  52%
+  57%
+  62%
+  67%
+  72%
+  76%
+  81%
+  86%
+  91%
+  95%
+Downloaded and verified: /workspace/trackf/miniple-challenge/baselines/50b/final_l3_mix.pt

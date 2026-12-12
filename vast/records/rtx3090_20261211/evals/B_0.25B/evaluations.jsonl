@@ -1,0 +1,4 @@
+{"checkpoint": "/workspace/trackf/runs/B_0.25B/final.pt", "checkpoint_sha256": "cbfd09a488b83d9ba5f1f016b44ddd6baef2061751cef5d38c39ae41914bb2a6", "model": "B_0.25B", "note": null, "quick": false, "session": "20261211T224046Z_48df18ed", "utc": "2026-12-12T11:15:30Z"}
+{"exit": 0, "name": "evaluate it_dev", "seconds": 60.139, "skipped": null}
+{"exit": 0, "name": "evaluate en_val", "seconds": 10.236, "skipped": null}
+{"exit": 0, "name": "evaluate en_bench", "seconds": 217.979, "skipped": null}

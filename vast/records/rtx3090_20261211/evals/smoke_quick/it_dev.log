@@ -1,0 +1,54 @@
+
+### 2026-12-11T23:32:42Z /workspace/trackf/miniple-challenge/.venv/bin/python scripts/evaluate_loss_it.py --checkpoint /workspace/trackf/runs/smoke/final.pt --splits dev --english --batch-size 4 --dtype bf16 --attn flash --data-dir /workspace/trackf/data_it/fineweb2_ita_3b_v3 --max-windows 8 --out /workspace/trackf/evals/smoke_quick/it_dev.json (cwd /workspace/trackf/miniple-challenge)
+dev: CE 2.841776  bpb 1.499763  (8 windows)
+english: CE 3.166505
+{
+  "checkpoint": "/workspace/trackf/runs/smoke/final.pt",
+  "checkpoint_sha256": "c71bab5f8022d8497d87c5fb889245f309ccf9a3cb50a327c6610db659a0476e",
+  "step": 99,
+  "schedule_tokens_per_step": 163840,
+  "training_tokens": 16384000,
+  "parameters": 146496016,
+  "data_dir": "/workspace/trackf/data_it/fineweb2_ita_3b_v3",
+  "environment": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "dtype": "torch.bfloat16",
+    "attention_backend": "flash",
+    "loss_backend": "liger",
+    "torch_version": "2.8.0+cu128",
+    "batch_size": 4
+  },
+  "italian": {
+    "dev": {
+      "windows": 8,
+      "sequence_length": 2048,
+      "scored_tokens": 16384,
+      "unscored_tail_tokens": null,
+      "complete": false,
+      "loss": 2.841776490211487,
+      "perplexity": 17.146198551056706,
+      "target_utf8_bytes": 44788,
+      "tokens_per_byte": 0.36581227114405646,
+      "bits_per_byte": 1.4997633130791415,
+      "file_tokens": 5000022,
+      "file_sha256": "2e9ffc7448a46db80af6694224aa56f27141bfa92194f40e24daba57159ad589",
+      "documents_checked": 4100,
+      "seconds": 2.0
+    }
+  },
+  "italian_source": {
+    "repo_id": "HuggingFaceFW/fineweb-2",
+    "config": "ita_Latn",
+    "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9"
+  },
+  "english": {
+    "loss": 3.1665054336190224,
+    "perplexity": 23.724432721225998,
+    "sequences": 128,
+    "validation_sha256": "cd9b0e5cbf20e45922905d249a1dfe397d66abe886aa622d2632eaeb604e81a8",
+    "file_tokens": 5000001,
+    "seconds": 2.6,
+    "note": "same settings as the Italian scores; official number: scripts/evaluate_loss.py"
+  }
+}

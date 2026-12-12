@@ -1,0 +1,10 @@
+{
+  "found": {
+    "50B": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+    "train_it.bin": "809dca05b66504f5c443ead74f79ef6d082311c09da5bff0bb0c2adae9e84fa6",
+    "dev_it.bin": "2e9ffc7448a46db80af6694224aa56f27141bfa92194f40e24daba57159ad589",
+    "test_it.bin": "2cb14159a4a63e0944a1f06dd054766cc9fc86e87b97244461165aeefd6a0bd7",
+    "parameters": 146496016
+  },
+  "problems": []
+}

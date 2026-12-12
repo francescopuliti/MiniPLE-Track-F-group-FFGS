@@ -1,0 +1,172 @@
+
+### 2026-12-11T23:33:05Z /workspace/trackf/miniple-challenge/.venv/bin/python scripts/evaluate.py --checkpoint /workspace/trackf/runs/smoke/final.pt --data-dir baselines/validation --batch-size 8 --dtype bf16 --attn flash --limit 20 --out /workspace/trackf/evals/smoke_quick/en_bench.json (cwd /workspace/trackf/miniple-challenge)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Generating train split:   0%|          | 0/39905 [00:00<?, ? examples/s]
+Generating train split:  40%|████      | 16000/39905 [00:00<00:00, 143345.08 examples/s]
+Generating train split:  80%|████████  | 32000/39905 [00:00<00:00, 146161.51 examples/s]
+Generating train split: 100%|██████████| 39905/39905 [00:00<00:00, 146242.28 examples/s]
+
+Generating test split:   0%|          | 0/10003 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 10003/10003 [00:00<00:00, 141589.38 examples/s]
+
+Generating validation split:   0%|          | 0/10042 [00:00<?, ? examples/s]
+Generating validation split: 100%|██████████| 10042/10042 [00:00<00:00, 149461.16 examples/s]
+
+Map:   0%|          | 0/39905 [00:00<?, ? examples/s]
+Map:   2%|▏         | 969/39905 [00:00<00:04, 9326.41 examples/s]
+Map:   5%|▌         | 2085/39905 [00:00<00:03, 10384.01 examples/s]
+Map:   9%|▊         | 3449/39905 [00:00<00:03, 11854.48 examples/s]
+Map:  12%|█▏        | 4790/39905 [00:00<00:02, 12462.97 examples/s]
+Map:  17%|█▋        | 6749/39905 [00:00<00:02, 12554.86 examples/s]
+Map:  22%|██▏       | 8761/39905 [00:00<00:02, 12589.27 examples/s]
+Map:  27%|██▋       | 10745/39905 [00:00<00:02, 12571.54 examples/s]
+Map:  31%|███▏      | 12511/39905 [00:01<00:02, 9357.84 examples/s] 
+Map:  35%|███▍      | 13857/39905 [00:01<00:02, 10150.34 examples/s]
+Map:  38%|███▊      | 15000/39905 [00:01<00:02, 10343.82 examples/s]
+Map:  40%|████      | 16159/39905 [00:01<00:02, 10634.53 examples/s]
+Map:  43%|████▎     | 17323/39905 [00:01<00:02, 10884.82 examples/s]
+Map:  47%|████▋     | 18589/39905 [00:01<00:01, 10980.87 examples/s]
+Map:  51%|█████     | 20187/39905 [00:01<00:01, 10862.29 examples/s]
+Map:  53%|█████▎    | 21341/39905 [00:01<00:01, 11030.36 examples/s]
+Map:  57%|█████▋    | 22694/39905 [00:02<00:01, 11340.24 examples/s]
+Map:  60%|█████▉    | 23889/39905 [00:02<00:01, 11501.30 examples/s]
+Map:  64%|██████▍   | 25690/39905 [00:02<00:01, 11447.01 examples/s]
+Map:  67%|██████▋   | 26883/39905 [00:02<00:01, 11567.90 examples/s]
+Map:  71%|███████   | 28359/39905 [00:02<00:01, 8427.19 examples/s] 
+Map:  74%|███████▍  | 29687/39905 [00:02<00:01, 9222.22 examples/s]
+Map:  77%|███████▋  | 30867/39905 [00:02<00:00, 9795.22 examples/s]
+Map:  80%|████████  | 32000/39905 [00:03<00:00, 9908.28 examples/s]
+Map:  83%|████████▎ | 33171/39905 [00:03<00:00, 10360.00 examples/s]
+Map:  86%|████████▌ | 34359/39905 [00:03<00:00, 10758.32 examples/s]
+Map:  89%|████████▉ | 35687/39905 [00:03<00:00, 11152.99 examples/s]
+Map:  92%|█████████▏| 36881/39905 [00:03<00:00, 11369.93 examples/s]
+Map:  97%|█████████▋| 38688/39905 [00:03<00:00, 11336.63 examples/s]
+Map: 100%|█████████▉| 39871/39905 [00:03<00:00, 11462.13 examples/s]
+Map: 100%|██████████| 39905/39905 [00:03<00:00, 10796.15 examples/s]
+
+Map:   0%|          | 0/10042 [00:00<?, ? examples/s]
+Map:  13%|█▎        | 1290/10042 [00:00<00:00, 12744.77 examples/s]
+Map:  28%|██▊       | 2776/10042 [00:00<00:00, 13369.43 examples/s]
+Map:  47%|████▋     | 4694/10042 [00:00<00:00, 12499.90 examples/s]
+Map:  63%|██████▎   | 6373/10042 [00:00<00:00, 11933.31 examples/s]
+Map:  78%|███████▊  | 7792/10042 [00:00<00:00, 8151.94 examples/s] 
+Map:  88%|████████▊ | 8881/10042 [00:00<00:00, 8715.61 examples/s]
+Map: 100%|█████████▉| 10000/10042 [00:01<00:00, 9009.10 examples/s]
+Map: 100%|██████████| 10042/10042 [00:01<00:00, 9730.74 examples/s]
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 16113 examples [00:00, 516498.69 examples/s]
+
+Generating validation split: 0 examples [00:00, ? examples/s]
+Generating validation split: 1838 examples [00:00, 275848.24 examples/s]
+
+Generating test split: 0 examples [00:00, ? examples/s]
+Generating test split: 3084 examples [00:00, 395403.61 examples/s]
+
+Generating train split:   0%|          | 0/2251 [00:00<?, ? examples/s]
+Generating train split: 100%|██████████| 2251/2251 [00:00<00:00, 147553.81 examples/s]
+
+Generating test split:   0%|          | 0/2376 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 2376/2376 [00:00<00:00, 179788.32 examples/s]
+
+Generating validation split:   0%|          | 0/570 [00:00<?, ? examples/s]
+Generating validation split: 100%|██████████| 570/570 [00:00<00:00, 69413.89 examples/s]
+
+Generating train split:   0%|          | 0/1119 [00:00<?, ? examples/s]
+Generating train split: 100%|██████████| 1119/1119 [00:00<00:00, 88650.55 examples/s]
+
+Generating test split:   0%|          | 0/1172 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 1172/1172 [00:00<00:00, 89599.99 examples/s]
+
+Generating validation split:   0%|          | 0/299 [00:00<?, ? examples/s]
+Generating validation split: 100%|██████████| 299/299 [00:00<00:00, 36026.91 examples/s]
+Overwriting default num_fewshot of hellaswag from None to 0
+Overwriting default num_fewshot of piqa from None to 0
+Overwriting default num_fewshot of arc_easy from None to 0
+Overwriting default num_fewshot of arc_challenge from None to 0
+
+  0%|          | 0/20 [00:00<?, ?it/s]
+100%|██████████| 20/20 [00:00<00:00, 1047.79it/s]
+
+  0%|          | 0/20 [00:00<?, ?it/s]
+100%|██████████| 20/20 [00:00<00:00, 519.25it/s]
+
+  0%|          | 0/20 [00:00<?, ?it/s]
+100%|██████████| 20/20 [00:00<00:00, 341.40it/s]
+
+  0%|          | 0/20 [00:00<?, ?it/s]
+100%|██████████| 20/20 [00:00<00:00, 383.17it/s]
+
+Tokenizing inputs:   0%|          | 0/280 [00:00<?, ?it/s]
+Tokenizing inputs: 100%|██████████| 280/280 [00:00<00:00, 5788.78it/s]
+
+Scoring choices:   0%|          | 0/35 [00:00<?, ?it/s]
+Scoring choices:   3%|▎         | 1/35 [00:00<00:11,  2.96it/s]
+Scoring choices:  17%|█▋        | 6/35 [00:00<00:01, 16.65it/s]
+Scoring choices:  29%|██▊       | 10/35 [00:00<00:01, 22.45it/s]
+Scoring choices:  43%|████▎     | 15/35 [00:00<00:00, 29.93it/s]
+Scoring choices:  57%|█████▋    | 20/35 [00:00<00:00, 35.44it/s]
+Scoring choices:  71%|███████▏  | 25/35 [00:00<00:00, 39.44it/s]
+Scoring choices:  86%|████████▌ | 30/35 [00:00<00:00, 42.01it/s]
+Scoring choices: 100%|██████████| 35/35 [00:01<00:00, 42.26it/s]
+Scoring choices: 100%|██████████| 35/35 [00:01<00:00, 32.09it/s]
+fatal: not a git repository (or any of the parent directories): .git
+{
+  "checkpoint": "/workspace/trackf/runs/smoke/final.pt",
+  "step": 100,
+  "zero_shot": true,
+  "limit": 20,
+  "dataset_revisions": {
+    "Rowan/hellaswag": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+    "baber/piqa": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453"
+  },
+  "truncated_requests": 0,
+  "environment": {
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "attention_backend": "flash",
+    "dtype": "torch.bfloat16",
+    "batch_size": 8,
+    "torch_version": "2.8.0+cu128"
+  },
+  "results": {
+    "hellaswag": {
+      "name": "hellaswag",
+      "alias": "hellaswag",
+      "sample_len": 20,
+      "acc,none": 0.3,
+      "acc_stderr,none": 0.10513149660756935,
+      "acc_norm,none": 0.25,
+      "acc_norm_stderr,none": 0.09933992677987828
+    },
+    "piqa": {
+      "name": "piqa",
+      "alias": "piqa",
+      "sample_len": 20,
+      "acc,none": 0.7,
+      "acc_stderr,none": 0.10513149660756936,
+      "acc_norm,none": 0.65,
+      "acc_norm_stderr,none": 0.1094243309804831
+    },
+    "arc_easy": {
+      "name": "arc_easy",
+      "alias": "arc_easy",
+      "sample_len": 20,
+      "acc,none": 0.5,
+      "acc_stderr,none": 0.11470786693528086,
+      "acc_norm,none": 0.3,
+      "acc_norm_stderr,none": 0.10513149660756935
+    },
+    "arc_challenge": {
+      "name": "arc_challenge",
+      "alias": "arc_challenge",
+      "sample_len": 20,
+      "acc,none": 0.15,
+      "acc_stderr,none": 0.08191780219091253,
+      "acc_norm,none": 0.1,
+      "acc_norm_stderr,none": 0.06882472016116853
+    }
+  }
+}

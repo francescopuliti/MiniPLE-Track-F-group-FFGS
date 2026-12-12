@@ -1,0 +1,8 @@
+
+### 2026-12-11T22:58:43Z sha256sum --check /workspace/trackf/miniple-challenge/data/ultrafineweb_3b/../../baselines/3b/data.sha256 (cwd /workspace/trackf/miniple-challenge/data/ultrafineweb_3b)
+decay_l2.bin: OK
+decay_l3_qa.bin: OK
+decay_l3_style.bin: OK
+stage1_l2.bin: OK
+tokenizer.json: OK
+val_l2.bin: OK

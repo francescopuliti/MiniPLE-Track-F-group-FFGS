@@ -1,0 +1,44 @@
+
+### 2026-12-12T11:27:23Z /workspace/trackf/miniple-challenge/.venv/bin/python scripts/evaluate_loss_it.py --checkpoint /workspace/trackf/runs/B/final.pt --data-dir /workspace/trackf/data_it/fineweb2_ita_3b_v3 --splits test --allow-test --batch-size 4 --dtype bf16 --attn flash --out /workspace/trackf/evals/final_test/B.json (cwd /workspace/trackf/miniple-challenge)
+test: CE 1.978853  bpb 1.039505  (2442 windows)
+{
+  "checkpoint": "/workspace/trackf/runs/B/final.pt",
+  "checkpoint_sha256": "1bfc3fa1f54707b6079960d14beef06382bf5ac5842fb853781affd3fc261cb0",
+  "step": 6102,
+  "schedule_tokens_per_step": 163840,
+  "training_tokens": 999915520,
+  "parameters": 146496016,
+  "data_dir": "/workspace/trackf/data_it/fineweb2_ita_3b_v3",
+  "environment": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "dtype": "torch.bfloat16",
+    "attention_backend": "flash",
+    "loss_backend": "liger",
+    "torch_version": "2.8.0+cu128",
+    "batch_size": 4
+  },
+  "italian": {
+    "test": {
+      "windows": 2442,
+      "sequence_length": 2048,
+      "scored_tokens": 5001216,
+      "unscored_tail_tokens": 1320,
+      "complete": true,
+      "loss": 1.9788534293694149,
+      "perplexity": 7.234443427693003,
+      "target_utf8_bytes": 13735272,
+      "tokens_per_byte": 0.36411481330693707,
+      "bits_per_byte": 1.0395048370745315,
+      "file_tokens": 5002537,
+      "file_sha256": "2cb14159a4a63e0944a1f06dd054766cc9fc86e87b97244461165aeefd6a0bd7",
+      "documents_checked": 4128,
+      "seconds": 50.2
+    }
+  },
+  "italian_source": {
+    "repo_id": "HuggingFaceFW/fineweb-2",
+    "config": "ita_Latn",
+    "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9"
+  }
+}

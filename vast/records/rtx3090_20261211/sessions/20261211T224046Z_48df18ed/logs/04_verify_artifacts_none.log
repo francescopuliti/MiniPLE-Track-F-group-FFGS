@@ -1,0 +1,3 @@
+
+### 2026-12-11T22:40:54Z /workspace/trackf/miniple-challenge/.venv/bin/python scripts/verify_artifacts.py --checkpoints none (cwd /workspace/trackf/miniple-challenge)
+PASS: baselines/validation/manifest.json (3 files)

@@ -1,0 +1,8 @@
+{"utc": "2026-12-11T23:02:39Z", "host": "root@79.226.155.218", "seconds": 3.2, "recopied_by_content": false, "verified": 20, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-11T23:49:56Z", "host": "root@79.226.155.218", "seconds": 1037.2, "recopied_by_content": true, "verified": 49, "differs": ["evals/smoke_quick/evaluations.jsonl", "evals/smoke_quick/it_dev.log", "sessions/20261211T224046Z_48df18ed/session_log.jsonl"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-12T00:20:05Z", "host": "root@79.226.155.218", "seconds": 8.8, "recopied_by_content": false, "verified": 80, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-12T00:50:14Z", "host": "root@79.226.155.218", "seconds": 8.5, "recopied_by_content": false, "verified": 80, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-12T01:28:04Z", "host": "root@79.226.155.218", "seconds": 469.8, "recopied_by_content": true, "verified": 80, "differs": ["runs/A/metrics.jsonl", "runs/A/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-12T02:03:37Z", "host": "root@79.226.155.218", "seconds": 333.7, "recopied_by_content": true, "verified": 81, "differs": ["runs/A/metrics.jsonl", "runs/A/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-12T11:55:54Z", "host": "root@87.169.222.79", "seconds": 1854.5, "recopied_by_content": true, "verified": 207, "differs": ["sessions/20261211T224046Z_48df18ed/session_log.jsonl"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-12T11:56:52Z", "host": "root@87.169.222.79", "seconds": 17.3, "recopied_by_content": false, "verified": 214, "differs": [], "missing": [], "checkpoints_differ": []}

@@ -1,0 +1,10 @@
+
+### 2026-12-11T23:00:54Z bash scripts/debug.sh (cwd /workspace/trackf/miniple-challenge)
+PyTorch 2.8.0+cu128; CUDA True
+GPU: NVIDIA GeForce RTX 3090
+BF16: True
+Model: 18 layers, GGLLLGLLLGLLLGLLLG layout, PLE 64
+Position encoding: local=RoPE; global=NoPE
+Attention windows: local=256; global/context=2048
+Learned attention sinks: 144 (one logit per head)
+Data OK: data/ultrafineweb_3b; 5 token files

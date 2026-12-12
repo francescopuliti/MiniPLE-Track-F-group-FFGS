@@ -1,0 +1,5 @@
+{"checkpoint": "/workspace/trackf/runs/smoke/final.pt", "checkpoint_sha256": "c71bab5f8022d8497d87c5fb889245f309ccf9a3cb50a327c6610db659a0476e", "model": "smoke", "note": "quick: limited questions/windows, pipeline check only, never reported", "quick": true, "session": "20261211T224046Z_48df18ed", "utc": "2026-12-11T23:32:40Z"}
+{"exit": 0, "name": "evaluate it_dev", "seconds": 11.969, "skipped": null}
+{"exit": 0, "name": "evaluate en_val", "seconds": 10.174, "skipped": null}
+{"exit": 0, "name": "evaluate en_bench", "seconds": 45.623, "skipped": null}
+{"exit": 0, "name": "evaluate it_bench", "seconds": 381.759, "skipped": null}

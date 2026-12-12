@@ -1,0 +1,5 @@
+
+### 2026-12-11T23:00:37Z sha256sum --check /workspace/trackf/data_it/fineweb2_ita_3b_v3/data.sha256 (cwd /workspace/trackf/data_it/fineweb2_ita_3b_v3)
+dev_it.bin: OK
+test_it.bin: OK
+train_it.bin: OK

@@ -1,0 +1,34 @@
+model,benchmark,label,value,stderr,chance
+50B,multiblimp_ita,MultiBLiMP (acc),0.563855,0.009057,0.500247
+50B,hellaswag_it,HellaSwag-it (acc_norm),0.290003,0.004733,0.249901
+50B,arc_challenge_it,ARC-it (acc_norm),0.241232,0.012518,0.250260
+50B,xcopa_it,XCOPA-it (acc),0.494000,0.022381,0.500630
+50B,global_piqa_ita,Global PIQA-it (acc),0.500000,0.050252,0.499660
+50B,evalita_te,Evalita TE (acc),0.516250,0.008053,0.500150
+50B,evalita_sa,Evalita SA (F1),0.347296,0.004262,0.467041
+50B,evalita_wic,Evalita WiC (F1),0.444273,0.013470,0.499055
+50B,evalita_hs,Evalita HS (F1),0.614136,0.011235,0.476591
+50B,evalita_at,Evalita AT (acc),0.198667,0.012283,0.199986
+50B,evalita_faq,Evalita FAQ (acc),0.259352,0.015734,0.249404
+A,multiblimp_ita,MultiBLiMP (acc),0.952651,0.003879,0.500247
+A,hellaswag_it,HellaSwag-it (acc_norm),0.311650,0.004831,0.249901
+A,arc_challenge_it,ARC-it (acc_norm),0.233533,0.012379,0.250260
+A,xcopa_it,XCOPA-it (acc),0.554000,0.022252,0.500630
+A,global_piqa_ita,Global PIQA-it (acc),0.630000,0.048524,0.499660
+A,evalita_te,Evalita TE (acc),0.504167,0.007125,0.500150
+A,evalita_sa,Evalita SA (F1),0.342289,0.004743,0.467041
+A,evalita_wic,Evalita WiC (F1),0.277981,0.011321,0.499055
+A,evalita_hs,Evalita HS (F1),0.535761,0.009694,0.476591
+A,evalita_at,Evalita AT (acc),0.191333,0.012309,0.199986
+A,evalita_faq,Evalita FAQ (acc),0.259767,0.015632,0.249404
+B,multiblimp_ita,MultiBLiMP (acc),0.948316,0.004043,0.500247
+B,hellaswag_it,HellaSwag-it (acc_norm),0.316980,0.004853,0.249901
+B,arc_challenge_it,ARC-it (acc_norm),0.235244,0.012411,0.250260
+B,xcopa_it,XCOPA-it (acc),0.548000,0.022280,0.500630
+B,global_piqa_ita,Global PIQA-it (acc),0.670000,0.047258,0.499660
+B,evalita_te,Evalita TE (acc),0.481250,0.008126,0.500150
+B,evalita_sa,Evalita SA (F1),0.286264,0.004550,0.467041
+B,evalita_wic,Evalita WiC (F1),0.415151,0.013054,0.499055
+B,evalita_hs,Evalita HS (F1),0.590022,0.010923,0.476591
+B,evalita_at,Evalita AT (acc),0.188667,0.012411,0.199986
+B,evalita_faq,Evalita FAQ (acc),0.263092,0.015985,0.249404

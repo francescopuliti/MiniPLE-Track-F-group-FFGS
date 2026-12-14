@@ -1,0 +1,13 @@
+model,task,metric,value,stderr,chance
+50B,hellaswag,acc_norm,0.392253,0.004873,0.25
+50B,piqa,acc,0.679543,0.010888,0.5
+50B,arc_easy,acc,0.583754,0.010115,0.25
+50B,arc_challenge,acc_norm,0.276451,0.013070,0.25
+A,hellaswag,acc_norm,0.282314,0.004492,0.25
+A,piqa,acc,0.565832,0.011564,0.5
+A,arc_easy,acc,0.320707,0.009577,0.25
+A,arc_challenge,acc_norm,0.224403,0.012191,0.25
+B,hellaswag,acc_norm,0.319757,0.004654,0.25
+B,piqa,acc,0.633841,0.011240,0.5
+B,arc_easy,acc,0.486953,0.010256,0.25
+B,arc_challenge,acc_norm,0.250000,0.012654,0.25

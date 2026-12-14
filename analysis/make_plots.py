@@ -6,6 +6,7 @@ analysis/plots/data/ (the course asks for the data behind every plot).
 
     python analysis/make_plots.py            # Italian labels (presentation)
     python analysis/make_plots.py --lang en  # English labels (report)
+    python analysis/make_plots.py --lang en --slides  # compact versions for the slides
 
 Colours: 50B neutral grey, A slot 1 (blue), B slot 2 (orange) of the reference categorical palette of the dataviz
 guidelines; the first three slots are documented as colour-blind safe in every pairing.
@@ -36,6 +37,11 @@ GREY, BLUE, ORANGE = "#8c8c8c", "#257de0", "#f47230"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 COLOR = {"50B": GREY, "A": BLUE, "B": ORANGE}
 
+# --slides: compact figures for the presentation (text relatively larger, no title or footnote inside the image,
+# since the slide has its own); written to analysis/plots/<lang>_slides/.
+SLIDES = False
+SLIDE_SCALE = 0.68
+
 T = {
     "it": {
         "tokens": "Token di addestramento (miliardi)",
@@ -56,7 +62,7 @@ T = {
         "trade_title": "Il compromesso: italiano guadagnato contro inglese perso",
         "trade_x": "Italiano dev: bit per byte (più basso è meglio)",
         "trade_y": "Inglese: loss (più basso è meglio)",
-        "trade_50b": "50B: 2,216 bpb, loss 2,800\n(fuori scala, a destra)",
+        "trade_50b": "50B (partenza): 2,216 bpb, loss 2,800\n(fuori scala, a destra)",
         "trade_note": "Punti dello stesso braccio: 0,25 → 0,5 → 1 miliardo di token. Valutazioni complete.",
         "better": "meglio",
         "enb_title": "Benchmark inglesi: il replay ne salva una parte",
@@ -67,7 +73,7 @@ T = {
         "itb_top": "Lingua e ragionamento",
         "itb_bottom": "Evalita-LLM (compiti di classificazione; media dei 6 prompt)",
         "itb_y": "Metrica principale",
-        "origin": {"native": "nativo", "machine": "tradotto (automatico)", "human": "tradotto (da persone)"},
+        "origin": {"native": "nativo", "machine": "tradotto\n(automatico)", "human": "tradotto\n(da persone)"},
         "itb_note": "Modelli a 1 miliardo di token. Barre d'errore: ±1 errore standard. Linea tratteggiata: risposta "
                     "a caso. Tra parentesi la metrica di ogni benchmark.",
         "train_title": "Loss di addestramento",
@@ -94,7 +100,7 @@ T = {
         "trade_title": "The trade-off: Italian gained against English lost",
         "trade_x": "Italian dev: bits per byte (lower is better)",
         "trade_y": "English: loss (lower is better)",
-        "trade_50b": "50B: 2.216 bpb, loss 2.800\n(off scale, to the right)",
+        "trade_50b": "50B (start): 2.216 bpb, loss 2.800\n(off scale, to the right)",
         "trade_note": "Points of one arm: 0.25 → 0.5 → 1B tokens. Full evaluations.",
         "better": "better",
         "enb_title": "English benchmarks: replay keeps part of them",
@@ -105,7 +111,7 @@ T = {
         "itb_top": "Language and reasoning",
         "itb_bottom": "Evalita-LLM (classification tasks; mean over the 6 prompts)",
         "itb_y": "Main metric",
-        "origin": {"native": "native", "machine": "translated (machine)", "human": "translated (human)"},
+        "origin": {"native": "native", "machine": "translated\n(machine)", "human": "translated\n(human)"},
         "itb_note": "Models at 1B tokens. Error bars: ±1 standard error. Dashed line: random guessing. "
                     "Each benchmark's metric in brackets.",
         "train_title": "Training loss",
@@ -204,12 +210,24 @@ def style(ax, lang):
         ax.yaxis.set_major_formatter(comma)
 
 
+def subplots(*args, figsize, scale=None):
+    k = (scale or SLIDE_SCALE) if SLIDES else 1.0
+    return plt.subplots(*args, figsize=(figsize[0] * k, figsize[1] * k))
+
+
+def suptitle(fig, text, **kw):
+    if not SLIDES:
+        fig.suptitle(text, **kw)
+
+
 def note(fig, text):
+    if SLIDES:
+        return
     fig.text(0.01, 0.01, text, fontsize=9, color=INK2, ha="left", va="bottom", wrap=True)
 
 
 def save(fig, lang, name):
-    folder = OUT / lang
+    folder = OUT / (f"{lang}_slides" if SLIDES else lang)
     folder.mkdir(parents=True, exist_ok=True)
     fig.savefig(folder / name, dpi=200, facecolor="white")
     plt.close(fig)
@@ -221,7 +239,7 @@ def fmt(v, lang, digits=3):
 
 
 def fig_curves(lang, t):
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
+    fig, axes = subplots(1, 2, figsize=(13, 5.2))
     keys = [("it_bpb", 2), ("en_ce", 3)]
     full_50b = full_eval("50B")
     for ax, (ylabel, col) in zip(axes, keys):
@@ -251,7 +269,7 @@ def fig_curves(lang, t):
             ax.annotate(fmt(end, lang), (1.0, end), xytext=(8, -7 if arm == "A" else 7), textcoords="offset points",
                         va="center", fontsize=10, color=INK)
         ax.set_xlabel(t["tokens"], color=INK, fontsize=11)
-        ax.set_ylabel(f"{t[ylabel]} ({t['lower']})", color=INK, fontsize=11)
+        ax.set_ylabel(t["lower"] if SLIDES else f"{t[ylabel]} ({t['lower']})", color=INK, fontsize=11)
         ax.set_xlim(-0.02, 1.1)
     axes[0].set_title(t["it_bpb"], color=INK, fontsize=12, loc="left")
     axes[1].set_title(t["en_ce"], color=INK, fontsize=12, loc="left")
@@ -260,16 +278,16 @@ def fig_curves(lang, t):
     pairs = dict(zip(labels, handles))
     labels = [lab for lab in order if lab in pairs]
     handles = [pairs[lab] for lab in labels]
-    fig.legend(handles, labels, loc="upper center", ncol=6, frameon=False, fontsize=9.5,
-               bbox_to_anchor=(0.5, 0.93), labelcolor=INK)
-    fig.suptitle(t["curves_title"], fontsize=14, color=INK, x=0.01, ha="left", y=0.99)
+    fig.legend(handles, labels, loc="upper center", ncol=3 if SLIDES else 6, frameon=False, fontsize=9.5,
+               bbox_to_anchor=(0.5, 1.0 if SLIDES else 0.93), labelcolor=INK)
+    suptitle(fig, t["curves_title"], fontsize=14, color=INK, x=0.01, ha="left", y=0.99)
     note(fig, t["curves_note"])
-    fig.tight_layout(rect=(0, 0.04, 1, 0.88))
+    fig.tight_layout(rect=(0, 0, 1, 0.82) if SLIDES else (0, 0.04, 1, 0.88))
     save(fig, lang, "1_curve_italiano_inglese.png")
 
 
 def fig_tradeoff(lang, t):
-    fig, ax = plt.subplots(figsize=(8.5, 6))
+    fig, ax = subplots(figsize=(8.5, 6), scale=0.8)
     style(ax, lang)
     b50 = full_eval("50B")
     ax.axhline(b50[1], color=GREY, linestyle="--", linewidth=1.5)
@@ -281,15 +299,14 @@ def fig_tradeoff(lang, t):
             ax.annotate(lab, p, xytext=(0, 10), textcoords="offset points", ha="center", fontsize=10, color=INK)
     ax.set_xlim(1.0, 1.16)
     ax.set_ylim(2.6, 4.7)
-    ax.annotate(t["trade_50b"], (1.16, b50[1]), xytext=(-8, -30), textcoords="offset points", ha="right",
+    ax.annotate(t["trade_50b"], (1.16, b50[1]), xytext=(1.158, b50[1] + 0.12), ha="right", va="bottom",
                 fontsize=9.5, color=INK2, arrowprops=dict(arrowstyle="->", color=GREY))
-    ax.text(1.159, b50[1] + 0.03, t["50B"], ha="right", va="bottom", fontsize=9.5, color=INK2)
     ax.annotate(t["better"], xy=(1.005, 2.68), xytext=(1.035, 2.95), fontsize=10, color=INK2,
                 arrowprops=dict(arrowstyle="->", color=INK2))
     ax.set_xlabel(t["trade_x"], color=INK, fontsize=11)
     ax.set_ylabel(t["trade_y"], color=INK, fontsize=11)
     ax.legend(frameon=False, fontsize=10, loc="center right", labelcolor=INK)
-    fig.suptitle(t["trade_title"], fontsize=14, color=INK, x=0.01, ha="left")
+    suptitle(fig, t["trade_title"], fontsize=14, color=INK, x=0.01, ha="left")
     note(fig, t["trade_note"])
     fig.tight_layout(rect=(0, 0.04, 1, 0.97))
     save(fig, lang, "2_compromesso.png")
@@ -298,7 +315,7 @@ def fig_tradeoff(lang, t):
 def fig_en_bench(lang, t):
     models = ["50B", "A", "B"]
     data = {m: en_bench(m) for m in models}
-    fig, ax = plt.subplots(figsize=(10, 5.5))
+    fig, ax = subplots(figsize=(10, 5.5), scale=0.85)
     style(ax, lang)
     width = 0.26
     for i, (k, _, name) in enumerate(EN_BENCH):
@@ -314,10 +331,14 @@ def fig_en_bench(lang, t):
     ax.set_xticks(range(len(EN_BENCH)), [n for _, _, n in EN_BENCH], color=INK, fontsize=11)
     ax.set_ylabel(t["enb_y"], color=INK, fontsize=11)
     ax.set_ylim(0, 0.8)
-    ax.legend(frameon=False, fontsize=10, ncol=4, loc="upper left", labelcolor=INK)
-    fig.suptitle(t["enb_title"], fontsize=14, color=INK, x=0.01, ha="left")
+    if SLIDES:
+        fig.legend(*ax.get_legend_handles_labels(), frameon=False, fontsize=10, ncol=2, loc="upper center",
+                   bbox_to_anchor=(0.5, 1.0), labelcolor=INK)
+    else:
+        ax.legend(frameon=False, fontsize=10, ncol=4, loc="upper left", labelcolor=INK)
+    suptitle(fig, t["enb_title"], fontsize=14, color=INK, x=0.01, ha="left")
     note(fig, t["enb_note"])
-    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+    fig.tight_layout(rect=(0, 0, 1, 0.86) if SLIDES else (0, 0.04, 1, 0.97))
     save(fig, lang, "3_benchmark_inglesi.png")
 
 
@@ -325,7 +346,7 @@ def fig_it_bench(lang, t):
     models = ["50B", "A", "B"]
     data = {m: it_bench(m) for m in models}
     groups = [(t["itb_top"], IT_BENCH[:5], 1.0), (t["itb_bottom"], IT_BENCH[5:], 0.8)]
-    fig, axes = plt.subplots(2, 1, figsize=(11, 9.5))
+    fig, axes = subplots(2, 1, figsize=(11, 9.5), scale=0.8)
     width = 0.26
     for ax, (subtitle, items, ymax) in zip(axes, groups):
         style(ax, lang)
@@ -345,16 +366,17 @@ def fig_it_bench(lang, t):
         ax.set_ylabel(t["itb_y"], color=INK, fontsize=11)
         ax.set_title(subtitle, color=INK, fontsize=12, loc="left")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False, fontsize=10, bbox_to_anchor=(0.5, 0.95),
+    fig.legend(handles, labels, loc="upper center", ncol=2 if SLIDES else 4, frameon=False, fontsize=10,
+               bbox_to_anchor=(0.5, 1.0 if SLIDES else 0.95),
                labelcolor=INK)
-    fig.suptitle(t["itb_title"], fontsize=14, color=INK, x=0.01, ha="left", y=0.99)
+    suptitle(fig, t["itb_title"], fontsize=14, color=INK, x=0.01, ha="left", y=0.99)
     note(fig, t["itb_note"])
-    fig.tight_layout(rect=(0, 0.03, 1, 0.92), h_pad=2.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.91) if SLIDES else (0, 0.03, 1, 0.92), h_pad=2.5)
     save(fig, lang, "4_benchmark_italiani.png")
 
 
 def fig_train(lang, t):
-    fig, ax = plt.subplots(figsize=(10, 5))
+    fig, ax = subplots(figsize=(10, 5))
     style(ax, lang)
     ax.axvspan(DECAY_FROM["1B"] * TOKENS_PER_UPDATE / 1e9, END_UPDATES["1B"] * TOKENS_PER_UPDATE / 1e9,
                color="#f3f3f3", zorder=0, label=t["decay"])
@@ -365,7 +387,7 @@ def fig_train(lang, t):
     ax.set_xlabel(t["tokens"], color=INK, fontsize=11)
     ax.set_ylabel(t["train_y"], color=INK, fontsize=11)
     ax.legend(frameon=False, fontsize=10, labelcolor=INK)
-    fig.suptitle(t["train_title"], fontsize=14, color=INK, x=0.01, ha="left")
+    suptitle(fig, t["train_title"], fontsize=14, color=INK, x=0.01, ha="left")
     note(fig, t["train_note"])
     fig.tight_layout(rect=(0, 0.04, 1, 0.97))
     save(fig, lang, "5_loss_addestramento.png")
@@ -400,7 +422,11 @@ def write_data():
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--lang", choices=("it", "en"), default="it")
-    lang = p.parse_args().lang
+    p.add_argument("--slides", action="store_true", help="compact figures for the presentation")
+    args = p.parse_args()
+    lang = args.lang
+    global SLIDES
+    SLIDES = args.slides
     plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK})
     t = T[lang]
     write_data()
@@ -409,7 +435,7 @@ def main():
     fig_en_bench(lang, t)
     fig_it_bench(lang, t)
     fig_train(lang, t)
-    print(OUT / lang)
+    print(OUT / (f"{lang}_slides" if SLIDES else lang))
 
 
 if __name__ == "__main__":

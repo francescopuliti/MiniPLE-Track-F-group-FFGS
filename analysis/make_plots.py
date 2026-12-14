@@ -67,6 +67,7 @@ T = {
         "itb_top": "Lingua e ragionamento",
         "itb_bottom": "Evalita-LLM (compiti di classificazione; media dei 6 prompt)",
         "itb_y": "Metrica principale",
+        "origin": {"native": "nativo", "machine": "tradotto (automatico)", "human": "tradotto (da persone)"},
         "itb_note": "Modelli a 1 miliardo di token. Barre d'errore: ±1 errore standard. Linea tratteggiata: risposta "
                     "a caso. Tra parentesi la metrica di ogni benchmark.",
         "train_title": "Loss di addestramento",
@@ -104,6 +105,7 @@ T = {
         "itb_top": "Language and reasoning",
         "itb_bottom": "Evalita-LLM (classification tasks; mean over the 6 prompts)",
         "itb_y": "Main metric",
+        "origin": {"native": "native", "machine": "translated (machine)", "human": "translated (human)"},
         "itb_note": "Models at 1B tokens. Error bars: ±1 standard error. Dashed line: random guessing. "
                     "Each benchmark's metric in brackets.",
         "train_title": "Training loss",
@@ -154,6 +156,11 @@ def en_bench(model):
     r = load(REC / "evals" / model / "en_bench.json")["results"]
     return {k: (r[k][f"{m},none"], r[k][f"{m}_stderr,none"]) for k, m, _ in EN_BENCH}
 
+
+# Origin of each Italian benchmark: native Italian text, or translated from English (by machine or by people).
+IT_ORIGIN = {"multiblimp_ita": "native", "hellaswag_it": "machine", "arc_challenge_it": "machine",
+             "xcopa_it": "human", "global_piqa_ita": "native", "evalita_te": "native", "evalita_sa": "native",
+             "evalita_wic": "native", "evalita_hs": "native", "evalita_at": "native", "evalita_faq": "native"}
 
 IT_BENCH = [("multiblimp_ita", "MultiBLiMP (acc)"), ("hellaswag_it", "HellaSwag-it (acc_norm)"),
             ("arc_challenge_it", "ARC-it (acc_norm)"), ("xcopa_it", "XCOPA-it (acc)"),
@@ -332,7 +339,8 @@ def fig_it_bench(lang, t):
             c = data["50B"][k][2]
             ax.plot([i - 0.45, i + 0.45], [c, c], color=INK, linestyle="--", linewidth=1,
                     label=t["chance"] if i == 0 else None)
-        ax.set_xticks(range(len(items)), [name.replace(" (", "\n(") for _, name in items], color=INK, fontsize=10)
+        ax.set_xticks(range(len(items)), [name.replace(" (", "\n(") + "\n" + t["origin"][IT_ORIGIN[k]]
+                                          for k, name in items], color=INK, fontsize=10)
         ax.set_ylim(0, ymax)
         ax.set_ylabel(t["itb_y"], color=INK, fontsize=11)
         ax.set_title(subtitle, color=INK, fontsize=12, loc="left")

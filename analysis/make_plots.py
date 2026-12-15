@@ -45,9 +45,10 @@ SLIDE_SCALE = 0.68
 T = {
     "it": {
         "tokens": "Token di addestramento (miliardi)",
-        "it_bpb": "Italiano dev: bit per byte",
-        "en_ce": "Inglese validation: loss (CE)",
-        "lower": "più basso è meglio",
+        "it_panel": "Italiano (dev)",
+        "en_panel": "Inglese (validation)",
+        "it_bpb": "Bit per byte",
+        "en_ce": "Loss (CE)",
         "A": "A: solo italiano (0% inglese)",
         "B": "B: 20% inglese (replay)",
         "A_short": "A (0%)",
@@ -60,8 +61,8 @@ T = {
         "curves_note": "Linee: valutazioni rapide ogni 250 aggiornamenti (256 sequenze italiane, 128 inglesi). "
                        "Punti: valutazioni complete agli arrivi 0,25 / 0,5 / 1 miliardo.",
         "trade_title": "Il compromesso: italiano guadagnato contro inglese perso",
-        "trade_x": "Italiano dev: bit per byte (più basso è meglio)",
-        "trade_y": "Inglese: loss (più basso è meglio)",
+        "trade_x": "Italiano dev: bit per byte",
+        "trade_y": "Inglese validation: loss (CE)",
         "trade_50b": "50B (partenza): 2,216 bpb, loss 2,800\n(fuori scala, a destra)",
         "trade_note": "Punti dello stesso braccio: 0,25 → 0,5 → 1 miliardo di token. Valutazioni complete.",
         "better": "meglio",
@@ -72,7 +73,7 @@ T = {
         "itb_title": "Benchmark italiani: la grammatica migliora molto, i compiti Evalita non migliorano",
         "itb_top": "Lingua e ragionamento",
         "itb_bottom": "Evalita-LLM (compiti di classificazione; media dei 6 prompt)",
-        "itb_y": "Metrica principale",
+        "itb_y": ("Punteggio", "Punteggio"),
         "origin": {"native": "nativo", "machine": "tradotto\n(automatico)", "human": "tradotto\n(da persone)"},
         "itb_note": "Modelli a 1 miliardo di token. Barre d'errore: ±1 errore standard. Linea tratteggiata: risposta "
                     "a caso. Tra parentesi la metrica di ogni benchmark.",
@@ -83,9 +84,10 @@ T = {
     },
     "en": {
         "tokens": "Training tokens (billions)",
-        "it_bpb": "Italian dev: bits per byte",
-        "en_ce": "English validation: loss (CE)",
-        "lower": "lower is better",
+        "it_panel": "Italian (dev)",
+        "en_panel": "English (validation)",
+        "it_bpb": "Bits per byte",
+        "en_ce": "Loss (CE)",
         "A": "A: Italian only (0% English)",
         "B": "B: 20% English (replay)",
         "A_short": "A (0%)",
@@ -98,8 +100,8 @@ T = {
         "curves_note": "Lines: quick evaluations every 250 updates (256 Italian, 128 English sequences). "
                        "Points: full evaluations at the 0.25 / 0.5 / 1B endpoints.",
         "trade_title": "The trade-off: Italian gained against English lost",
-        "trade_x": "Italian dev: bits per byte (lower is better)",
-        "trade_y": "English: loss (lower is better)",
+        "trade_x": "Italian dev: bits per byte",
+        "trade_y": "English validation: loss (CE)",
         "trade_50b": "50B (start): 2.216 bpb, loss 2.800\n(off scale, to the right)",
         "trade_note": "Points of one arm: 0.25 → 0.5 → 1B tokens. Full evaluations.",
         "better": "better",
@@ -110,7 +112,7 @@ T = {
         "itb_title": "Italian benchmarks: grammar improves a lot, the Evalita tasks do not improve",
         "itb_top": "Language and reasoning",
         "itb_bottom": "Evalita-LLM (classification tasks; mean over the 6 prompts)",
-        "itb_y": "Main metric",
+        "itb_y": ("Score", "Score"),
         "origin": {"native": "native", "machine": "translated\n(machine)", "human": "translated\n(human)"},
         "itb_note": "Models at 1B tokens. Error bars: ±1 standard error. Dashed line: random guessing. "
                     "Each benchmark's metric in brackets.",
@@ -269,10 +271,10 @@ def fig_curves(lang, t):
             ax.annotate(fmt(end, lang), (1.0, end), xytext=(8, -7 if arm == "A" else 7), textcoords="offset points",
                         va="center", fontsize=10, color=INK)
         ax.set_xlabel(t["tokens"], color=INK, fontsize=11)
-        ax.set_ylabel(t["lower"] if SLIDES else f"{t[ylabel]} ({t['lower']})", color=INK, fontsize=11)
+        ax.set_ylabel(t[ylabel], color=INK, fontsize=11)
         ax.set_xlim(-0.02, 1.1)
-    axes[0].set_title(t["it_bpb"], color=INK, fontsize=12, loc="left")
-    axes[1].set_title(t["en_ce"], color=INK, fontsize=12, loc="left")
+    axes[0].set_title(t["it_panel"], color=INK, fontsize=12, loc="left")
+    axes[1].set_title(t["en_panel"], color=INK, fontsize=12, loc="left")
     handles, labels = axes[0].get_legend_handles_labels()
     order = [t["50B"], t["A"], t["B"], t["branch"], t["full"], t["decay"]]
     pairs = dict(zip(labels, handles))
@@ -345,10 +347,10 @@ def fig_en_bench(lang, t):
 def fig_it_bench(lang, t):
     models = ["50B", "A", "B"]
     data = {m: it_bench(m) for m in models}
-    groups = [(t["itb_top"], IT_BENCH[:5], 1.0), (t["itb_bottom"], IT_BENCH[5:], 0.8)]
+    groups = [(t["itb_top"], IT_BENCH[:5], 1.0, t["itb_y"][0]), (t["itb_bottom"], IT_BENCH[5:], 0.8, t["itb_y"][1])]
     fig, axes = subplots(2, 1, figsize=(11, 9.5), scale=0.8)
     width = 0.26
-    for ax, (subtitle, items, ymax) in zip(axes, groups):
+    for ax, (subtitle, items, ymax, ylabel) in zip(axes, groups):
         style(ax, lang)
         for i, (k, _) in enumerate(items):
             for j, m in enumerate(models):
@@ -363,7 +365,7 @@ def fig_it_bench(lang, t):
         ax.set_xticks(range(len(items)), [name.replace(" (", "\n(") + "\n" + t["origin"][IT_ORIGIN[k]]
                                           for k, name in items], color=INK, fontsize=10)
         ax.set_ylim(0, ymax)
-        ax.set_ylabel(t["itb_y"], color=INK, fontsize=11)
+        ax.set_ylabel(ylabel, color=INK, fontsize=11)
         ax.set_title(subtitle, color=INK, fontsize=12, loc="left")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2 if SLIDES else 4, frameon=False, fontsize=10,

@@ -109,13 +109,13 @@ s += [P("Avanzamento step by step", title),
           "• <b>Obiettivo:</b> far imparare l'italiano al modello inglese 50B della challenge senza fargli "
           "dimenticare l'inglese. L'unica cosa che facciamo variare è la quota di inglese rimescolata "
           "nell'addestramento (il <i>replay</i>).<br/>"
-          "• <b>Fatto (passi 0–4):</b> ambiente Kaggle, corpus italiano, punto di partenza, codice, pilota.<br/>"
-          "• <b>Punto di partenza:</b> il 50B ha loss 4,22 in italiano e 2,80 in inglese (più bassa è meglio). "
-          "La T4 gratuita di Kaggle riproduce i numeri della RTX 3090.<br/>"
+          "• <b>Fatto (passi 0–6):</b> dal corpus italiano alle run finali sulla RTX 3090.<br/>"
+          "• <b>Punto di partenza:</b> il 50B ha loss 4,22 in italiano e 2,80 in inglese (più bassa è meglio).<br/>"
           "• <b>Pilota:</b> l'italiano migliora di un terzo, l'inglese peggiora di più con learning rate "
           "alti. Scelto <b>1×</b>.<br/>"
           "• <b>12 dicembre:</b> A (0%) e B (20%) fatti sulla RTX 3090 fino a 1 miliardo di token, 3,54 dollari. "
-          "<b>Previsione confermata.</b> Ora: grafici, analisi, report."),
+          "<b>Previsione confermata.</b><br/>"
+          "• <b>13–18 dicembre:</b> grafici, analisi, presentazione (21/12); poi ablation 10% e 40% e report (29/12)."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -147,9 +147,9 @@ s += [P("Avanzamento step by step", title),
              ["3", "Codice di adattamento (50B, optimizer nuovo, dati, learning rate)",
               FATTO + " (provato su Kaggle)"],
              ["4", "Pilota corto su Kaggle: scelta del learning rate", FATTO + " (scelto 1×)"],
-             ["5", "Scelta dei benchmark italiani (prova completa su Kaggle riuscita)", "<b>In corso</b>"],
+             ["5", "Benchmark italiani (scelta, script, prova su Kaggle)", FATTO],
              ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, fino a 1 miliardo di token)", FATTO],
-             ["7", "PROPOSAL.md, report, consegna", PROSSIMO]],
+             ["7", "Grafici, analisi, presentazione; poi ablation, report, consegna", "<b>In corso</b>"]],
             [10, 110, 50], pad=3),  # celle più strette: la mappa deve stare tutta in pagina 1
       PageBreak()]
 
@@ -592,7 +592,7 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "perché misurare la dimenticanza è proprio il compito delle prove A e B; sulla 3090 il freno non si "
         "usa."),
       Spacer(1, 6),
-      KeepTogether([P("Passo 5 — Benchmark italiani (in corso)", h2),
+      KeepTogether([P("Passo 5 — Benchmark italiani (fatto)", h2),
       P("<b>A che cosa servono.</b> La loss italiana dice se il modello \"riconosce\" l'italiano; i benchmark "
         "dicono se lo capisce: grammatica, buon senso, significato. <b>Che cosa chiede il corso</b> (documenti e "
         "slide): un elenco <b>fisso</b> di task italiani <b>adatti</b>, almeno in parte nati in italiano (i "
@@ -834,6 +834,42 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "e non scatta mai. (2) L'interruzione voluta della prova breve è registrata come «failed (exit 1)» "
         "invece che «interrupted»; la ripresa ha funzionato e il codice non è stato cambiato durante la "
         "sessione, per non rifare i controlli.", note),
+      Spacer(1, 6),
+      KeepTogether([P("Passo 7 — Grafici, analisi e presentazione (13–18 dicembre)", h2),
+      P("<b>Seconda copia (13 dicembre).</b> Dei risultati della 3090 (29 GB) è stata fatta una seconda copia "
+        "di sicurezza, oltre a quella in <i>~/MiniPLE-TrackF-data/backup_3090</i> sul Mac.", note)]),
+      P("<b>I grafici (14–15 dicembre).</b> Lo script nuovo <i>analysis/make_plots.py</i> legge i risultati "
+        "salvati della 3090 e fa 5 grafici, in italiano e in inglese, più una versione compatta per le slide: "
+        "(1) italiano e inglese durante l'addestramento; (2) il compromesso, con l'italiano su un asse e "
+        "l'inglese sull'altro; (3) i benchmark inglesi; (4) i benchmark italiani, con scritto sotto ognuno se è "
+        "nato in italiano o tradotto; (5) la loss di addestramento. Le barre d'errore sono di ±1 errore "
+        "standard e una linea tratteggiata segna il livello del caso. I numeri di ogni grafico sono salvati "
+        "anche in tabelle (<i>analysis/plots/data/</i>), come chiede il corso.", note),
+      P("<b>Due analisi per la presentazione (13–17 dicembre).</b> (1) Global PIQA ha solo 100 domande, quindi "
+        "abbiamo confrontato i modelli domanda per domanda (test di McNemar): B contro 50B 26 a 9 (p = 0,006), "
+        "A contro 50B 25 a 12 (p = 0,047), A contro B nessuna differenza significativa. (2) Caso di fallimento, "
+        "Evalita sentiment: A e B rispondono \"positivo\" al 64–99% dei tweet (secondo il prompt), mentre i "
+        "positivi sono il 16%, e B non dice quasi mai \"negativo\"; il punteggio scende sotto il caso. Il "
+        "modello ha imparato la lingua, non il compito. Questi due calcoli sono stati fatti a parte e non sono "
+        "ancora in uno script della repo: per il report vanno rifatti con uno script salvato.", note),
+      P("<b>La presentazione (14–18 dicembre).</b> 8 slide in inglese, al massimo 8 minuti, lunedì 21 "
+        "dicembre, con il template della Sapienza (LaTeX). Ordine: problema e ipotesi, dati, esperimento, "
+        "andamento durante l'addestramento, benchmark inglesi, benchmark italiani, risultati. Contiene quello "
+        "che il corso chiede alla dimostrazione: l'ipotesi (slide 2), una valutazione riproducibile (slide 4: "
+        "un comando, modello identificato dall'impronta, dati fissati) e un caso di fallimento (slide 7). I "
+        "file sono fuori dalla repo, in <i>~/Desktop/Presentation</i>.", note),
+      P("<b>Decisione del gruppo: l'ablation (18 dicembre).</b> Il report chiede un'ablation. Faremo C1 (10% "
+        "di inglese) e C2 (40%), identiche ad A e B in tutto il resto, a 1 miliardo di token, <b>dopo la "
+        "presentazione</b>; la slide 2 lo annuncia come prossimo passo. Stima: una nuova 3090, circa 10–11 ore, "
+        "2,5–3 dollari (credito rimasto 6,46 dollari, cioè 5,46 sotto il massimo di 9). La prova D (solo testo "
+        "web) resta fuori per ora. La proposta, lo script di lancio e i suoi test si aggiornano quando "
+        "l'ablation si fa davvero.", note),
+      P("<b>Riesame del progetto (18 dicembre).</b> Ricontrollato il lavoro contro i documenti del corso e le "
+        "slide della challenge (<i>MiniPLE_Challenge.pdf</i>). Trovata e corretta la frase sul tokenizer "
+        "(pagine 1 e 4): le regole non vietano di cambiarlo. <b>Ancora da fare entro il 29 dicembre:</b> "
+        "l'ablation; il report e <i>result.json</i>; il modello da consegnare con impronta e istruzioni per "
+        "caricarlo; gli esempi di errore di MultiBLiMP; le differenze dei benchmark con i loro errori; i due "
+        "calcoli qui sopra in uno script salvato; la nota sulla licenza del task <i>word in context</i>.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -886,7 +922,7 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
       P("In tutti i casi le protezioni hanno funzionato: nessun numero è stato prodotto con codice non "
         "verificato.", note),
 
-      P("Codice aggiunto o modificato nella repo", h1),
+      KeepTogether([P("Codice aggiunto o modificato nella repo", h1),
       table([["File", "Nuovo / modificato", "A che cosa serve", "Test (in <i>tests/</i>)"],
              ["<i>prepare_italian_data.py</i>", "nuovo", "costruisce il corpus italiano; con "
               "<i>--benchmark-texts</i> toglie i documenti che contengono domande dei benchmark",
@@ -900,9 +936,16 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "su qualsiasi scheda; default invariati", "5 test"],
              ["<i>adapt_italian.py</i>", "nuovo", "fa ripartire il 50B sull'italiano con la quota di inglese "
               "scelta (decisioni 1–5 del passo 3)", "11 test"],
+             ["<i>scripts/evaluate_it_benchmarks.py</i>", "nuovo", "gli 11 benchmark italiani (41 compiti), "
+              "con controllo delle domande e livello del caso", "13 test"],
+             ["<i>vast/run_3090.py</i>, <i>vast/mac_sync.py</i>", "nuovi (fuori da <i>miniple-challenge/</i>)",
+              "lancio di tutto sulla 3090; copie tra Mac e macchina controllate con le impronte",
+              "24 + 9 test (in <i>vast/</i>)"],
+             ["<i>analysis/make_plots.py</i>", "nuovo (fuori da <i>miniple-challenge/</i>)",
+              "i grafici e le tabelle dei loro numeri", "—"],
              ["<i>docs/SETUP.md</i>", "modificato", "due righe che spiegano le nuove opzioni", "—"],
              ["<i>templates/PROPOSAL.md</i>", "compilato", "la proposta dell'esperimento per il professore", "—"]],
-            [50, 26, 70, 24]),
+            [50, 26, 70, 24])]),
       Spacer(1, 3),
       P("I file originali della challenge che non compaiono qui non sono stati toccati. Tutti i test della "
         "repo passano.", note),
@@ -922,6 +965,9 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "comandi esatti, risultato, decisione) e il sorgente esatto del notebook"],
              ["Risultati finali della RTX 3090", "scheda e file piccoli in <i>MiniPLE-TrackF/vast/records/"
               "rtx3090_20261211/</i>; i checkpoint (29 GB) in <i>~/MiniPLE-TrackF-data/backup_3090</i> sul Mac"],
+             ["Grafici e loro numeri", "<i>MiniPLE-TrackF/analysis/plots/</i> (<i>it</i>, <i>en</i>, "
+              "<i>en_slides</i>; tabelle in <i>data/</i>), fatti da <i>analysis/make_plots.py</i>"],
+             ["Presentazione (21 dicembre)", "<i>~/Desktop/Presentation/</i>, fuori dalla repo"],
              ["Corpus italiano (circa 6 GB)", "output del notebook Kaggle <i>miniple-track-f-data-it-v3</i> (quello "
               "in uso); il precedente è in <i>miniple-track-f-data-it</i>"],
              ["Questo documento", "generato da <i>MiniPLE-TrackF/avanzamento/genera_avanzamento.py</i>"]],
@@ -1095,6 +1141,17 @@ s += [P("Glossario", h1),
                                       "Previsione confermata (inglese −78%, italiano +1,7%). Copia verificata sul "
                                       "Mac, macchina distrutta; spesa 3,54 dollari. Scheda vast/records/"
                                       "rtx3090_20261211/; proposta aggiornata."],
+                 ["13 dicembre 2026", "Seconda copia di sicurezza dei risultati della 3090."],
+                 ["14–15 dicembre 2026", "Grafici dei risultati della 3090 (analysis/make_plots.py), in italiano e "
+                                         "in inglese, più la versione per le slide, con le tabelle dei numeri."],
+                 ["13–17 dicembre 2026", "Analisi per la presentazione: confronto domanda per domanda su Global "
+                                         "PIQA (McNemar) e caso di fallimento di Evalita sentiment (calcoli da "
+                                         "salvare in uno script per il report)."],
+                 ["14–18 dicembre 2026", "Presentazione del 21 dicembre: 8 slide in inglese, template Sapienza."],
+                 ["18 dicembre 2026", "Decisione del gruppo: ablation C1 (10%) e C2 (40%) a 1 miliardo di token "
+                                      "dopo la presentazione, per il report; annunciata nella slide 2. Proposta e "
+                                      "script si aggiornano quando si fa. Riesame del progetto contro i documenti "
+                                      "del corso."],
                  ["18 dicembre 2026", "Corretta la frase sul tokenizer (pagine 1 e 4): le regole non vietano di "
                                       "cambiarlo. Il corso lo tiene fisso perché i punteggi restino confrontabili "
                                       "(slide 14 di MiniPLE_Challenge.pdf); la traccia F chiede di usare prima "

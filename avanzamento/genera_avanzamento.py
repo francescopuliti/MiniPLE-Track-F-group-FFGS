@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "12 dicembre 2026"
+AGGIORNATO = "18 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -65,7 +65,7 @@ def numbered(items):
                         bulletFontName="Body-Bold", bulletColor=TEAL, bulletFontSize=9.5, spaceAfter=4)
 
 
-def table(rows, widths, numeric_cols=()):
+def table(rows, widths, numeric_cols=(), pad=4):
     data = [[P(c, cell_head) for c in rows[0]]]
     for r in rows[1:]:
         data.append([P(c, cell_num if j in numeric_cols else cell) for j, c in enumerate(r)])
@@ -75,7 +75,7 @@ def table(rows, widths, numeric_cols=()):
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT]),
         ("GRID", (0, 0), (-1, -1), 0.4, RULE),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), pad), ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
         ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
     ]))
     return t
@@ -136,7 +136,8 @@ s += [P("Avanzamento step by step", title),
         "miliardi di token di inglese. Lo facciamo continuare ad addestrarsi su testo italiano (<i>continued "
         "pretraining</i>). Il rischio è che dimentichi l'inglese. Il rimedio che studiamo è il replay: "
         "mescolare un po' di inglese all'italiano. Confrontiamo 0% e 20% di inglese, a parità di tutto il resto. Il termine di confronto è il 50B originale. Il tokenizer, che "
-        "spezza il testo in token, è fissato dalle regole e non si può cambiare."),
+        "spezza il testo in token, è quello del corso: la traccia chiede di usarlo per primo. Cambiarlo è "
+        "permesso solo come esperimento avanzato a parte, che non facciamo."),
       P("Mappa dei passi", h2),
       table([["#", "Passo", "Stato"],
              ["0", "Ambiente di prova su Kaggle", FATTO],
@@ -149,7 +150,7 @@ s += [P("Avanzamento step by step", title),
              ["5", "Scelta dei benchmark italiani (prova completa su Kaggle riuscita)", "<b>In corso</b>"],
              ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, fino a 1 miliardo di token)", FATTO],
              ["7", "PROPOSAL.md, report, consegna", PROSSIMO]],
-            [10, 110, 50]),
+            [10, 110, 50], pad=3),  # celle più strette: la mappa deve stare tutta in pagina 1
       PageBreak()]
 
 # ============================================================================================= #
@@ -270,7 +271,9 @@ s += [P("Passo 0 — Ambiente di prova su Kaggle", h1),
           "La finestra del modello (2.048 token) contiene circa 1.500 parole inglesi ma solo circa 860 italiane.",
           "Il modello deve imparare a ricomporre le parole dai frammenti, quindi l'italiano è più difficile da "
           "imparare.",
-          "Il tokenizer è fissato dalle regole e non si può cambiare: è un limite da dichiarare nel report.",
+          "Teniamo il tokenizer del corso, come la traccia chiede di fare per primo. Cambiarlo è permesso come "
+          "esperimento a parte, con regole precise per il confronto, ma non lo facciamo: è un limite da "
+          "dichiarare nel report.",
       ]),
       P("Le misure complete chieste dalla traccia (11 dicembre)", h2),
       P("La traccia F chiede di misurare token per carattere e per byte, copertura del corpus e lunghezza dei "
@@ -1091,7 +1094,12 @@ s += [P("Glossario", h1),
                  ["12 dicembre 2026", "A e B finiti con diramazioni, valutazioni e test finale, senza errori. "
                                       "Previsione confermata (inglese −78%, italiano +1,7%). Copia verificata sul "
                                       "Mac, macchina distrutta; spesa 3,54 dollari. Scheda vast/records/"
-                                      "rtx3090_20261211/; proposta aggiornata."]],
+                                      "rtx3090_20261211/; proposta aggiornata."],
+                 ["18 dicembre 2026", "Corretta la frase sul tokenizer (pagine 1 e 4): le regole non vietano di "
+                                      "cambiarlo. Il corso lo tiene fisso perché i punteggi restino confrontabili "
+                                      "(slide 14 di MiniPLE_Challenge.pdf); la traccia F chiede di usare prima "
+                                      "quello del corso e permette di cambiarlo come esperimento avanzato a parte "
+                                      "(docs/TRACKS.md). Noi teniamo quello del corso."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

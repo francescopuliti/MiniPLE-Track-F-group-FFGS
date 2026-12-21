@@ -46,14 +46,24 @@ class PlanTests(unittest.TestCase):
     def test_arms_match_the_proposal(self):
         tpu = R.TOKENS_PER_UPDATE
         self.assertEqual(tpu, 163_840)
-        # Reduced plan of 11 December 2026: A and B to 1B, branches at 0.25B and 0.5B, no C1, C2, D.
-        self.assertEqual(set(R.ARMS), {"A", "B", "smoke"})
-        for arm in ("A", "B"):
+        # Reduced plan of 11 December 2026: A and B to 1B, branches at 0.25B and 0.5B, no D.
+        # Ablation of 21 December 2026: C1 and C2 as B, only the replay share changes, no branches.
+        self.assertEqual(set(R.ARMS), {"A", "B", "C1", "C2", "smoke"})
+        for arm in ("A", "B", "C1", "C2"):
             self.assertEqual(R.ARMS[arm]["end_tokens"] // tpu, 6_103)
             self.assertEqual(R.ARMS[arm]["end_tokens"] // tpu * tpu, 999_915_520)
-            self.assertEqual(R.ARMS[arm]["branches"], {"0.25B": 25 * 10**7, "0.5B": 5 * 10**8})
             self.assertEqual(R.ARMS[arm]["replay_mix"], "l2_qa_style")
-        self.assertEqual((R.ARMS["A"]["replay_share"], R.ARMS["B"]["replay_share"]), (0.0, 0.2))
+        for arm in ("A", "B"):
+            self.assertEqual(R.ARMS[arm]["branches"], {"0.25B": 25 * 10**7, "0.5B": 5 * 10**8})
+        for arm in ("C1", "C2"):
+            self.assertEqual(R.ARMS[arm]["branches"], {})
+            self.assertEqual({k: v for k, v in R.ARMS[arm].items() if k != "replay_share"},
+                             {k: v for k, v in R.ARMS["B"].items() if k not in ("replay_share", "branches")}
+                             | {"branches": {}})
+        self.assertEqual([R.ARMS[arm]["replay_share"] for arm in ("A", "C1", "B", "C2")], [0.0, 0.1, 0.2, 0.4])
+        # English sequences per 80-sequence update, split 50/25/25 exactly: C1 8 (4/2/2), C2 32 (16/8/8).
+        self.assertEqual([round(R.ARMS[arm]["replay_share"] * R.SEQUENCES_PER_UPDATE) for arm in ("C1", "C2")],
+                         [8, 32])
         self.assertEqual({label: R.ARMS["A"]["branches"][label] // tpu for label in ("0.25B", "0.5B")},
                          {"0.25B": 1_525, "0.5B": 3_051})
         # Stable-phase checkpoints at 0.2 / 0.4 / 0.8B (within one update): updates 1,220 / 2,441 / 4,882.
@@ -62,7 +72,7 @@ class PlanTests(unittest.TestCase):
         for step, tokens in zip(starts, (0.2e9, 0.4e9, 0.8e9)):
             self.assertLess(abs(step * tpu - tokens), tpu)
         self.assertEqual(R.known_models(), ["50B", "A", "A_0.25B", "A_0.5B", "B", "B_0.25B", "B_0.5B",
-                                            "smoke", "smoke_90u"])
+                                            "C1", "C2", "smoke", "smoke_90u"])
         self.assertEqual(R.COMMON_TRAIN["--warmup-tokens"], "10000000")
         self.assertEqual(R.CKPT_50B_SHA256, "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898")
 
@@ -74,6 +84,11 @@ class PlanTests(unittest.TestCase):
             self.assertEqual(R.decay_start(steps), adapt_italian.decay_start(steps, R.DECAY_FRACTION, warmup))
         for spec in R.ARMS.values():
             self.assertIn(spec["replay_mix"], adapt_italian.REPLAY_MIXES)
+        rows = {arm: adapt_italian.rows_per_source(R.ARMS[arm]["replay_share"], R.ARMS[arm]["replay_mix"])
+                for arm in ("A", "C1", "B", "C2")}
+        self.assertEqual(rows, {"A": {"it": 80}, "C1": {"it": 72, "l2": 4, "qa": 2, "style": 2},
+                                "B": {"it": 64, "l2": 8, "qa": 4, "style": 4},
+                                "C2": {"it": 48, "l2": 16, "qa": 8, "style": 8}})
         self.assertEqual(adapt_italian.SEQUENCES_PER_UPDATE, R.SEQUENCES_PER_UPDATE)
 
     def test_proposal_text_states_the_same_plan(self):
@@ -83,6 +98,9 @@ class PlanTests(unittest.TestCase):
         text = proposal.read_text()
         for phrase in ("6,103 updates × 163,840 tokens = 999,915,520", "0.2 / 0.4 / 0.8B", "branch endpoint (0.25 / 0.5 / 1B)",
                        "the ablations C1, C2 and D were dropped",
+                       "C1 and C2 were brought back on 21 December 2026",
+                       "10% (8 English sequences per update: 4 L2, 2 QA, 2 style) and 40% (32: 16 / 8 / 8)",
+                       "the test split stays with the 50B, A and B",
                        "Warmup: 10M tokens", "linear to 0 over the last 20%", "Muon 8e-4 / AdamW 6e-4",
                        "`957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898`",
                        "a recovery checkpoint every 1,000 updates", "every 250 updates (40,960,000 tokens)"):
@@ -124,8 +142,8 @@ class PlanTests(unittest.TestCase):
         for kind in R.EVAL_SETTINGS:
             self.assertNotIn("--limit", R.EVAL_SETTINGS[kind])
             self.assertNotIn("--allow-test", R.EVAL_SETTINGS[kind])
-        self.assertEqual(R.IT_BENCH_MODELS, ("50B", "A", "B"))
-        self.assertEqual(R.TEST_MODELS, ("50B", "A", "B"))
+        self.assertEqual(R.IT_BENCH_MODELS, ("50B", "A", "B", "C1", "C2"))
+        self.assertEqual(R.TEST_MODELS, ("50B", "A", "B"))   # the ablation uses dev only (21 December)
 
 
 class InstallTests(unittest.TestCase):

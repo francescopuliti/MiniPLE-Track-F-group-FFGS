@@ -22,7 +22,7 @@ Commands (run from anywhere; nothing is ever deleted or overwritten):
   preflight                      the docs/SETUP.md checks in order, before any training
   train ARM                      fresh run from the 50B, or resume from its newest checkpoint
   branch ARM POINT               a shorter endpoint decayed from a stable-phase checkpoint of ARM
-  evaluate MODEL [--quick]       the PROPOSAL evaluations of one model (50B, A, A_0.25B, A_0.5B, B, ...)
+  evaluate MODEL [--quick]       the PROPOSAL evaluations of one model (50B, A, A_0.25B, ..., B, ..., C1, C2)
   final-test                     the untouched Italian test split, once, on the 50B, A and B
   status                         short summary of runs, GPU and disk
   hashes                         sha256 of every file under runs/, evals/, sessions/ (MANIFEST.sha256)
@@ -74,6 +74,10 @@ ARMS = {
           "branches": {"0.25B": B // 4, "0.5B": B // 2}},
     "B": {"replay_share": 0.2, "replay_mix": "l2_qa_style", "end_tokens": B,
           "branches": {"0.25B": B // 4, "0.5B": B // 2}},
+    # Ablation brought back on 21 December 2026 (PROPOSAL "Changes to the plan"): as B, only the replay share
+    # changes (10% and 40%); 1B tokens, no branch endpoints. D stays dropped.
+    "C1": {"replay_share": 0.1, "replay_mix": "l2_qa_style", "end_tokens": B, "branches": {}},
+    "C2": {"replay_share": 0.4, "replay_mix": "l2_qa_style", "end_tokens": B, "branches": {}},
     # Phase 2 on the RTX 3090 (vast/PROCEDURE.md): speed, memory, compile, save/resume, a branch, the evaluation pipeline.
     "smoke": {"replay_share": 0.2, "replay_mix": "l2_qa_style", "end_tokens": SMOKE_UPDATES * TOKENS_PER_UPDATE,
               "branches": {"90u": 90 * TOKENS_PER_UPDATE},
@@ -95,8 +99,9 @@ TRAINING_CODE = ("adapt_italian.py", "train.py", "model.py", "muon.py", "sampled
 
 # Evaluations (PROPOSAL "Evaluation grid" and "Final evaluation"): every endpoint and the 50B get the full
 # Italian dev (with the English cross-check), the course English validation and the four English
-# benchmarks; the Italian benchmarks run on the 50B and the final checkpoints of A and B.
-IT_BENCH_MODELS = ("50B", "A", "B")
+# benchmarks; the Italian benchmarks run on the 50B and the final checkpoints of A and B, and (21 December)
+# of the ablation arms C1 and C2. The Italian test split stays with the 50B, A and B: the ablation uses dev only.
+IT_BENCH_MODELS = ("50B", "A", "B", "C1", "C2")
 TEST_MODELS = ("50B", "A", "B")
 EVAL_SETTINGS = {
     "it_dev": ["scripts/evaluate_loss_it.py", "--splits", "dev", "--english", "--batch-size", "4",

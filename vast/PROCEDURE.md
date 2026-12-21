@@ -2,6 +2,8 @@
 
 This is the step-by-step procedure for the final runs of Track F. It follows the course's Vast.ai quickstart (SSH key, instance choice, disk fixed at creation, `~/.no_auto_tmux`, tmux, copy results out before destroying), `docs/SETUP.md` (installation and checks in its order) and `docs/PROTOCOL.md` (what is recorded). The tools are `vast/run_3090.py` (on the instance) and `vast/mac_sync.py` (on the Mac), described in `vast/README.md`.
 
+**Status (21 December 2026):** sections 1–8 were used for session 1 (11–12 December, record `vast/records/rtx3090_20261211`) and are left as they were. Session 2, the ablation C1/C2 decided on 21 December, is at the end ("Session 2").
+
 **Status (11 December 2026):** written and checked against the tools; not yet used. On 11 December the group reduced the plan to A and B at 1B tokens, with branches at 0.25B and 0.5B and no C1, C2 or D, all on one instance (PROPOSAL "Changes to the plan"). Budget approved on 11 December: 10 $ of prepaid Vast.ai credit, no automatic top-up, maximum spend 9 $ (PROPOSAL).
 
 **Folders on the Mac** (chosen on 11 December 2026). Both are in the home folder: outside the repository, outside `/tmp`, and not synced to iCloud.
@@ -182,3 +184,47 @@ The operator checks progress with `status` and reports to the group at agreed ti
    - the small result files (`segments.jsonl`, `metrics.jsonl`, environment records, evaluation JSONs, `hashes.json`).
 
    Checkpoints stay in `BACKUP_DIR`. The card also updates the PROPOSAL ledger and the progress diary. RTX 3090 records are kept separate from the development runs of `kaggle/runs/`.
+
+## Session 2: ablation C1 and C2 (decided 21 December 2026)
+
+On 21 December the group brought back the ablation C1 (10% replay) and C2 (40% replay), at 1B tokens and otherwise identical to B, with no branches (PROPOSAL "Ablations" and "Changes to the plan"). It runs on a new instance. Sections 1–8 apply as written, with the differences below.
+
+**What changes from session 1**
+- **No smoke run.** The training code is the same as on 12 December (`adapt_italian.py`, `train.py` and the files in `TRAINING_CODE` are unchanged; only the plan in `vast/run_3090.py` and the PROPOSAL changed). The preflight still runs every check, including the tests and `scripts/debug.sh`.
+- **The check across machines is B.** B's saved run is sent to the new instance and evaluated again; its numbers are compared with those of 12 December before C1 and C2 start.
+- **New backup folder.** `BACKUP_DIR2` = `~/MiniPLE-TrackF-data/backup_3090_ablation`. Pulls go there, never to `backup_3090`: a pull into the old folder would replace the 12 December `evals/B` and `MANIFEST.sha256` with the new ones. `backup_3090` is only read, as the source of B.
+- **Record cards are not uploaded.** Since 21 December `mac_sync.py push` leaves out `vast/records/`: the 12 December card names who authorised each step, and the personal-data check would otherwise stop the push.
+- **No final test.** The ablation uses the dev split only; `final-test` is not run (on the new instance it would stop by itself, since the dev evaluations of the 50B and A are not there).
+
+**Steps**
+
+| Step | Work | Hours (estimate, from 12 December) |
+|---|---|---:|
+| 1 | Rent and connect (sections 1–2), with the same filters | — |
+| 2 | Push the code and the Italian corpus, and send B back (below) | ~0.3 (B's run is 6.6 GB) |
+| 3 | `install`, `preflight`, `status` (section 4) | ~0.5 |
+| 4 | `evaluate B`, then the comparison with 12 December | ~0.4 |
+| — | **Stop if the comparison fails** (below) | — |
+| 5 | `train C1 && evaluate C1 && train C2 && evaluate C2`, in one tmux session, after the group's go | ~9.2 |
+| 6 | Final pull, checks, destroy, record (section 8) | ~0.2 |
+| | **Total** | **~10–11, about 2.5–3.5 $** |
+
+Step 2:
+```bash
+python3 vast/mac_sync.py push --host HOST --port PORT --italian-dir ITALIAN_DIR \
+  --backup-dir ~/MiniPLE-TrackF-data/backup_3090 --restore-run B
+```
+The restored files are checked by sha256 after the copy.
+
+Step 4, the comparison. The operator compares the new `evals/B` with `backup_3090/evals/B`:
+- the same checkpoint SHA256 in `evaluations.jsonl`;
+- Italian dev bits per byte and CE, and English validation CE;
+- the four English benchmarks and the main metric of every Italian benchmark.
+
+The numbers are expected to agree to the fourth decimal: on 12 December the 50B reproduced the course reference within 0.0001 of English CE, and the English benchmarks to the fourth digit. If they agree, C1 and C2 start after the group's go. If any number differs more, the work stops, the difference is shown to the group, and the group decides. The comparison is recorded in the session's record card either way.
+
+Step 5 and backups: as in sections 5 and 6, with `--backup-dir ~/MiniPLE-TrackF-data/backup_3090_ablation`. The divergence check of section 6 applies to C1 and C2.
+
+**Lesson from session 1.** On 12 December the instance's public address changed during the night, and the Mac lost contact for about 9 hours: no backups and no divergence check in that time (record `rtx3090_20261211`). If ssh stops answering, the group checks the instance's current SSH command on the Vast.ai website, and the operator reconnects with the new address and port (same host key).
+
+**Record.** A new record card `vast/records/rtx3090_<date>/` as in section 8, with the B comparison. The PROPOSAL ledger rows "RTX 3090 session 2", "C1" and "C2" are filled from it.

@@ -143,8 +143,10 @@ def personal_data_hits(folder: Path) -> list[str]:
 
 
 def stage_code(stage: Path, commit: str) -> dict:
+    # Not sent: the PROPOSAL (team names and student IDs) and the record cards of past sessions (vast/records:
+    # history kept on the Mac, not needed on the instance, and they name who authorised each step).
     archive = subprocess.run(["git", "archive", commit, "miniple-challenge", "vast",
-                              ":(exclude)miniple-challenge/templates/PROPOSAL.md"],
+                              ":(exclude)miniple-challenge/templates/PROPOSAL.md", ":(exclude)vast/records"],
                              cwd=REPO_ROOT, check=True, capture_output=True).stdout
     with tempfile.TemporaryFile() as tmp:
         tmp.write(archive)
@@ -153,10 +155,12 @@ def stage_code(stage: Path, commit: str) -> dict:
             tar.extractall(stage)
     tags = git("tag", "--points-at", commit).split()
     version = {"commit": commit, "tags": tags, "pushed_utc": utc_now(),
-               "excluded": "miniple-challenge/templates/PROPOSAL.md (personal data)"}
+               "excluded": "miniple-challenge/templates/PROPOSAL.md (personal data); vast/records (Mac-side records)"}
     (stage / "CODE_VERSION.txt").write_text("".join(f"{k} {v}\n" for k, v in version.items()))
     if (stage / "miniple-challenge/templates/PROPOSAL.md").exists():
         raise SyncError("PROPOSAL.md is in the upload")
+    if (stage / "vast/records").exists():
+        raise SyncError("vast/records is in the upload")
     hits = personal_data_hits(stage)
     if hits:
         raise SyncError(f"personal data found in the upload: {hits}")

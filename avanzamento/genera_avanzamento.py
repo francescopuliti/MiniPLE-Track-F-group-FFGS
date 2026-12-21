@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "18 dicembre 2026"
+AGGIORNATO = "21 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -115,7 +115,7 @@ s += [P("Avanzamento step by step", title),
           "alti. Scelto <b>1×</b>.<br/>"
           "• <b>12 dicembre:</b> A (0%) e B (20%) fatti sulla RTX 3090 fino a 1 miliardo di token, 3,54 dollari. "
           "<b>Previsione confermata.</b><br/>"
-          "• <b>13–18 dicembre:</b> grafici, analisi, presentazione (21/12); poi ablation 10% e 40% e report (29/12)."),
+          "• <b>13–21 dicembre:</b> grafici, analisi, presentazione fatta (21/12); ora ablation 10% e 40% e report (29/12)."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -870,6 +870,15 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "l'ablation; il report e <i>result.json</i>; il modello da consegnare con impronta e istruzioni per "
         "caricarlo; gli esempi di errore di MultiBLiMP; le differenze dei benchmark con i loro errori; i due "
         "calcoli qui sopra in uno script salvato; la nota sulla licenza del task <i>word in context</i>.", note),
+      P("<b>Presentazione fatta e ablation preparata (21 dicembre).</b> Presentazione svolta lunedì 21. Poi il "
+        "gruppo ha deciso, un punto alla volta, come fare l'ablation: (1) C1 (10% di inglese) e C2 (40%) sono "
+        "uguali a B in tutto tranne la quota di inglese, 1 miliardo di token, senza diramazioni; (2) sulla nuova "
+        "macchina si rivaluta prima B già addestrato, per controllare che una macchina diversa dia gli stessi "
+        "numeri; (3) solo dev, il test italiano resta usato una volta sola su 50B, A e B; (4) anche i benchmark "
+        "italiani su C1 e C2. Aggiornati lo script di lancio e i suoi test, la proposta (ablazioni, voce del 21 "
+        "dicembre, righe del registro) e la procedura (nuova sezione \"Session 2\", con una cartella di copia "
+        "nuova, <i>backup_3090_ablation</i>, per non sovrascrivere i risultati di dicembre). Stima: circa 10–11 "
+        "ore, 2,5–3,5 dollari, dentro il massimo di 9.", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -1156,7 +1165,11 @@ s += [P("Glossario", h1),
                                       "cambiarlo. Il corso lo tiene fisso perché i punteggi restino confrontabili "
                                       "(slide 14 di MiniPLE_Challenge.pdf); la traccia F chiede di usare prima "
                                       "quello del corso e permette di cambiarlo come esperimento avanzato a parte "
-                                      "(docs/TRACKS.md). Noi teniamo quello del corso."]],
+                                      "(docs/TRACKS.md). Noi teniamo quello del corso."],
+                 ["21 dicembre 2026", "Presentazione fatta. Decisi i dettagli dell'ablation C1/C2 (uguali a B "
+                                      "tranne la quota, rivalutazione di B sulla nuova macchina, solo dev, anche "
+                                      "benchmark italiani); aggiornati script di lancio, test, proposta e "
+                                      "procedura."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

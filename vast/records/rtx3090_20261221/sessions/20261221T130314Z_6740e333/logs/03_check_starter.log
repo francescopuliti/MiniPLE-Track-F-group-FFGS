@@ -1,0 +1,4 @@
+
+### 2026-12-21T13:03:19Z /workspace/trackf/miniple-challenge/.venv/bin/python scripts/check_starter.py (cwd /workspace/trackf/miniple-challenge)
+PASS: 23 Python files, shell syntax, 3B defaults, fresh/resume guards, mandatory references, CPU preflight before GPU access, error propagation.
+No model was trained; no GPU, network, or third-party Python package was used.

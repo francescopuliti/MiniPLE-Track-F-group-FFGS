@@ -1,0 +1,11 @@
+{
+  "final.pt": {
+    "sha256": "033d884c8704a9dcfa272dc916d82667823deb511b52b9c58634a5d1c265420c",
+    "started_from": "/workspace/trackf/miniple-challenge/baselines/50b/final_l3_mix.pt",
+    "started_from_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+    "mode": "fresh"
+  },
+  "stable_checkpoints": {
+    "stable_004882.pt": "aa0b702020e84c3c0cddbd117f0cf5c0fb28948633c2b88c1a6991538ea85301"
+  }
+}

@@ -1,0 +1,26 @@
+{"utc": "2026-12-21T19:46:10Z", "host": "root@77.242.68.135", "seconds": 537.4, "recopied_by_content": true, "verified": 53, "differs": ["runs/C1/metrics.jsonl", "runs/C1/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-21T20:19:09Z", "host": "root@77.242.68.135", "seconds": 178.6, "recopied_by_content": false, "verified": 68, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-21T20:49:19Z", "host": "root@77.242.68.135", "seconds": 10.2, "recopied_by_content": false, "verified": 78, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-21T21:19:29Z", "host": "root@77.242.68.135", "seconds": 9.5, "recopied_by_content": false, "verified": 78, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-21T21:51:40Z", "host": "root@77.242.68.135", "seconds": 131.6, "recopied_by_content": true, "verified": 77, "differs": ["runs/C2/metrics.jsonl", "runs/C2/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-21T22:21:50Z", "host": "root@77.242.68.135", "seconds": 9.7, "recopied_by_content": false, "verified": 79, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-21T22:53:52Z", "host": "root@77.242.68.135", "seconds": 121.7, "recopied_by_content": true, "verified": 77, "differs": ["runs/C2/metrics.jsonl", "runs/C2/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-21T23:24:01Z", "host": "root@77.242.68.135", "seconds": 9.8, "recopied_by_content": false, "verified": 79, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-21T23:56:10Z", "host": "root@77.242.68.135", "seconds": 128.6, "recopied_by_content": true, "verified": 77, "differs": ["runs/C2/metrics.jsonl", "runs/C2/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T00:26:23Z", "host": "root@77.242.68.135", "seconds": 12.9, "recopied_by_content": false, "verified": 79, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T00:58:51Z", "host": "root@77.242.68.135", "seconds": 148.3, "recopied_by_content": true, "verified": 77, "differs": ["runs/C2/metrics.jsonl", "runs/C2/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T01:29:02Z", "host": "root@77.242.68.135", "seconds": 10.2, "recopied_by_content": false, "verified": 79, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T02:02:11Z", "host": "root@77.242.68.135", "seconds": 189.3, "recopied_by_content": true, "verified": 78, "differs": ["runs/C2/metrics.jsonl", "runs/C2/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T02:33:03Z", "host": "root@77.242.68.135", "seconds": 51.8, "recopied_by_content": true, "verified": 78, "differs": ["runs/C2/metrics.jsonl", "runs/C2/train.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T03:06:36Z", "host": "root@77.242.68.135", "seconds": 213.7, "recopied_by_content": true, "verified": 92, "differs": ["evals/C2/it_bench.log"], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T03:36:48Z", "host": "root@77.242.68.135", "seconds": 11.6, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T04:06:59Z", "host": "root@77.242.68.135", "seconds": 10.9, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T04:37:10Z", "host": "root@77.242.68.135", "seconds": 11.0, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T05:07:21Z", "host": "root@77.242.68.135", "seconds": 11.6, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T05:37:33Z", "host": "root@77.242.68.135", "seconds": 11.4, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T06:07:44Z", "host": "root@77.242.68.135", "seconds": 11.2, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T06:37:55Z", "host": "root@77.242.68.135", "seconds": 11.1, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T07:08:06Z", "host": "root@77.242.68.135", "seconds": 11.2, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T07:38:18Z", "host": "root@77.242.68.135", "seconds": 11.4, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T08:08:29Z", "host": "root@77.242.68.135", "seconds": 11.3, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}
+{"utc": "2026-12-22T08:22:28Z", "host": "root@77.242.68.135", "seconds": 11.4, "recopied_by_content": false, "verified": 95, "differs": [], "missing": [], "checkpoints_differ": []}

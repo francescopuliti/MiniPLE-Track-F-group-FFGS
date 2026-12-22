@@ -1,0 +1,159 @@
+fatal: not a git repository (or any of the parent directories): .git
+/workspace/trackf/miniple-challenge/.venv/lib/python3.12/site-packages/sklearn/m
+etrics/_classification.py:1878: UndefinedMetricWarning: Recall is ill-defined an
+d being set to 0.0 in labels with no true samples. Use `zero_division` parameter
+ to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+/workspace/trackf/miniple-challenge/.venv/lib/python3.12/site-packages/sklearn/m
+etrics/_classification.py:1878: UndefinedMetricWarning: Recall is ill-defined an
+d being set to 0.0 in labels with no true samples. Use `zero_division` parameter
+ to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+{
+  "evalita_te": {
+    "metric": "acc",
+    "mean_over_prompts": 0.4958333333333334,
+    "mean_stderr": 0.006703866796444343,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.50015,
+    "best_prompt": "evalita-mp_te_prompt-4",
+    "best_prompt_value": 0.55,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_te_prompt-1": 0.45,
+      "evalita-mp_te_prompt-2": 0.45,
+      "evalita-mp_te_prompt-3": 0.5475,
+      "evalita-mp_te_prompt-4": 0.55,
+      "evalita-mp_te_prompt-5": 0.51,
+      "evalita-mp_te_prompt-6": 0.4675
+    }
+  },
+  "evalita_sa": {
+    "metric": "f1",
+    "mean_over_prompts": 0.3354131752760181,
+    "mean_stderr": 0.004626141213710906,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.4670412474135827,
+    "best_prompt": "evalita-mp_sa_prompt-5",
+    "best_prompt_value": 0.4312855258193013,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_sa_prompt-1": 0.2770323724075252,
+      "evalita-mp_sa_prompt-2": 0.29840291097890653,
+      "evalita-mp_sa_prompt-3": 0.30179844869737604,
+      "evalita-mp_sa_prompt-4": 0.2767137906001312,
+      "evalita-mp_sa_prompt-5": 0.4312855258193013,
+      "evalita-mp_sa_prompt-6": 0.42724600315286837
+    }
+  },
+  "evalita_wic": {
+    "metric": "f1",
+    "mean_over_prompts": 0.4169104777573291,
+    "mean_stderr": 0.012753225368277702,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.49905469697981214,
+    "best_prompt": "evalita-mp_wic_prompt-4",
+    "best_prompt_value": 0.6675639300134589,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_wic_prompt-1": 0.0,
+      "evalita-mp_wic_prompt-2": 0.0,
+      "evalita-mp_wic_prompt-3": 0.6666666666666666,
+      "evalita-mp_wic_prompt-4": 0.6675639300134589,
+      "evalita-mp_wic_prompt-5": 0.6458036984352774,
+      "evalita-mp_wic_prompt-6": 0.5214285714285715
+    }
+  },
+  "evalita_hs": {
+    "metric": "f1",
+    "mean_over_prompts": 0.598558617287595,
+    "mean_stderr": 0.010745350592342813,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.4765909176262669,
+    "best_prompt": "evalita-mp_hs_prompt-5",
+    "best_prompt_value": 0.6258768511301637,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_hs_prompt-1": 0.6095862351495289,
+      "evalita-mp_hs_prompt-2": 0.5459737292975443,
+      "evalita-mp_hs_prompt-3": 0.568653421633554,
+      "evalita-mp_hs_prompt-4": 0.6153846153846154,
+      "evalita-mp_hs_prompt-5": 0.6258768511301637,
+      "evalita-mp_hs_prompt-6": 0.6258768511301637
+    }
+  },
+  "evalita_at": {
+    "metric": "acc",
+    "mean_over_prompts": 0.17766666666666664,
+    "mean_stderr": 0.011625408413791493,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.199986,
+    "best_prompt": "evalita-mp_at_prompt-4",
+    "best_prompt_value": 0.196,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_at_prompt-1": 0.17,
+      "evalita-mp_at_prompt-2": 0.16,
+      "evalita-mp_at_prompt-3": 0.19,
+      "evalita-mp_at_prompt-4": 0.196,
+      "evalita-mp_at_prompt-5": 0.18,
+      "evalita-mp_at_prompt-6": 0.17
+    }
+  },
+  "evalita_faq": {
+    "metric": "acc",
+    "mean_over_prompts": 0.2601828761429759,
+    "mean_stderr": 0.015707929017881837,
+    "questions_aligned_across_prompts": true,
+    "chance": 0.24940399002493766,
+    "best_prompt": "evalita-mp_faq_prompt-1",
+    "best_prompt_value": 0.26433915211970077,
+    "best_prompt_note": "optimistic: chosen on the test data itself",
+    "per_prompt": {
+      "evalita-mp_faq_prompt-1": 0.26433915211970077,
+      "evalita-mp_faq_prompt-2": 0.26184538653366585,
+      "evalita-mp_faq_prompt-3": 0.2593516209476309,
+      "evalita-mp_faq_prompt-4": 0.2543640897755611,
+      "evalita-mp_faq_prompt-5": 0.26184538653366585,
+      "evalita-mp_faq_prompt-6": 0.2593516209476309
+    }
+  },
+  "multiblimp_ita": {
+    "metric": "acc",
+    "value": 0.9436478826275425,
+    "stderr": 0.004211572585443715,
+    "chance": 0.5002467489163054
+  },
+  "global_piqa_ita": {
+    "metric": "acc",
+    "value": 0.67,
+    "stderr": 0.04725815626252609,
+    "chance": 0.49966000000000005
+  },
+  "xcopa_it": {
+    "metric": "acc",
+    "value": 0.544,
+    "stderr": 0.02229623834840707,
+    "chance": 0.50063
+  },
+  "hellaswag_it": {
+    "metric": "acc_norm",
+    "value": 0.31817687370825626,
+    "stderr": 0.004858085580958014,
+    "chance": 0.24990068530403567
+  },
+  "arc_challenge_it": {
+    "metric": "acc_norm",
+    "value": 0.23011120615911035,
+    "stderr": 0.01231576694920714,
+    "chance": 0.25026005132591955
+  }
+}
+EVALUATION DONE: C2
+CHAIN_EXIT=0
+Tue Dec 22 03:10:45 UTC 2026
+Welcome to your vast.ai container! This session is running in `tmux`.
+To disconnect without closing your processes, press ctrl+b, release, then d.
+To disable auto-tmux, run `touch ~/.no_auto_tmux` and reconnect. See also https:
+//tmuxcheatsheet.com/
+root@C.67119949:/workspace/trackf$

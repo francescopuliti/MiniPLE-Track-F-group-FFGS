@@ -1,0 +1,79 @@
+{
+  "code_version": "commit 1a8b4b73ff1f999828b1ed5f863ee0c7a9747535\ntags []\npushed_utc 2026-12-21T11:52:49Z\nexcluded miniple-challenge/templates/PROPOSAL.md (personal data); vast/records (Mac-side records)\n",
+  "gpu": {
+    "available": true,
+    "clocks.max.sm": "2145 MHz",
+    "compute_cap": "8.6",
+    "driver_cuda_version": "13.2",
+    "driver_version": "595.91.07",
+    "gpus_visible": 1,
+    "index": "0",
+    "memory.total": "24576 MiB",
+    "name": "NVIDIA GeForce RTX 3090",
+    "pci.bus_id": "00000000:01:00.0",
+    "power.limit": "200.00 W",
+    "uuid": "GPU-35e44f26-9478-b70d-b37d-cec56740e333"
+  },
+  "machine": {
+    "cpu_model": "AMD Ryzen 7 5700G with Radeon Graphics",
+    "cpus": 16,
+    "disk_gib": {
+      "free": 68.3,
+      "total": 100.0
+    },
+    "hostname": "f87de4c50c0e",
+    "meminfo": [
+      "MemTotal:       65219520 kB",
+      "MemFree:        18003752 kB",
+      "MemAvailable:   39768468 kB"
+    ],
+    "os_release": [
+      "NAME=\"Ubuntu\"",
+      "VERSION=\"24.04.1 LTS (Noble Numbat)\""
+    ],
+    "uname": [
+      "Linux",
+      "f87de4c50c0e",
+      "6.8.0-146-generic",
+      "#146-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep  3 16:12:30 UTC 2026",
+      "x86_64",
+      "x86_64"
+    ]
+  },
+  "nvidia_smi_q": {
+    "exit": 0,
+    "file": "nvidia_smi_q.txt",
+    "sha256": "9fad25ed46255a6baab16e3c4b8dbb7e8e105361f953826a03ed0de348bc98d4"
+  },
+  "software": {
+    "bf16_supported": true,
+    "capability": [
+      8,
+      6
+    ],
+    "cuda_available": true,
+    "cudnn": 91002,
+    "datasets": "5.0.1",
+    "device_name": "NVIDIA GeForce RTX 3090",
+    "einops": "0.8.2",
+    "executable": "/workspace/trackf/miniple-challenge/.venv/bin/python",
+    "flash_attn": "2.8.3.post1",
+    "liger_kernel": "0.8.4",
+    "lm_eval": "0.4.14.dev0",
+    "numpy": "2.5.5",
+    "python": "3.12.3",
+    "tokenizers": "0.23.3",
+    "torch": "2.8.0+cu128",
+    "torch_cuda": "12.8",
+    "torch_interop_threads": 8,
+    "torch_threads": 4,
+    "transformers": null,
+    "triton": "3.4.0"
+  },
+  "thread_env": {
+    "OMP_NUM_THREADS": "4",
+    "PYTHONUNBUFFERED": "1",
+    "TORCHINDUCTOR_COMPILE_THREADS": "4"
+  },
+  "utc": "2026-12-21T13:40:26Z"
+}

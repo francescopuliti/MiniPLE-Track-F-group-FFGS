@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "21 dicembre 2026"
+AGGIORNATO = "22 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -115,7 +115,8 @@ s += [P("Avanzamento step by step", title),
           "alti. Scelto <b>1×</b>.<br/>"
           "• <b>12 dicembre:</b> A (0%) e B (20%) fatti sulla RTX 3090 fino a 1 miliardo di token, 3,54 dollari. "
           "<b>Previsione confermata.</b><br/>"
-          "• <b>13–21 dicembre:</b> grafici, analisi, presentazione fatta (21/12); ora ablation 10% e 40% e report (29/12)."),
+          "• <b>13–22 dicembre:</b> grafici, analisi, presentazione (21/12), ablation 10% e 40% fatta (22/12, 5,04 "
+          "dollari; totale 8,59 su 9); ora il report (29/12)."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -149,7 +150,7 @@ s += [P("Avanzamento step by step", title),
              ["4", "Pilota corto su Kaggle: scelta del learning rate", FATTO + " (scelto 1×)"],
              ["5", "Benchmark italiani (scelta, script, prova su Kaggle)", FATTO],
              ["6", "Esecuzioni finali sulla RTX 3090 (replay 0% / 20%, fino a 1 miliardo di token)", FATTO],
-             ["7", "Grafici, analisi, presentazione; poi ablation, report, consegna", "<b>In corso</b>"]],
+             ["7", "Grafici, analisi, presentazione, ablation fatti; ora report e consegna", "<b>In corso</b>"]],
             [10, 110, 50], pad=3),  # celle più strette: la mappa deve stare tutta in pagina 1
       PageBreak()]
 
@@ -879,6 +880,20 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "dicembre, righe del registro) e la procedura (nuova sezione \"Session 2\", con una cartella di copia "
         "nuova, <i>backup_3090_ablation</i>, per non sovrascrivere i risultati di dicembre). Stima: circa 10–11 "
         "ore, 2,5–3,5 dollari, dentro il massimo di 9.", note),
+      P("<b>Ablation fatta (21–22 dicembre).</b> Seconda 3090 noleggiata su Vast.ai, in Austria (la prima, in "
+        "Macedonia del Nord, non è partita ed è stata distrutta subito). La scheda era limitata a 200 W dal "
+        "proprietario (a dicembre 300): il gruppo ha scelto di continuare. Il gruppo doveva uscire e il Mac è "
+        "rimasto spento, quindi è partita tutta la catena insieme (controlli, B rivalutato, C1, C2) alle 13:03 "
+        "UTC del 21, finita senza errori alle 03:10 UTC del 22. <b>B rivalutato è identico a dicembre</b> "
+        "(tutti i numeri, anche le risposte dei benchmark italiani): la macchina nuova dà gli stessi risultati. "
+        "Risultati sul dev (bits per byte italiano / loss inglese; più bassi è meglio): A 0% 1,0259 / 4,4829; "
+        "<b>C1 10% 1,0334 / 3,3133</b>; B 20% 1,0432 / 3,1766; <b>C2 40% 1,0683 / 3,0534</b>. Più inglese "
+        "nel mix protegge di più l'inglese e costa un po' di più in italiano (C2: +4,1% rispetto ad A). "
+        "Training più lento del 37% (6,4–6,6 ore a run invece di 4,2). Copia verificata sul Mac "
+        "(<i>backup_3090_ablation</i>), poi macchina distrutta. Spesa 5,04 dollari, più della stima, per la "
+        "scheda lenta e circa 5 ore di macchina ferma dopo la fine, di notte: <b>totale 8,59 dollari su 9</b>, "
+        "non c'è spazio per altro sulla 3090. Scheda <i>vast/records/rtx3090_20261221/</i>; proposta aggiornata "
+        "(registro e voce del 22 dicembre).", note),
       Spacer(1, 6)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
@@ -925,7 +940,19 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "La macchina ha cambiato indirizzo IP pubblico; porta e chiave sono rimaste uguali e il lavoro è "
               "continuato",
               "Nuovo indirizzo letto dalla console di Vast.ai, chiave dell'host confrontata. Lezione: se la porta "
-              "non risponde, guardare subito l'indirizzo nella console invece di aspettare"]],
+              "non risponde, guardare subito l'indirizzo nella console invece di aspettare"],
+             ["Prima 3090 della seconda sessione non partita (21 dicembre)",
+              "Docker Hub non rispondeva (timeout) mentre la macchina scaricava l'immagine",
+              "Distrutta subito (circa 1 centesimo) e noleggiata un'altra macchina, di un altro host"],
+             ["Nessuna copia né controllo per circa 6 ore e mezza (21 dicembre)",
+              "Il gruppo doveva uscire e il Mac è rimasto spento; la catena è partita tutta insieme",
+              "Al rientro: controllo di B (identico), copie ogni 30 minuti, regola della divergenza applicata a "
+              "tutte le loss (mai scattata). Scostamento annotato nella proposta"],
+             ["Spesa della seconda sessione 5,04 dollari invece di 2,5–3,5",
+              "Scheda limitata a 200 W (37% più lenta) e macchina rimasta accesa circa 5 ore dopo la fine, "
+              "di notte",
+              "Lezione: guardare il limite di potenza appena accesa la macchina e mettere in conto più ore; far "
+              "finire le catene quando qualcuno può distruggere la macchina"]],
             [45, 62, 63])]),
       Spacer(1, 3),
       P("In tutti i casi le protezioni hanno funzionato: nessun numero è stato prodotto con codice non "
@@ -973,7 +1000,8 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "tentativo, compresi quelli falliti, con la scheda <i>RUN.md</i> (scopo, versione del codice, "
               "comandi esatti, risultato, decisione) e il sorgente esatto del notebook"],
              ["Risultati finali della RTX 3090", "scheda e file piccoli in <i>MiniPLE-TrackF/vast/records/"
-              "rtx3090_20261211/</i>; i checkpoint (29 GB) in <i>~/MiniPLE-TrackF-data/backup_3090</i> sul Mac"],
+              "rtx3090_20261211/</i> (A, B) e <i>rtx3090_20261221/</i> (C1, C2); i checkpoint in "
+              "<i>~/MiniPLE-TrackF-data/backup_3090</i> (29 GB) e <i>backup_3090_ablation</i> (14 GB) sul Mac"],
              ["Grafici e loro numeri", "<i>MiniPLE-TrackF/analysis/plots/</i> (<i>it</i>, <i>en</i>, "
               "<i>en_slides</i>; tabelle in <i>data/</i>), fatti da <i>analysis/make_plots.py</i>"],
              ["Presentazione (21 dicembre)", "<i>~/Desktop/Presentation/</i>, fuori dalla repo"],
@@ -1169,7 +1197,12 @@ s += [P("Glossario", h1),
                  ["21 dicembre 2026", "Presentazione fatta. Decisi i dettagli dell'ablation C1/C2 (uguali a B "
                                       "tranne la quota, rivalutazione di B sulla nuova macchina, solo dev, anche "
                                       "benchmark italiani); aggiornati script di lancio, test, proposta e "
-                                      "procedura."]],
+                                      "procedura."],
+                 ["21–22 dicembre 2026", "Ablation fatta sulla seconda 3090 (Austria, 200 W): B rivalutato identico "
+                                         "a dicembre; C1 e C2 a 1 miliardo di token, valutati (dev e benchmark "
+                                         "italiani). Copia verificata, macchina distrutta; spesa 5,04 dollari, "
+                                         "totale 8,59 su 9. Scheda vast/records/rtx3090_20261221/; proposta "
+                                         "aggiornata."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",

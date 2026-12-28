@@ -41,7 +41,6 @@ rebuilds all four from the run records.
 | [`vast/`](vast/) | The launcher for the rented RTX 3090 (`run_3090.py`), the Mac-side copy tool (`mac_sync.py`), the tested package versions, the procedure, and the **records of the two RTX 3090 sessions** in `vast/records/`: commands, logs, metrics, evaluations, hashes. |
 | [`kaggle/`](kaggle/) | The Kaggle notebooks used for development on a free T4 (corpus preparation, starting-point measurements, smoke test, learning-rate pilot, benchmark checks) and one record per attempt in `kaggle/runs/`, failed attempts included. These are development runs; no reported number comes from them. |
 | [`analysis/`](analysis/) | `make_plots.py` (all figures, with their data as CSV in `analysis/plots/data/`) and `benchmark_stats.py` (paired tests, error examples; results in `analysis/stats/`). |
-| [`avanzamento/`](avanzamento/) | The script that builds our progress diary (in Italian). |
 
 Our code in `miniple-challenge/`:
 

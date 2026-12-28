@@ -1,5 +1,7 @@
 # Track F: An Italian Model
 
+**Group FFGS**
+
 Francesco Puliti, Sapienza University of Rome\
 Sara Marini, Sapienza University of Rome
 
@@ -20,7 +22,7 @@ To make it testable, we wrote down two thresholds before training the final mode
 
 The 20% value is a choice, so we also ran an *ablation*: an experiment that changes one factor and keeps
 everything else fixed, to see how much that factor matters. Here the factor is the amount of English replay: 10%
-(model C1) and 40% (model C2), next to 0% (A) and 20% (B).
+(model C1) and 40% (model C2).
 
 ## 2. Evaluated Approaches
 
@@ -39,8 +41,9 @@ scored once. "Rise": English loss minus the 50B's. Accuracy standard errors 0.00
 **Italian data.** FineWeb2 [13] applies the pipeline of the English FineWeb [12] to more than a thousand
 languages; we used only its Italian part (`ita_Latn`), which is web text written natively in Italian, not
 translated. We compared it with Clean mC4-it, a cleaned Italian mC4 corpus we found in the IT5 paper [15]: with
-the course tokenizer both give 2.75–2.76 bytes per token, and we chose FineWeb2 because it has an official
-held-out split and is deduplicated across the whole language. We built a 3.0B-token train split; dev and test
+the course tokenizer both give 2.75–2.76 bytes per token. We chose FineWeb2 because it is close to the 50B's
+training text (it uses the pipeline of FineWeb, the source of the 50B's English data [17]) and has an official
+held-out split. We built a 3.0B-token train split; dev and test
 (5.0M tokens each, no document in common) come from the official held-out split. We removed from train the 35,427
 documents that copy or nearly copy a held-out one, and from every split the 2,355 documents (0.09%) that contain
 an item of the Italian benchmarks we evaluate.
@@ -54,8 +57,8 @@ remain comparable with the course baselines.
 **Training.** Our script loads only the 50B weights, starts a fresh optimizer with the 50B's settings (Muon [6]
 for weight matrices, AdamW for the rest) and reuses the course training code unchanged. The learning rate is
 warmed up again (62 updates), kept constant, then decayed linearly to zero over the last 20% of the run [4]. Each
-update reads 80 sequences of 2,048 tokens from a fixed pattern of sources, so the replay is exact (at 20%: 64
-Italian and 16 English sequences, in the 50B's own final English mix [17]). All models read the same streams in
+update reads 80 sequences of 2,048 tokens from a fixed pattern of sources, so the replay is exact: at 0% (model A) all 80
+are Italian; at 20%, 64 Italian and 16 English, from the 50B's own final English mix [17]. All models read the same streams in
 the same order and differ only in the replay.
 
 **Learning-rate pilot.** The peak learning rate was the one setting we could not inherit from the 50B. On
@@ -63,14 +66,13 @@ Kaggle's free T4 we ran three short adaptations (20% replay, 30M tokens each) at
 with a rule fixed beforehand: lowest Italian dev bpb wins, a tie within 0.01 goes to the lower rate, and a run is
 discarded if its English loss exceeds 3.5. Italian bpb / English loss were 1.366 / 3.186 (1×), 1.411 / 2.996 (½)
 and 1.490 / 2.900 (¼), from 2.215 / 2.796 for the 50B: 1× won and was used for every model. It also forgot the
-most English (+14% loss vs. +7% at ½), and ½ was slowly closing the gap (0.089 → 0.032 bpb during the constant
-phase), so with more tokens a lower rate might have done as well.
+most English (+14% loss vs. +7% at ½), the forgetting that replay limits.
 
 **Evaluation.** We measured three things. *Italian quality*: bpb on the whole dev split; the test split was used
 only once, at the end, so that no choice could be tuned on it. *English retention*: the course's validation loss
 and four standard zero-shot benchmarks (HellaSwag, PIQA, ARC-Easy, ARC-Challenge). *Italian abilities*, on
 benchmarks chosen before seeing any result: Evalita-LLM, six Italian multiple-choice tasks [9]; MultiBLiMP, pairs
-of sentences where the model must prefer the grammatical one [7]; Global PIQA, physical-commonsense questions
+of sentences where the model must prefer the grammatically correct one [7]; Global PIQA, physical-commonsense questions
 written natively in Italian [2]; XCOPA, cause and effect [14]; and Italian translations of HellaSwag and ARC [8],
 all run with the course's version of lm-eval [16]. Since all models answer the same questions, we compare two
 models question by question (McNemar test [11] or a paired bootstrap), correcting for the many comparisons with

@@ -110,6 +110,7 @@ class MacSyncTests(unittest.TestCase):
         self.assertTrue((stage / "miniple-challenge/adapt_italian.py").exists())
         self.assertTrue((stage / "vast/run_3090.py").exists())
         self.assertFalse((stage / "miniple-challenge/templates/PROPOSAL.md").exists())
+        self.assertFalse((stage / "miniple-challenge/templates/REPORT.md").exists())   # names (28 Dec 2026)
         self.assertFalse((stage / "vast/records").exists())          # Mac-side record cards (21 Dec 2026)
         self.assertIn(f"commit {commit}", (stage / "CODE_VERSION.txt").read_text())
         self.assertEqual(version["commit"], commit)
@@ -137,6 +138,7 @@ class MacSyncTests(unittest.TestCase):
         self.assertTrue((instance / "miniple-challenge/train.py").exists())
         self.assertTrue((instance / "vast/mac_sync.py").exists())
         self.assertFalse((instance / "miniple-challenge/templates/PROPOSAL.md").exists())
+        self.assertFalse((instance / "miniple-challenge/templates/REPORT.md").exists())
         self.assertFalse((instance / "vast/records").exists())
         self.assertTrue((instance / "CODE_VERSION.txt").exists())
         for name, digest in listing.items():

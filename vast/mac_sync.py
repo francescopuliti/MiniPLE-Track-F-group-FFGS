@@ -6,7 +6,8 @@ machine never holds any password or key of ours. Nothing is ever deleted, on eit
 
   push  --host root@IP --port N --italian-dir DIR [--restore-run NAME ...] [--restore-eval NAME ...] [--backup-dir DIR]
         Sends the code exactly as committed in git (an archive of miniple-challenge/ and vast/,
-        without templates/PROPOSAL.md, checked for personal data) plus CODE_VERSION.txt, and the
+        without templates/PROPOSAL.md and templates/REPORT.md, checked for personal data) plus
+        CODE_VERSION.txt, and the
         Italian corpus data_it_v3, whose hashes are checked against the PROPOSAL on both sides.
         It can also send runs and evaluations saved on the Mac, to continue a run on a new instance
         or to score the final test there. These never replace files already on the instance, and
@@ -161,11 +162,13 @@ def personal_data_hits(folder: Path) -> list[str]:
 
 def stage_code(stage: Path, commit: str) -> dict:
     """Unpack the committed code into `stage`, ready to send, and check it holds no personal data."""
-    # Two things are never sent. The PROPOSAL, because it has our names and student IDs. And the
+    # Three things are never sent. The PROPOSAL, because it has our names and student IDs. The REPORT,
+    # because it has our names (added 28 Dec 2026, after both RTX 3090 sessions). And the
     # record cards of past sessions (vast/records): that history stays on the Mac, the instance does
     # not need it, and the cards name who authorised each step.
     archive = subprocess.run(["git", "archive", commit, "miniple-challenge", "vast",
-                              ":(exclude)miniple-challenge/templates/PROPOSAL.md", ":(exclude)vast/records"],
+                              ":(exclude)miniple-challenge/templates/PROPOSAL.md",
+                              ":(exclude)miniple-challenge/templates/REPORT.md", ":(exclude)vast/records"],
                              cwd=REPO_ROOT, check=True, capture_output=True).stdout
     with tempfile.TemporaryFile() as tmp:
         tmp.write(archive)
@@ -174,11 +177,14 @@ def stage_code(stage: Path, commit: str) -> dict:
             tar.extractall(stage)
     tags = git("tag", "--points-at", commit).split()
     version = {"commit": commit, "tags": tags, "pushed_utc": utc_now(),
-               "excluded": "miniple-challenge/templates/PROPOSAL.md (personal data); vast/records (Mac-side records)"}
+               "excluded": "miniple-challenge/templates/PROPOSAL.md and REPORT.md (personal data); "
+                           "vast/records (Mac-side records)"}
     (stage / "CODE_VERSION.txt").write_text("".join(f"{k} {v}\n" for k, v in version.items()))
     # Check again after unpacking, in case the exclusion above ever stops working.
     if (stage / "miniple-challenge/templates/PROPOSAL.md").exists():
         raise SyncError("PROPOSAL.md is in the upload")
+    if (stage / "miniple-challenge/templates/REPORT.md").exists():
+        raise SyncError("REPORT.md is in the upload")
     if (stage / "vast/records").exists():
         raise SyncError("vast/records is in the upload")
     hits = personal_data_hits(stage)

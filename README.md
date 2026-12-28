@@ -2,15 +2,17 @@
 
 Francesco Puliti, Sara Marini — FDS course project (Sapienza), December 2026.
 
+**Report:** [`miniple-challenge/templates/REPORT.md`](miniple-challenge/templates/REPORT.md) (same text as the submitted PDF).
+
 The course gives a small English language model, the **50B** (146.5M parameters, trained on 50 billion English
-tokens). We continue its pretraining on Italian text. The risk is that it forgets English. Our question is how
-much **English replay** (mixing some of the English data the model last trained on into every update) protects
-English, and how much Italian it costs.
+tokens). We continue its pretraining on Italian text. The risk is that it forgets English. Our hypothesis is that
+**English replay** (mixing some of the English data the model last trained on into every update), at 20%, limits
+the forgetting of English at a small cost in Italian; 10% and 40% replay are the ablation.
 
 Everything is compared at the same budget: **1 billion training tokens** per model, same starting weights,
-optimizer, learning rate schedule, data order and seed (1337). Only the share of English changes.
+optimizer, learning rate schedule, data order and seed (1337). Only the amount of English replay changes.
 
-| Model | English share | Italian dev, bits per byte ↓ | English validation, loss ↓ | Italian test, bits per byte ↓ |
+| Model | English replay | Italian dev, bits per byte ↓ | English validation, loss ↓ | Italian test, bits per byte ↓ |
 |---|---:|---:|---:|---:|
 | 50B (start) | — | 2.2162 | 2.7996 | 2.2137 |
 | A | 0% | 1.0259 | 4.4829 | 1.0221 |
@@ -21,9 +23,9 @@ optimizer, learning rate schedule, data order and seed (1337). Only the share of
 - **Main result (A against B, decided before the runs):** with 20% replay the English loss rises by 0.38
   instead of 1.68, i.e. 22% of A's rise (the prediction required at most 50%), and Italian costs 1.7% in bits
   per byte (the prediction allowed at most 2%). The prediction is confirmed, with a narrow margin on Italian.
-- **Ablation:** the first 10% of English does most of the work (C1 keeps only 30% of A's English rise for 0.7%
+- **Ablation:** the first 10% of replay does most of the work (C1 keeps only 30% of A's English rise for 0.7%
   of Italian); going to 20% or 40% buys less and less. On the English benchmarks the gain keeps growing up to
-  40%, while the Italian benchmarks hardly separate the four shares (MultiBLiMP grammar is the exception:
+  40%, while the Italian benchmarks hardly separate the four replay levels (MultiBLiMP grammar is the exception:
   C1 is best).
 - All results are from one seed. The Italian test split was scored once, at the end, on 50B, A and B only.
 

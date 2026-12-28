@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "track": "F (Italian model), starting condition 1: continued pretraining of the supplied 50B English model",
+  "run_name": "C2 (ablation: 40% English replay); record vast/records/rtx3090_20261221/RUN.md",
+  "hypothesis": "Ablation (added 21 December 2026, after the A and B results): B with only the replay share changed, to describe the shape of the trade-off. No threshold; single seed.",
+  "code_revision_or_patch": "commit 1a8b4b73ff1f999828b1ed5f863ee0c7a9747535 (tag vast-code-v2) of this repository; per-file SHA256 of the code that ran in vast/records/rtx3090_20261221/runs/C2/code_sha256.json",
+  "command": "/workspace/trackf/miniple-challenge/.venv/bin/python -u adapt_italian.py --italian-dir /workspace/trackf/data_it/fineweb2_ita_3b_v3 --english-dir /workspace/trackf/miniple-challenge/data/ultrafineweb_3b --out-dir /workspace/trackf/runs/C2 --init-checkpoint /workspace/trackf/miniple-challenge/baselines/50b/final_l3_mix.pt --init-sha256 957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898 --replay-share 0.4 --replay-mix l2_qa_style --end-tokens 1000000000 --lr-scale 1.0 --warmup-tokens 10000000 --decay-fraction 0.2 --seq-len 2048 --micro-batch 20 --dtype bf16 --attn flash --loss-backend liger --compile-mode max-autotune-no-cudagraphs --eval-interval 250 --eval-it-sequences 256 --eval-en-sequences 128 --eval-batch 8 --save-interval 1000 --log-interval 10 --seed 1337 --compile",
+  "seed": 1337,
+  "starting_condition": "weights of the supplied 50B checkpoint (miniple-50b.pt / final_l3_mix.pt, course release v1.1.0) only; a fresh MuonAdamW optimizer of the same type; re-warmed warmup-stable-decay schedule",
+  "base_checkpoint_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+  "inherited_training_tokens": 49999872000,
+  "parameters": {
+    "unique_total_during_training": 146496016,
+    "trainable": 146496016,
+    "active_per_token": 146496016,
+    "auxiliary": 0,
+    "deployed": 146496016
+  },
+  "data": {
+    "manifest": "Italian corpus data_it_v3: kaggle/runs/data_it_v3/ (metadata.json, data.sha256, excluded benchmark documents); English: the course's prepared 3B corpus, miniple-challenge/baselines/3b/data.sha256",
+    "tokenizer_sha256": "78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272",
+    "validation_sha256": "cd9b0e5cbf20e45922905d249a1dfe397d66abe886aa622d2632eaeb604e81a8",
+    "sources_and_revisions": [
+      {
+        "source": "HuggingFaceFW/fineweb-2, config ita_Latn",
+        "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+        "licence": "ODC-By 1.0",
+        "files_sha256": {
+          "train_it.bin": "809dca05b66504f5c443ead74f79ef6d082311c09da5bff0bb0c2adae9e84fa6",
+          "dev_it.bin": "2e9ffc7448a46db80af6694224aa56f27141bfa92194f40e24daba57159ad589"
+        }
+      },
+      {
+        "source": "openbmb/Ultra-FineWeb (L2), course prepared stream decay_l2.bin",
+        "revision": "02c85641e3d19a854be2e09139c25adaa9518063",
+        "sha256": "138786abc20a07f3e162b815ac71029fe65dbfd07cec06ea013499b0323fe007"
+      },
+      {
+        "source": "openbmb/Ultra-FineWeb-L3 (QA and Multi-Style), course prepared streams",
+        "revision": "bc3b1ba986fcaef6871b9790a413b16267c2de0f",
+        "sha256": {
+          "decay_l3_qa.bin": "1c50faaeecd7f1b4dfbe3633c2482328336eab3125944c5cfde99382252f5b4c",
+          "decay_l3_style.bin": "4781f76e372668310009b5f67578fb6393856212ac2853c3bf6554df4cd510de"
+        }
+      }
+    ],
+    "mixture_by_token_count": {
+      "italian": 599949312,
+      "english_l2": 199983104,
+      "english_l3_qa": 99991552,
+      "english_l3_style": 99991552,
+      "english_share": 0.4,
+      "sequences_per_update": {
+        "it": 48,
+        "l2": 16,
+        "qa": 8,
+        "style": 8
+      }
+    },
+    "nonpadding_token_exposures": 999915520,
+    "replayed_tokens": 0,
+    "auxiliary_prediction_events": 0,
+    "sft_unmasked_response_tokens": null,
+    "note": "'replayed_tokens' counts work repeated after an interruption (none: one uninterrupted segment). The English replay of the experiment is the English part of the mixture above. Each source is read once, in order, from its start: no repeated exposure within the run."
+  },
+  "training": {
+    "effective_batch_tokens": 163840,
+    "context_length": 2048,
+    "optimizer_and_schedule": "Muon (hidden matrices, peak LR 0.0008) + AdamW (other parameters, peak LR 0.0006), the 50B's values (LR scale 1.0, chosen in the Kaggle pilot); weight decay 0.1, betas 0.9/0.95, grad clip 1.0; linear warmup 62 updates, constant, linear decay to 0 from update 4882 of 6103 (last 20%); full-vocabulary softmax",
+    "precision": "bf16 autocast (torch.bfloat16), FlashAttention 2, Liger fused cross-entropy",
+    "eval_grid_tokens": 40960000,
+    "all_attempts_gpu_hours": 6.9,
+    "gpu_hours_note": "this arm only (training, branches, evaluations) from the PROPOSAL ledger; all RTX 3090 work of the project: two sessions, about 34.9 instance-hours, 8.59 US dollars; Kaggle T4 development about 8.5 GPU-hours"
+  },
+  "evaluation": {
+    "final_ce": 3.053434669971466,
+    "target_ce": 3.0082439556717873,
+    "target_reached": null,
+    "target_note": "not applicable: the CE target belongs to the scratch-training tracks (A-D). Track F measures Italian quality and English retention; final_ce is the English validation CE on the frozen 128x2048 protocol (50B start: 2.7996).",
+    "preceding_evaluation": null,
+    "qualifying_evaluation": null,
+    "italian_dev": {
+      "file": "vast/records/rtx3090_20261221/evals/C2/it_dev.json",
+      "bits_per_byte": 1.0682928298045984,
+      "loss": 2.0353725097649216,
+      "windows": 2441
+    },
+    "actual_evaluation_token_positions": [
+      0,
+      40960000,
+      81920000,
+      122880000,
+      163840000,
+      204800000,
+      245760000,
+      286720000,
+      327680000,
+      368640000,
+      409600000,
+      450560000,
+      491520000,
+      532480000,
+      573440000,
+      614400000,
+      655360000,
+      696320000,
+      737280000,
+      778240000,
+      819200000,
+      860160000,
+      901120000,
+      942080000,
+      983040000,
+      999915520
+    ],
+    "checkpoint_sha256": "2588959856428a5b2f70e838484fddc724b64fdb6da8b8fbab7f0edfaa79ad71",
+    "benchmark_outputs": [
+      "vast/records/rtx3090_20261221/evals/C2/en_bench.json",
+      "vast/records/rtx3090_20261221/evals/C2/it_bench/summary.json",
+      "vast/records/rtx3090_20261221/evals/C2/it_bench/records.jsonl.gz"
+    ],
+    "task_specific_outputs": [
+      "vast/records/rtx3090_20261221/evals/C2/it_dev.json",
+      "vast/records/rtx3090_20261221/evals/C2/en_val.json",
+      "analysis/stats/"
+    ],
+    "test_set_status": "not scored: the ablation uses the dev split only (decided 21 December)"
+  },
+  "timing": {
+    "definition": "process seconds of the training segment (adapt_italian.py from start to exit, compilation included, evaluations of the endpoint excluded)",
+    "process_to_target_seconds": null,
+    "training_start_to_target_seconds": null,
+    "training_process_seconds": 23593.0,
+    "compile_cache_policy": "fresh Inductor/Triton caches per segment (C2_01/inductor), torch.compile mode max-autotune-no-cudagraphs",
+    "segments_and_interruptions": [
+      {
+        "segment": 1,
+        "started_utc": "2026-12-21T20:19:31Z",
+        "finished_utc": "2026-12-22T02:52:44Z",
+        "from_update": 0,
+        "outcome": "complete",
+        "seconds_process": 23593.0,
+        "downtime_seconds": null
+      }
+    ],
+    "preprocessing_seconds": {
+      "italian_corpus_preparation_kaggle_cpu": 10578.9,
+      "note": "shared by all arms; record kaggle/runs/data_it_v3/"
+    },
+    "peak_allocated_gib": 19.250874996185303,
+    "peak_reserved_gib": 19.423828125
+  },
+  "environment": {
+    "gpu_model_and_uuid": "NVIDIA GeForce RTX 3090 GPU-35e44f26-9478-b70d-b37d-cec56740e333",
+    "gpu_power_clock_policy": "power limit 200.00 W set by the host and not changed by us; max SM clock 2145 MHz; full report in vast/records/rtx3090_20261221/sessions/20261221T130314Z_6740e333/nvidia_smi_q.txt",
+    "driver_cuda_pytorch": "driver 595.91.07 (CUDA 13.2), PyTorch 2.8.0+cu128, CUDA runtime 12.8, flash-attn 2.8.3.post1, Liger 0.8.4, Triton 3.4.0, Python 3.12.3",
+    "package_versions_file": "vast/constraints_3090.txt; pip freeze in vast/records/rtx3090_20261221/sessions/20261221T130314Z_6740e333/environment.txt",
+    "cpu_ram_storage": "AMD Ryzen 7 5700G with Radeon Graphics, 16 CPUs, 65219520 kB RAM, 100.0 GiB disk",
+    "compile_and_thread_settings": "torch.compile on (max-autotune-no-cudagraphs); OMP_NUM_THREADS 4, TORCHINDUCTOR_COMPILE_THREADS 4; micro-batch 20 x 4 accumulation"
+  },
+  "correctness_checks": [
+    "course preflight on the instance (docs/SETUP.md order): starter check, CPU tests, artifact and data hashes",
+    "adapt_italian.py tests: exact mixture shares, schedule, weights-only start, data order and isolation from dev/test/validation, resume equivalence, branch equivalence (tests/test_adapt_italian.py)",
+    "smoke run on the RTX 3090 with an interruption and resume (loss 3.0414 before, 3.0413 after)",
+    "the 50B reproduces the course reference on the same machine (English CE 2.7996, benchmarks to 4 digits)",
+    "decontamination: every document containing benchmark text removed from train, dev and test (data_it_v3)",
+    "divergence rule (PROPOSAL) applied to every logged training loss: never triggered; no NaN, 0 skipped updates",
+    "B evaluated again on the second machine (21 December): every number identical to 12 December",
+    "every Italian benchmark score recomputed from the per-question records equals the evaluator's (analysis/benchmark_stats.py)"
+  ],
+  "limitations": [
+    "one seed: results are preliminary",
+    "1B adaptation tokens only; nothing is measured beyond 1B",
+    "English results are development-set results (the frozen validation is public)",
+    "the learning rate was chosen in a short Kaggle pilot (about 1% of a run) and favours Italian",
+    "course tokenizer kept (English BPE: about 2.75 bytes per token on Italian against 4.67 on English)",
+    "Italian corpus from 1 of the 85 FineWeb2 ita_Latn train files (about 1.1% of its documents)",
+    "most Italian benchmarks are near chance for a model of this size; Evalita scores mostly reflect answer bias",
+    "second RTX 3090 session capped at 200 W by its host: about 37% slower; results are unaffected (B evaluated identically on both machines)"
+  ]
+}

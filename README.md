@@ -29,6 +29,9 @@ optimizer, learning rate schedule, data order and seed (1337). Only the share of
 
 The full plan, every decision with its date and the ledger of all runs (failed ones included) and costs are in
 the proposal: [`miniple-challenge/templates/PROPOSAL.md`](miniple-challenge/templates/PROPOSAL.md).
+The course's result metadata is filled for B in [`miniple-challenge/templates/result.json`](miniple-challenge/templates/result.json),
+and in the same format for A, C1 and C2 (`result_A.json`, `result_C1.json`, `result_C2.json`, same folder); `analysis/make_result_json.py`
+rebuilds all four from the run records.
 
 ## What is where
 

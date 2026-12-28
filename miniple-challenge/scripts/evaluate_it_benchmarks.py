@@ -1,23 +1,26 @@
-"""Zero-shot Italian benchmarks for MiniPLE checkpoints (Track F), with one record per question.
+"""Zero-shot Italian benchmarks for MiniPLE checkpoints (Track F), keeping one record per question.
 
-The fixed list of templates/PROPOSAL.md ("Italian benchmarks", decided 7 December 2026) is run with the
-course's pinned lm_eval: the six Evalita-LLM multiple-choice tasks with their six prompts each, MultiBLiMP,
-Global PIQA (non-parallel), XCOPA, HellaSwag and ARC-Challenge (Okapi translations). The rules of the
-"Italian benchmark evaluator" (decided 9 December 2026) are implemented here:
+It runs the fixed list of benchmarks from templates/PROPOSAL.md ("Italian benchmarks", decided on
+7 December 2026) with the course's lm_eval version: the six Evalita-LLM multiple-choice tasks (six
+prompts each), MultiBLiMP, Global PIQA (non-parallel), XCOPA, and the Okapi Italian translations of
+HellaSwag and ARC-Challenge. The rules we fixed on 9 December 2026 ("Italian benchmark evaluator"):
 
-- the model wrapper of scripts/evaluate.py is reused unchanged;
-- every dataset is requested at its pinned revision; before scoring, the number of questions and a
-  fingerprint of their content must match the values below, or the script stops;
-- one compact record per question (gold, log-likelihood and length of every option, choices, per-question
-  metrics, the harness's document/prompt hashes); text is kept for MultiBLiMP only;
-- every metric is recomputed from the records with the task's own aggregation and must equal the harness's;
-- standard errors: closed form for accuracies, 1,000 bootstrap resamples (seed 1337) for F1; the chance level
-  is the score of uniform random guessing (1,000 simulations, seed 1337); no average across benchmarks;
-- the main metric of each benchmark is fixed below; for Evalita-LLM the main value is the mean over the six
-  prompts, and the best prompt is reported as optimistic.
+- we reuse the model wrapper of scripts/evaluate.py as it is, so English and Italian are scored the same way;
+- each dataset is loaded at a fixed revision. Before any scoring, the number of questions and a
+  fingerprint of their content must match the values below, otherwise the script stops;
+- we save a small record for every question: the right answer, the log-likelihood and length of
+  each option, the model's choices, the per-question metrics, and lm_eval's hashes of the question and
+  prompt. The text itself is kept only for MultiBLiMP, to show examples of errors;
+- every metric is computed again from these records, with the task's own formula, and must give
+  exactly lm_eval's number. So the records are a faithful copy of the evaluation;
+- standard errors: the usual formula for accuracies, 1,000 bootstrap resamples (seed 1337) for F1.
+  The chance level is the average score of random guessing (1,000 simulations, seed 1337).
+  We do not average different benchmarks together;
+- the main metric of each benchmark is fixed below. For Evalita-LLM the main number is the mean over
+  the six prompts; the best single prompt is also shown, marked as optimistic.
 
-Output (a new directory, never overwritten): summary.json and records.jsonl.gz.
-`--fingerprints-only` loads the datasets and prints their counts and fingerprints, without a model.
+Output, in a new folder that is never overwritten: summary.json and records.jsonl.gz.
+`--fingerprints-only` just loads the datasets and prints their counts and fingerprints (no model needed).
 """
 from __future__ import annotations
 
@@ -36,8 +39,9 @@ import time
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-# Evalita-LLM's task code imports the Hugging Face "evaluate" package. Run as `python scripts/...`, this folder
-# comes first on sys.path and its evaluate.py would be imported instead, so it is taken off the path.
+# Evalita-LLM's task code imports the Hugging Face package called "evaluate". When we run
+# `python scripts/...`, this folder comes first on sys.path, and Python would import our own
+# scripts/evaluate.py instead. So we take this folder off the path.
 sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != Path(__file__).resolve().parent]
 SEED = 1337
 RESAMPLES = 1000
@@ -45,7 +49,8 @@ RESAMPLES = 1000
 
 @dataclass(frozen=True)
 class Benchmark:
-    name: str              # our name, as in scripts/collect_benchmark_texts.py
+    """One benchmark of the fixed list, with the facts we check before scoring it."""
+    name: str            # our name, as in scripts/collect_benchmark_texts.py
     tasks: tuple           # lm_eval task names (six prompts for Evalita-LLM)
     dataset: str
     revision: str
@@ -55,6 +60,7 @@ class Benchmark:
 
 
 def _evalita(code, name, dataset, revision, questions, metric):
+    """An Evalita-LLM benchmark: the same questions asked with six different prompts."""
     return Benchmark(name, tuple(f"evalita-mp_{code}_prompt-{p}" for p in range(1, 7)), dataset, revision,
                      questions, metric, "native")
 
@@ -77,11 +83,12 @@ BENCHMARKS = (
     Benchmark("arc_challenge_it", ("arc_it",), "alexandrainst/m_arc",
               "69b0991ee606079105c4f9e271bcc1fef0014e03", 1169, "acc_norm", "translated"),
 )
-# sha256 of the questions of each task as loaded at the pinned revision (see content_fingerprint), computed
-# on 10 December 2026 with --fingerprints-only from a fresh download; the download of 7 December gave the same.
-# Re-pinned the same day after bench_it_check_v2, when decimals began to be rounded: only multiblimp_ita changed.
-# All 41 values were checked in two environments: the Mac (Python 3.12, pandas 3.1.2) and a copy of Kaggle's
-# (Python 3.13, the 79 packages at the versions of Kaggle's pip_freeze, pandas 2.3.3).
+# The expected fingerprint (sha256) of the questions of each task, at the fixed revision; see
+# content_fingerprint. Computed on 10 December 2026 with --fingerprints-only from a fresh download,
+# and the download of 7 December gave the same values. Updated later that day, after bench_it_check_v2,
+# when we started rounding decimals: only multiblimp_ita changed. All 41 values were checked in two
+# environments: the Mac (Python 3.12, pandas 3.1.2) and a copy of Kaggle's (Python 3.13, the 79 packages
+# at the versions in Kaggle's pip_freeze, pandas 2.3.3).
 FINGERPRINTS: dict[str, str | None] = {
     "evalita-mp_te_prompt-1": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
     "evalita-mp_te_prompt-2": "85cef298d1dd6468c226f5cd52897deec55c526c204ea139fccbb0c2422107b6",
@@ -131,7 +138,10 @@ PER_QUESTION_METRICS = ("acc", "acc_norm", "acc_bytes", "f1")
 
 
 def load_evaluate():
-    """scripts/evaluate.py, loaded by path under a private name (lm_eval imports an unrelated "evaluate")."""
+    """Load our scripts/evaluate.py from its path, under another name.
+
+    lm_eval needs the unrelated Hugging Face "evaluate" package, so our file must not take that name.
+    """
     spec = importlib.util.spec_from_file_location("miniple_evaluate", ROOT / "scripts/evaluate.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -143,7 +153,7 @@ def load_evaluate():
 # --------------------------------------------------------------------------- #
 
 def task_configs(benchmarks, manager):
-    """The harness's own task definitions, with the dataset revision pinned."""
+    """lm_eval's own task definitions, changed in one way only: the dataset revision is fixed."""
     from lm_eval.tasks._yaml_loader import load_yaml
     configs = []
     for bench in benchmarks:
@@ -155,6 +165,7 @@ def task_configs(benchmarks, manager):
 
 
 def build_tasks(configs, manager):
+    """Let lm_eval build the tasks from these definitions; stop if any task is missing."""
     from lm_eval.tasks import get_task_dict
     tasks = get_task_dict(configs, manager)
     missing = [c["task"] for c in configs if c["task"] not in tasks]
@@ -167,12 +178,12 @@ FINGERPRINT_DIGITS = 12   # significant digits kept for decimal numbers in the f
 
 
 def _rounded(value):
-    """The value with every decimal number rounded to FINGERPRINT_DIGITS significant digits.
+    """The same value, with every decimal number rounded to FINGERPRINT_DIGITS significant digits.
 
-    Different pandas versions can read the same decimal text of a .tsv/.csv file into numbers that differ in
-    the last binary digit (bench_it_check_v2: pandas 2.3.3 on Kaggle vs 3.1.2 on the Mac, 16 values of the
-    unused MultiBLiMP column `sample_weight`). Rounding ignores that, while any real change of content still
-    changes the fingerprint."""
+    Why: two pandas versions can read the same decimal text of a .tsv/.csv file into numbers that
+    differ in the very last binary digit. We saw this in bench_it_check_v2 (pandas 2.3.3 on Kaggle
+    vs 3.1.2 on the Mac, 16 values of the MultiBLiMP column `sample_weight`, which is not even used).
+    Rounding hides that tiny difference, while any real change of content still changes the fingerprint."""
     if isinstance(value, dict):
         return {key: _rounded(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
@@ -183,8 +194,9 @@ def _rounded(value):
 
 
 def content_fingerprint(docs):
-    """sha256 over the questions in order (each as canonical JSON, decimals rounded to FINGERPRINT_DIGITS
-    significant digits); any change of content or order changes it."""
+    """A sha256 of all the questions, in order (each written as JSON with sorted keys, decimals rounded).
+
+    If any question changes, or the order changes, the fingerprint changes too."""
     digest = hashlib.sha256()
     for doc in docs:
         digest.update(json.dumps(_rounded(doc), sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")
@@ -193,7 +205,10 @@ def content_fingerprint(docs):
 
 
 def check_datasets(benchmarks, tasks, fingerprints):
-    """Count and fingerprint of every task against the pinned values; returns them, raises on any mismatch."""
+    """Compare the question count and fingerprint of every task with the expected values.
+
+    Returns what was found; stops with a list of all problems if anything differs.
+    """
     found, problems = {}, []
     for bench in benchmarks:
         for name in bench.tasks:
@@ -215,7 +230,7 @@ def check_datasets(benchmarks, tasks, fingerprints):
 # --------------------------------------------------------------------------- #
 
 def gold_index(target, choices):
-    """The gold option exactly as the harness resolves it: an index, or the text of one of the options."""
+    """The index of the right option, found the same way lm_eval does: the answer is either an index or the option's text."""
     if isinstance(target, str) and target in choices:
         return choices.index(target)
     if isinstance(target, (int, np.integer)) and not isinstance(target, bool) and 0 <= int(target) < len(choices):
@@ -224,6 +239,7 @@ def gold_index(target, choices):
 
 
 def make_record(task, bench, sample):
+    """The saved record of one question, built from lm_eval's logged sample."""
     choices = list(task.doc_to_choice(sample["doc"]))
     lls = [float(r[0]) for r in sample["filtered_resps"]]
     if len(lls) != len(choices):
@@ -231,6 +247,8 @@ def make_record(task, bench, sample):
     gold = gold_index(sample["target"], choices)
     lengths = [len(c) for c in choices]
     byte_lengths = [len(c.encode("utf-8")) for c in choices]
+    # The model's answer is the option with the highest log-likelihood: as is (acc),
+    # divided by its length in characters (acc_norm), or in bytes (acc_bytes).
     pred = int(np.argmax(lls))
     pred_norm = int(np.argmax(np.array(lls) / np.array(lengths, dtype=float)))
     pred_byte = int(np.argmax(np.array(lls) / np.array(byte_lengths, dtype=float)))
@@ -256,6 +274,7 @@ def _plain(value):
 
 
 def _sent_id(metadata):
+    """The treebank sentence id of a MultiBLiMP item, or None if the metadata cannot be read."""
     import ast
     try:
         return (ast.literal_eval(metadata) if isinstance(metadata, str) else metadata or {}).get("sent_id")
@@ -264,7 +283,10 @@ def _sent_id(metadata):
 
 
 def per_question(records, metric):
-    """Per-question values of one metric, recomputed from the records (the harness's definitions)."""
+    """The value of one metric for each question, computed again from the records as lm_eval defines it.
+
+    For F1 the "value" is the pair (right answer, model answer); F1 is computed over all pairs later.
+    """
     if metric == "acc":
         return [float(r["pred"] == r["gold"]) for r in records]
     if metric == "acc_norm":
@@ -277,11 +299,16 @@ def per_question(records, metric):
 
 
 def mean_stderr(values):
+    """Standard error of a mean (for accuracies): sample standard deviation / sqrt(n)."""
     values = np.asarray(values, dtype=float)
     return float(values.std(ddof=1) / math.sqrt(values.size)) if values.size > 1 else float("nan")
 
 
 def bootstrap_stderr(items, aggregate, resamples=RESAMPLES, seed=SEED):
+    """Standard error by bootstrap: score many random resamples of the questions and take the spread.
+
+    Used for F1, which is not a simple mean over questions, so the usual formula does not apply.
+    """
     rng = np.random.default_rng(seed)
     n = len(items)
     scores = [aggregate([items[i] for i in rng.integers(0, n, n)]) for _ in range(resamples)]
@@ -289,7 +316,10 @@ def bootstrap_stderr(items, aggregate, resamples=RESAMPLES, seed=SEED):
 
 
 def chance_level(records, metric, aggregate, simulations=RESAMPLES, seed=SEED):
-    """Mean score of uniform random guessing over the same questions."""
+    """The average score of someone who picks an option at random, on the same questions.
+
+    This tells us what "no skill" looks like, which is not always 1/options (F1, for example).
+    """
     rng = np.random.default_rng(seed)
     golds = [r["gold"] for r in records]
     options = [len(r["loglik"]) for r in records]
@@ -304,11 +334,12 @@ def chance_level(records, metric, aggregate, simulations=RESAMPLES, seed=SEED):
 
 
 def task_metrics(task, records, harness_results):
-    """Every metric of the task: value recomputed from the records (must equal the harness's), stderr, chance."""
+    """Every metric of one task: its value (computed again, must equal lm_eval's), standard error and chance level."""
     aggregations = task.aggregation()
     out = {}
     for metric in [m for m in PER_QUESTION_METRICS if m in aggregations]:
         items = per_question(records, metric)
+        # Two checks: our per-question values equal lm_eval's, and so does the final score.
         logged = [tuple(x) if isinstance(x, list) else x for x in (r["metrics"][metric] for r in records)]
         if logged != items:
             raise ValueError(f"{task.config.task}: per-question {metric} differs from the harness")
@@ -322,10 +353,15 @@ def task_metrics(task, records, harness_results):
 
 
 def evalita_summary(bench, tasks, records_by_task, metrics_by_task):
-    """Mean over the six prompts (main value) with a joint bootstrap over questions, and the best prompt."""
+    """The Evalita-LLM main number: the mean over the six prompts, its standard error, and the best prompt.
+
+    The six prompts ask the same questions, so their scores are not independent. The standard error
+    therefore resamples the questions once and rescores all six prompts on that same resample.
+    """
     metric = bench.main_metric
     values = {name: metrics_by_task[name][metric]["value"] for name in bench.tasks}
     best = max(values, key=values.get)
+    # The joint resample only makes sense if all six prompts list the same questions in the same order.
     aligned = all([r["doc_hash"] for r in records_by_task[name]] == [r["doc_hash"] for r in records_by_task[bench.tasks[0]]]
                   for name in bench.tasks)
     stderr = None
@@ -347,6 +383,7 @@ def evalita_summary(bench, tasks, records_by_task, metrics_by_task):
 
 
 def summarize(benchmarks, tasks, records_by_task, results):
+    """The "benchmarks" part of summary.json: every metric of every task, and the main number of each benchmark."""
     metrics_by_task = {name: task_metrics(tasks[name], records_by_task[name], results[name])
                        for bench in benchmarks for name in bench.tasks}
     summary = {}
@@ -369,6 +406,7 @@ def summarize(benchmarks, tasks, records_by_task, results):
 # --------------------------------------------------------------------------- #
 
 def lm_eval_version():
+    """The installed lm_eval version and, if it was installed from git, its commit."""
     dist = importlib.metadata.distribution("lm_eval")
     try:
         commit = json.loads(dist.read_text("direct_url.json") or "{}").get("vcs_info", {}).get("commit_id")
@@ -386,6 +424,7 @@ def sha256_file(path):
 
 
 def selected(names):
+    """The benchmarks asked for with --benchmarks, in the fixed order; all of them by default."""
     if not names:
         return BENCHMARKS
     unknown = set(names) - {b.name for b in BENCHMARKS}
@@ -436,7 +475,7 @@ def main(argv=None):
     except ValueError as error:
         parser.error(str(error))
 
-    # Datasets first: nothing is scored unless every task has the pinned questions.
+    # Datasets first: nothing is scored unless every task has exactly the expected questions.
     tasks = build_tasks(task_configs(benchmarks, manager), manager)
     dataset_check = check_datasets(benchmarks, tasks, FINGERPRINTS)
 
@@ -449,6 +488,7 @@ def main(argv=None):
                              random_seed=0, numpy_random_seed=1234, torch_random_seed=1234,
                              fewshot_random_seed=1234)
     seconds = round(time.time() - started, 1)
+    # Records are sorted by question id, so every run (and every model) lists the questions in the same order.
     bench_of = {name: b for b in benchmarks for name in b.tasks}
     records_by_task = {name: [make_record(tasks[name], bench_of[name], s)
                               for s in sorted(result["samples"][name], key=lambda s: s["doc_id"])]
@@ -470,6 +510,7 @@ def main(argv=None):
         "benchmarks": summarize(benchmarks, tasks, records_by_task, result["results"]),
     }
     args.out_dir.mkdir(parents=True)
+    # mtime=0: no timestamp inside the gzip file, so the same records always give the same sha256.
     with gzip.GzipFile(args.out_dir / "records.jsonl.gz", "wb", mtime=0) as f:
         for name in tasks:
             for record in records_by_task[name]:

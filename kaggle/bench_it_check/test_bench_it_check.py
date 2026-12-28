@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -21,10 +22,17 @@ import bench_it_check as N
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = ROOT / "miniple-challenge"
+RAN_WITH = "run/bench_it_check_v3"   # git tag of the code the notebook ran with; later commits change comments
 
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def code_file(name):
+    """A file of miniple-challenge/ as it was at RAN_WITH, so the notebook's sha256 pins still match."""
+    return subprocess.run(["git", "show", f"{RAN_WITH}:miniple-challenge/{name}"], cwd=REPO,
+                          check=True, capture_output=True).stdout
 
 
 def fake_summary(limit):
@@ -39,7 +47,7 @@ def fake_summary(limit):
 class PinnedValuesTests(unittest.TestCase):
     def test_code_hashes_match_the_committed_files(self):
         for name, digest in N.EXPECTED_SHA256.items():
-            self.assertEqual(sha256(REPO / name), digest, name)
+            self.assertEqual(hashlib.sha256(code_file(name)).hexdigest(), digest, name)
 
     def test_model_hashes_match_the_records(self):
         recorded = dict(line.split("  ")[::-1] for line in
@@ -63,7 +71,7 @@ class SimulatedNotebookTests(unittest.TestCase):
         code = inp / "datasets/francescopuliti/miniple-trackf-code"
         for name in N.EXPECTED_SHA256:                       # the real files, so the sha256 check passes
             (code / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(REPO / name, code / name)
+            (code / name).write_bytes(code_file(name))
         (code / "CODE_VERSION.txt").write_text("commit abc\ntag kaggle-code-v8\n")
         self.models = inp / "notebooks/francescopuliti/miniple-track-f-pilot-lr/models"
         self.models.mkdir(parents=True)

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Track F launcher for the rented RTX 3090 (Vast.ai): checks, training runs, resumes, evaluations, records.
 
-Plan fixed in miniple-challenge/templates/PROPOSAL.md; course rules in docs/SETUP.md and docs/PROTOCOL.md.
-adapt_italian.py and the evaluators run unchanged; this script only builds their command lines, runs them,
-and records what docs/PROTOCOL.md asks: GPU model/UUID, driver, PyTorch/CUDA, FlashAttention/Liger versions,
-precision, compile flags, thread counts, peak memory (in metrics.jsonl), source revision, every training
-segment with its downtime and replayed updates, exact commands, logs, and model/data hashes.
+The plan is in miniple-challenge/templates/PROPOSAL.md and the course rules in docs/SETUP.md and
+docs/PROTOCOL.md. This script does not train or score anything itself: adapt_italian.py and the
+evaluators run as they are. It only builds their command lines, runs them, and writes down what
+docs/PROTOCOL.md asks for: GPU model and UUID, driver, PyTorch/CUDA, FlashAttention/Liger versions,
+precision, compile flags, thread counts, peak memory (in metrics.jsonl), code revision, every
+training segment with its downtime and repeated updates, the exact commands, the logs, and the
+hashes of models and data. The aim is that a GPU hour is never spent on a run we could not explain later.
 
 Layout under ROOT (the folder that holds vast/; /workspace/trackf on the instance):
   miniple-challenge/            code (git archive without PROPOSAL.md) with .venv, data/ultrafineweb_3b, baselines/50b
@@ -17,14 +19,14 @@ Layout under ROOT (the folder that holds vast/; /workspace/trackf on the instanc
   caches/                       compiler caches (not copied back)
 
 Commands (run from anywhere; nothing is ever deleted or overwritten):
-  install [--constraints FILE]   course installer (scripts/install.sh) + requirements-eval.txt, with the
-                                 tested versions of vast/constraints_3090.txt (--no-constraints: without)
-  preflight                      the docs/SETUP.md checks in order, before any training
-  train ARM                      fresh run from the 50B, or resume from its newest checkpoint
-  branch ARM POINT               a shorter endpoint decayed from a stable-phase checkpoint of ARM
+  install [--constraints FILE]   the course installer (scripts/install.sh) + requirements-eval.txt, with the
+                                 package versions we tested in vast/constraints_3090.txt (--no-constraints: without)
+  preflight                      the docs/SETUP.md checks, in order; training refuses to start without them
+  train ARM                      a new run from the 50B, or continue it from its newest checkpoint
+  branch ARM POINT               a shorter run that starts its decay from a saved checkpoint of ARM
   evaluate MODEL [--quick]       the PROPOSAL evaluations of one model (50B, A, A_0.25B, ..., B, ..., C1, C2)
-  final-test                     the untouched Italian test split, once, on the 50B, A and B
-  status                         short summary of runs, GPU and disk
+  final-test                     the Italian test split, scored only once, on the 50B, A and B
+  status                         a short summary of runs, GPU and disk
   hashes                         sha256 of every file under runs/, evals/, sessions/ (MANIFEST.sha256)
 """
 from __future__ import annotations
@@ -56,7 +58,7 @@ DECAY_FRACTION = 0.2
 CKPT_50B = "baselines/50b/final_l3_mix.pt"
 CKPT_50B_SHA256 = "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898"
 PARAMETERS_50B = 146_496_016
-ITALIAN_SHA256 = {   # data_it_v3 (kaggle/runs/data_it_v3), as in PROPOSAL "Data sources"
+ITALIAN_SHA256 = {   # our Italian corpus data_it_v3 (made on Kaggle, kaggle/runs/data_it_v3), as in PROPOSAL "Data sources"
     "train_it.bin": "809dca05b66504f5c443ead74f79ef6d082311c09da5bff0bb0c2adae9e84fa6",
     "dev_it.bin": "2e9ffc7448a46db80af6694224aa56f27141bfa92194f40e24daba57159ad589",
     "test_it.bin": "2cb14159a4a63e0944a1f06dd054766cc9fc86e87b97244461165aeefd6a0bd7",
@@ -66,8 +68,10 @@ ENGLISH_DIR = "data/ultrafineweb_3b"                        # relative to minipl
 
 B = 1_000_000_000
 SMOKE_UPDATES = 100
+# The training runs ("arms") of the experiment.
 ARMS = {
-    # name: replay share, replay mix, end tokens, branch endpoints {label: tokens}, settings that differ
+    # For each arm: English share, English mix, total tokens, shorter branch runs {label: tokens},
+    # and any setting that differs from COMMON_TRAIN.
     # Reduced plan of 11 December 2026 (PROPOSAL "Changes to the plan"): A and B end at 1B tokens, with
     # branch endpoints at 0.25B and 0.5B; the ablations C1, C2 and D were dropped.
     "A": {"replay_share": 0.0, "replay_mix": "l2_qa_style", "end_tokens": B,
@@ -78,12 +82,13 @@ ARMS = {
     # changes (10% and 40%); 1B tokens, no branch endpoints. D stays dropped.
     "C1": {"replay_share": 0.1, "replay_mix": "l2_qa_style", "end_tokens": B, "branches": {}},
     "C2": {"replay_share": 0.4, "replay_mix": "l2_qa_style", "end_tokens": B, "branches": {}},
-    # Phase 2 on the RTX 3090 (vast/PROCEDURE.md): speed, memory, compile, save/resume, a branch, the evaluation pipeline.
+    # A 100-update test run on the RTX 3090 (phase 2 in vast/PROCEDURE.md). It checks speed, memory,
+    # compile, save/resume, one branch and the evaluation pipeline before the real runs.
     "smoke": {"replay_share": 0.2, "replay_mix": "l2_qa_style", "end_tokens": SMOKE_UPDATES * TOKENS_PER_UPDATE,
               "branches": {"90u": 90 * TOKENS_PER_UPDATE},
               "overrides": {"--save-interval": "25", "--eval-interval": "50"}},
 }
-# The course launcher's settings (scripts/train.sh) where adapt_italian.py has the same option.
+# Same settings as the course launcher (scripts/train.sh), wherever adapt_italian.py has the same option.
 COMMON_TRAIN = {
     "--lr-scale": "1.0", "--warmup-tokens": str(WARMUP_TOKENS), "--decay-fraction": str(DECAY_FRACTION),
     "--seq-len": str(SEQ_LEN), "--micro-batch": "20", "--dtype": "bf16", "--attn": "flash",
@@ -93,14 +98,16 @@ COMMON_TRAIN = {
 }
 COMPILE_DEFAULT = True                                      # scripts/train.sh: --compile
 THREAD_ENV = {"OMP_NUM_THREADS": "4", "TORCHINDUCTOR_COMPILE_THREADS": "4", "PYTHONUNBUFFERED": "1"}
-# Files whose change between segments of one run would change the training itself.
+# If one of these files changed between two segments of the same run, the run would mix two
+# versions of the training, so the launcher refuses to continue it.
 TRAINING_CODE = ("adapt_italian.py", "train.py", "model.py", "muon.py", "sampled_softmax.py",
                  "attention_sinks.py", "tokenizer_utils.py")
 
-# Evaluations (PROPOSAL "Evaluation grid" and "Final evaluation"): every endpoint and the 50B get the full
-# Italian dev (with the English cross-check), the course English validation and the four English
-# benchmarks; the Italian benchmarks run on the 50B and the final checkpoints of A and B, and (21 December)
-# of the ablation arms C1 and C2. The Italian test split stays with the 50B, A and B: the ablation uses dev only.
+# Evaluations (PROPOSAL "Evaluation grid" and "Final evaluation"). Every model, the 50B included, gets
+# the full Italian dev (with the English cross-check), the course English validation and the four
+# English benchmarks. The Italian benchmarks run on the 50B and on the final models of A and B, and,
+# since 21 December, of the ablation arms C1 and C2. The Italian test split is only for the 50B, A
+# and B: the ablation is judged on dev only, so the test split stays untouched by those choices.
 IT_BENCH_MODELS = ("50B", "A", "B", "C1", "C2")
 TEST_MODELS = ("50B", "A", "B")
 EVAL_SETTINGS = {
@@ -112,11 +119,14 @@ EVAL_SETTINGS = {
                  "--dtype", "bf16", "--attn", "flash"],
     "it_bench": ["scripts/evaluate_it_benchmarks.py", "--batch-size", "16", "--dtype", "bf16", "--attn", "flash"],
 }
+# `evaluate --quick`: only a few windows or questions, to check that the pipeline works. Never reported.
 QUICK_LIMITS = {"it_dev": ["--max-windows", "8"], "en_val": [], "en_bench": ["--limit", "20"],
                 "it_bench": ["--limit", "20"]}
 
 
 class Layout:
+    """Where everything lives under ROOT (see the folder list at the top of this file)."""
+
     def __init__(self, root: Path):
         self.root = Path(root)
         self.repo = self.root / "miniple-challenge"
@@ -137,6 +147,7 @@ PYPI_INDEX = "https://pypi.org/simple"
 
 
 class LaunchError(RuntimeError):
+    """A check of the launcher failed; main() prints the message and exits with code 2."""
     pass
 
 
@@ -156,6 +167,7 @@ def sha256_file(path: Path) -> str:
 
 
 def append_jsonl(path: Path, record: dict) -> None:
+    """Add one record at the end of a JSON Lines file (records are only ever added, never rewritten)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a") as stream:
         stream.write(json.dumps(record, sort_keys=True) + "\n")
@@ -169,7 +181,7 @@ def read_jsonl(path: Path) -> list[dict]:
         if line.strip():
             try:
                 records.append(json.loads(line))
-            except json.JSONDecodeError:   # a line cut by a crash
+            except json.JSONDecodeError:   # a line cut in half by a crash: keep a note of it instead of failing
                 records.append({"event": "unreadable_line", "text": line[:200]})
     return records
 
@@ -187,17 +199,22 @@ def tokens_label(tokens: int) -> str:
 
 
 def decay_start(end_steps: int) -> int:
-    """Same rule as adapt_italian.decay_start (checked by the tests)."""
+    """The update where the decay starts; the same rule as adapt_italian.decay_start (the tests check this)."""
     return end_steps - round(DECAY_FRACTION * end_steps)
 
 
 def stable_step(arm: str, label: str) -> int:
+    """The update of the saved checkpoint where the branch `label` of `arm` starts its decay."""
     return decay_start(ARMS[arm]["branches"][label] // TOKENS_PER_UPDATE)
 
 
 def run_logged(cmd: list[str], log: Path, cwd: Path, env: dict | None = None, session: Path | None = None,
                name: str = "", child_holder: dict | None = None) -> dict:
-    """Run a command, copy its output to the console and to log (progress bars become lines), record it."""
+    """Run a command, show its output on screen and append it to `log`, and record how it went.
+
+    Progress bars redraw a line with "\\r"; we turn that into new lines so the log stays readable.
+    The command runs in its own process group, so a stop signal can reach it and its children.
+    """
     log.parent.mkdir(parents=True, exist_ok=True)
     start, t0 = utc_now(), time.monotonic()
     full_env = {**os.environ, **(env or {})}
@@ -238,6 +255,7 @@ def run_logged(cmd: list[str], log: Path, cwd: Path, env: dict | None = None, se
 
 
 def capture(cmd: list[str], cwd: Path | None = None, env: dict | None = None) -> tuple[int, str]:
+    """Run a short command and return (exit code, output). Exit 127 if it cannot even start."""
     try:
         done = subprocess.run(cmd, cwd=cwd, env={**os.environ, **(env or {})}, capture_output=True, text=True)
     except OSError as error:
@@ -253,6 +271,7 @@ GPU_FIELDS = ("index", "name", "uuid", "driver_version", "memory.total", "pci.bu
 
 
 def gpu_info() -> dict:
+    """Model, UUID, driver, memory, power limit, clocks and CUDA version of the first GPU, from nvidia-smi."""
     code, text = capture(["nvidia-smi", f"--query-gpu={','.join(GPU_FIELDS)}", "--format=csv,noheader"])
     if code != 0 or not text:
         return {"available": False, "error": text[:500]}
@@ -273,11 +292,14 @@ def gpu_report() -> tuple[int, str]:
 
 
 def gpu_compute_pids(uuid: str | None = None) -> list[str]:
+    """Process ids of the programs currently using the GPU."""
     cmd = ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"] + (["-i", uuid] if uuid else [])
     code, text = capture(cmd)
     return [line.strip() for line in text.splitlines() if line.strip()] if code == 0 else []
 
 
+# A small program run with the training Python (.venv), not with the one running this launcher,
+# so the versions we record are the ones training really uses.
 PY_VERSIONS = r"""
 import importlib.metadata as md, json, platform, sys
 out = {"python": sys.version.split()[0], "executable": sys.executable}
@@ -308,6 +330,7 @@ print(json.dumps(out))
 
 
 def software_info() -> dict:
+    """Python and package versions of the training environment (see PY_VERSIONS)."""
     code, text = capture([str(L.python), "-c", PY_VERSIONS], env=THREAD_ENV)
     try:
         return json.loads(text.splitlines()[-1]) if code == 0 else {"error": text[-500:]}
@@ -316,7 +339,10 @@ def software_info() -> dict:
 
 
 def code_hashes() -> dict:
-    """sha256 of every code/doc file of the repo and of vast/ (data, checkpoints, .venv excluded)."""
+    """sha256 of every code and doc file of the repo and of vast/ (data, checkpoints and .venv left out).
+
+    Used to prove that the code did not change between the preflight and the runs.
+    """
     hashes = {}
     skip_dirs = {".venv", "data", "__pycache__", "runs", ".git"}
     for base in (L.repo, L.root / "vast"):
@@ -329,6 +355,7 @@ def code_hashes() -> dict:
 
 
 def machine_info() -> dict:
+    """Host name, OS, CPU, memory and free disk of the rented machine."""
     info = {"hostname": socket.gethostname(), "uname": list(platform.uname()), "cpus": os.cpu_count()}
     for key in ("VAST_CONTAINERLABEL", "CONTAINER_ID", "CUDA_VISIBLE_DEVICES"):
         if os.environ.get(key):
@@ -346,7 +373,7 @@ def machine_info() -> dict:
 
 
 def snapshot(dest: Path) -> dict:
-    """Environment record for a session or a training segment."""
+    """Save a full picture of the environment (GPU, software, machine, code version) in `dest`."""
     record = {"utc": utc_now(), "gpu": gpu_info(), "software": software_info(), "machine": machine_info(),
               "thread_env": THREAD_ENV,
               "code_version": L.code_version.read_text() if L.code_version.exists() else None}
@@ -363,6 +390,7 @@ def snapshot(dest: Path) -> dict:
 # Sessions and preflight
 # --------------------------------------------------------------------------- #
 def new_session() -> Path:
+    """Create a new session folder, named after the UTC time and the end of the GPU UUID."""
     uuid = gpu_info().get("uuid", "nogpu")
     base = f"{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{uuid[-8:]}"
     L.sessions.mkdir(parents=True, exist_ok=True)
@@ -377,7 +405,10 @@ def new_session() -> Path:
 
 
 def current_session() -> Path:
-    """The newest session whose preflight passed on this GPU with the code as it is now."""
+    """The newest session, but only if its preflight passed, on this same GPU, with the code as it is now.
+
+    Otherwise training and evaluation refuse to start: a new GPU or changed code needs a new preflight.
+    """
     candidates = sorted(L.sessions.glob("*/preflight.json")) if L.sessions.exists() else []
     if not candidates:
         raise LaunchError("no preflight on this machine: run `preflight` first")
@@ -396,7 +427,7 @@ def current_session() -> Path:
 
 
 def check_sha256_list(folder: Path, listing: Path, log: Path, session: Path, name: str) -> dict:
-    """`sha256sum --check` as in docs/SETUP.md; a Python equivalent where the tool is missing (macOS tests)."""
+    """`sha256sum --check`, as docs/SETUP.md says; the same check in Python where the tool is missing (macOS, for the tests)."""
     if shutil.which("sha256sum"):
         return run_logged(["sha256sum", "--check", str(listing)], log, folder, session=session, name=name)
     start, t0, failures = utc_now(), time.monotonic(), []
@@ -417,7 +448,7 @@ def check_sha256_list(folder: Path, listing: Path, log: Path, session: Path, nam
 
 
 def check_constants(log: Path, session: Path) -> dict:
-    """The 50B and the Italian corpus are the files named in the PROPOSAL, and the parameter count matches."""
+    """Check that the 50B and the Italian corpus are exactly the files named in the PROPOSAL, and count the 50B's parameters."""
     start, t0, problems, found = utc_now(), time.monotonic(), [], {}
     ckpt = L.repo / CKPT_50B
     found["50B"] = sha256_file(ckpt) if ckpt.exists() else None
@@ -443,7 +474,7 @@ def check_constants(log: Path, session: Path) -> dict:
 
 
 def preflight_steps() -> list[tuple[str, list[str] | str, Path, dict]]:
-    """docs/SETUP.md, in order: inspect, install check, verify, tests, data, 50B, debug; then our own checks."""
+    """The preflight steps: docs/SETUP.md in order (inspect, install check, verify, tests, data, 50B, debug), plus our own checks."""
     py = str(L.python)
     english_from_data = Path("../../baselines/3b/data.sha256")
     return [
@@ -466,6 +497,7 @@ def preflight_steps() -> list[tuple[str, list[str] | str, Path, dict]]:
 
 
 def cmd_preflight(_args) -> int:
+    """Run every preflight step in a new session; stop at the first failure. The result goes in preflight.json."""
     session = new_session()
     logs = session / "logs"
     env_record = snapshot(session)
@@ -496,11 +528,12 @@ def cmd_preflight(_args) -> int:
 
 
 def package_key(name: str) -> str:
+    """A package name written the way pip compares names (lower case, "-" "_" "." all the same)."""
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def read_pins(path: Path) -> dict[str, str]:
-    """name -> version of the `name==version` lines of a constraints or pip freeze file."""
+    """{name: version} from the `name==version` lines of a constraints file or a pip freeze."""
     pins = {}
     for line in path.read_text().splitlines():
         line = line.split("#", 1)[0].strip()
@@ -511,8 +544,10 @@ def read_pins(path: Path) -> dict[str, str]:
 
 
 def version_mismatches(freeze_text: str, pins: dict[str, str]) -> list[str]:
-    """Installed packages whose version differs from the pinned one. A local build label is ignored
-    (torch 2.8.0+cu128 is torch 2.8.0), as pip does for a constraint without one."""
+    """Installed packages whose version is not the one we tested.
+
+    The local build label after "+" is ignored (torch 2.8.0+cu128 counts as torch 2.8.0), as pip
+    itself does for a constraint written without it."""
     bad = []
     for line in freeze_text.splitlines():
         if "==" not in line or " @ " in line:
@@ -525,6 +560,7 @@ def version_mismatches(freeze_text: str, pins: dict[str, str]) -> list[str]:
 
 
 def cmd_install(args) -> int:
+    """Install the course environment, then check that every package has the version we tested."""
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     log = L.root / "install_logs" / f"{stamp}.log"
     if not shutil.which("python3.12"):
@@ -535,9 +571,10 @@ def cmd_install(args) -> int:
         if not constraints.exists():
             raise LaunchError(f"constraints file not found: {constraints}")
         env["PIP_CONSTRAINT"] = str(constraints)     # applies to every pip call of the installer
-        # install.sh takes torch only from the PyTorch index, which lacks some tested versions of torch's
-        # own dependencies (filelock 4.4.2, setuptools 84.2.1, MarkupSafe 3.0.4 on 11 December 2026). pip may
-        # also look on PyPI; torch still comes from the PyTorch index, as 2.8.0+cu128 ranks above PyPI's 2.8.0.
+        # install.sh takes torch only from the PyTorch index. That index did not have some of the tested
+        # versions of torch's own dependencies (filelock 4.4.2, setuptools 84.2.1, MarkupSafe 3.0.4, on
+        # 11 December 2026), so we let pip also look on PyPI. torch still comes from the PyTorch index,
+        # because pip ranks 2.8.0+cu128 above PyPI's plain 2.8.0.
         env["PIP_EXTRA_INDEX_URL"] = PYPI_INDEX
         pins = read_pins(constraints)
     steps = [(["bash", "scripts/install.sh"], "install_sh"),
@@ -566,13 +603,14 @@ def cmd_install(args) -> int:
 # Training
 # --------------------------------------------------------------------------- #
 def train_settings(arm: str) -> dict:
+    """COMMON_TRAIN with the arm's own overrides on top."""
     settings = dict(COMMON_TRAIN)
     settings.update(ARMS[arm].get("overrides", {}))
     return settings
 
 
 def checkpoint_steps(run_dir: Path) -> dict[str, int]:
-    """Updates done at each checkpoint file that still exists, from the checkpoint events of metrics.jsonl."""
+    """{checkpoint file: updates done} for the checkpoints that still exist, read from metrics.jsonl."""
     steps = {}
     for record in read_jsonl(run_dir / "metrics.jsonl"):
         if record.get("event") == "checkpoint":
@@ -581,6 +619,7 @@ def checkpoint_steps(run_dir: Path) -> dict[str, int]:
 
 
 def last_event(run_dir: Path, kinds: tuple[str, ...] | None = None) -> dict | None:
+    """The last record of metrics.jsonl (of one of these kinds, if given), or None."""
     for record in reversed(read_jsonl(run_dir / "metrics.jsonl")):
         if kinds is None or record.get("event") in kinds:
             return record
@@ -588,11 +627,13 @@ def last_event(run_dir: Path, kinds: tuple[str, ...] | None = None) -> dict | No
 
 
 def set_status(run_dir: Path, text: str) -> None:
+    """One word in runs/<run>/status (training, complete, ...), shown by the `status` command."""
     (run_dir / "status").write_text(text + "\n")
 
 
 def build_train_command(arm: str, run_dir: Path, start: list[str], branch_end: int | None,
                         compile_: bool) -> list[str]:
+    """The adapt_italian.py command line for one arm (or one of its branches)."""
     spec = ARMS[arm]
     cmd = [str(L.python), "-u", TRAIN_ENTRY, "--italian-dir", str(L.italian), "--english-dir", str(L.english),
            "--out-dir", str(run_dir), *start, "--replay-share", str(spec["replay_share"]),
@@ -607,7 +648,7 @@ def build_train_command(arm: str, run_dir: Path, start: list[str], branch_end: i
 
 
 def wait_for_free_gpu(run_dir: Path, uuid: str | None) -> None:
-    """As scripts/train.sh: never disturb another process on the GPU; wait until it has none."""
+    """Like scripts/train.sh: never disturb another program on the GPU; check every minute until it is free."""
     while pids := gpu_compute_pids(uuid):
         set_status(run_dir, "waiting_for_gpu")
         append_jsonl(run_dir / "job.log.jsonl", {"utc": utc_now(), "waiting_for_gpu": pids})
@@ -615,6 +656,7 @@ def wait_for_free_gpu(run_dir: Path, uuid: str | None) -> None:
 
 
 def segment_history(run_dir: Path) -> tuple[list[dict], dict | None]:
+    """All segment starts of a run, and the end record of the last segment (None if it never ended cleanly)."""
     records = read_jsonl(run_dir / "segments.jsonl")
     starts = [r for r in records if r.get("event") == "segment_start"]
     ends = {r["segment"]: r for r in records if r.get("event") == "segment_end"}
@@ -623,6 +665,7 @@ def segment_history(run_dir: Path) -> tuple[list[dict], dict | None]:
 
 def train_one(arm: str, run_name: str, start_mode: dict, branch_end: int | None, compile_: bool,
               session: Path, restart_note: str | None = None) -> int:
+    """Run one training segment of a run. A file lock makes sure two launchers never train the same run."""
     run_dir = L.runs / run_name
     run_dir.mkdir(parents=True, exist_ok=True)
     lock = open(run_dir / "job.lock", "w")
@@ -638,6 +681,12 @@ def train_one(arm: str, run_name: str, start_mode: dict, branch_end: int | None,
 
 
 def _train_locked(arm, run_name, run_dir, start_mode, branch_end, compile_, session, restart_note) -> int:
+    """The body of train_one, run while holding the lock.
+
+    A "segment" is one uninterrupted piece of a run. If the machine stops, the next `train`
+    continues from the newest checkpoint as a new segment, and we record the downtime and how many
+    updates had to be done again (those after the last checkpoint).
+    """
     done = last_event(run_dir, ("complete",))
     if done and (run_dir / "final.pt").exists():
         print(f"{run_name} is already complete ({done['tokens']:,} tokens): nothing to do", flush=True)
@@ -647,7 +696,7 @@ def _train_locked(arm, run_name, run_dir, start_mode, branch_end, compile_, sess
         raise LaunchError(f"{run_name} was stopped by a stopping condition ({stopped.get('reason')}); "
                           "the group decides what to do, the launcher does not resume it")
     starts, last_end = segment_history(run_dir)
-    if starts:   # one code for the whole run
+    if starts:   # a run must use the same training code from its first segment to its last
         first = json.loads((run_dir / "code_sha256.json").read_text())
         now = code_hashes()
         changed = [f for f in TRAINING_CODE if first.get(f"miniple-challenge/{f}") != now.get(f"miniple-challenge/{f}")]
@@ -676,10 +725,14 @@ def _train_locked(arm, run_name, run_dir, start_mode, branch_end, compile_, sess
     segment = len(starts) + 1
     seg_dir = session / "segments" / f"{run_name}_{segment:02d}"
     env_record = snapshot(seg_dir)
-    cache = L.caches / f"{run_name}_{segment:02d}"    # cold compiler cache per segment, as the reference
+    # A new, empty compiler cache for every segment, as in the course's reference timing,
+    # so the compile time is always counted in full.
+    cache = L.caches / f"{run_name}_{segment:02d}"
     env = {**THREAD_ENV, "TORCHINDUCTOR_CACHE_DIR": str(cache / "inductor"), "TRITON_CACHE_DIR": str(cache / "triton")}
     if uuid:
         env["CUDA_VISIBLE_DEVICES"] = uuid
+    # The last update the previous segment logged. Updates between the checkpoint we resume from
+    # and this one are done twice ("replayed"), and we write that down.
     previous_logged = max((int(r["step"]) for r in read_jsonl(run_dir / "metrics.jsonl")
                            if r.get("event") == "train"), default=0)
     previous_end_time = (last_end or {}).get("finished_unix") or (
@@ -704,7 +757,9 @@ def _train_locked(arm, run_name, run_dir, start_mode, branch_end, compile_, sess
     print(f"== {run_name} segment {segment}: {mode} from update {from_step:,} ({from_path.name})", flush=True)
 
     holder: dict = {}
-    def forward(signum, _frame):     # pass a stop request to the training process, then record the end
+    # If the launcher is asked to stop (Ctrl-C, kill, closed terminal), pass the signal on to the
+    # training process; run_logged then returns and we can still write the segment's end record.
+    def forward(signum, _frame):
         child = holder.get("child")
         if child and child.poll() is None:
             os.killpg(child.pid, signum)
@@ -720,6 +775,8 @@ def _train_locked(arm, run_name, run_dir, start_mode, branch_end, compile_, sess
     after = [r for r in read_jsonl(run_dir / "metrics.jsonl") if r.get("time_unix", 0) >= start_unix]
     trained = [int(r["step"]) for r in after if r.get("event") == "train"]
     final = last_event(run_dir, ("complete", "stopped"))
+    # Exit 3 is adapt_italian.py's "a stop rule was hit". 130, 137 and 143 are the usual exit codes
+    # after Ctrl-C, kill -9 and kill (and a negative code means "killed by a signal").
     outcome = ("complete" if code == 0 and final and final.get("event") == "complete" else
                "stopped" if code == 3 else
                "interrupted" if code < 0 or code in (130, 137, 143) else f"failed (exit {code})")
@@ -739,6 +796,7 @@ def _train_locked(arm, run_name, run_dir, start_mode, branch_end, compile_, sess
 
 
 def record_hashes(run_dir: Path, start_mode: dict) -> None:
+    """At the end of a run: sha256 of its checkpoints (hashes.json) and where final.pt came from (lineage.json)."""
     hashes = {p.name: sha256_file(p) for p in sorted(run_dir.glob("*.pt")) if p.name != "latest.pt"}
     (run_dir / "hashes.json").write_text(json.dumps(hashes, indent=2) + "\n")
     lineage = {"final.pt": {"sha256": hashes.get("final.pt"), "started_from": str(start_mode["path"]),
@@ -748,12 +806,14 @@ def record_hashes(run_dir: Path, start_mode: dict) -> None:
 
 
 def move_aside(run_dir: Path) -> Path:
+    """Rename a run folder with a time stamp instead of deleting it, so nothing is lost."""
     target = run_dir.with_name(f"{run_dir.name}.set_aside_{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}")
     run_dir.rename(target)
     return target
 
 
 def cmd_train(args) -> int:
+    """`train ARM`: a new run from the 50B, or continue it if it already has checkpoints."""
     if args.arm not in ARMS:
         raise LaunchError(f"unknown arm {args.arm}; choose from {', '.join(ARMS)}")
     session = current_session()
@@ -770,6 +830,7 @@ def cmd_train(args) -> int:
 
 
 def cmd_branch(args) -> int:
+    """`branch ARM POINT`: a shorter run, decayed from the saved checkpoint of ARM where its decay starts."""
     spec = ARMS.get(args.arm)
     if spec is None or args.point not in spec["branches"]:
         raise LaunchError(f"{args.arm} has no branch {args.point}")
@@ -789,6 +850,7 @@ def cmd_branch(args) -> int:
 # Evaluation
 # --------------------------------------------------------------------------- #
 def model_checkpoint(model: str) -> Path:
+    """The checkpoint to evaluate: the 50B, or the final.pt of a run that really completed."""
     if model == "50B":
         return L.repo / CKPT_50B
     run_dir = L.runs / model
@@ -799,6 +861,7 @@ def model_checkpoint(model: str) -> Path:
 
 
 def known_models() -> list[str]:
+    """Every model name `evaluate` accepts: the 50B, each arm, and each branch (e.g. A_0.25B)."""
     names = ["50B"]
     for arm, spec in ARMS.items():
         names.append(arm)
@@ -807,6 +870,7 @@ def known_models() -> list[str]:
 
 
 def eval_step(kind: str, ckpt: Path, out_dir: Path, quick: bool, session: Path) -> dict:
+    """Run one evaluation of one model; skip it if its result already exists."""
     cmd = [str(L.python), *EVAL_SETTINGS[kind][:1], "--checkpoint", str(ckpt), *EVAL_SETTINGS[kind][1:]]
     if kind == "it_dev":
         cmd += ["--data-dir", str(L.italian)]
@@ -817,7 +881,7 @@ def eval_step(kind: str, ckpt: Path, out_dir: Path, quick: bool, session: Path) 
     if done_marker.exists():
         print(f"   {kind}: already done ({done_marker})", flush=True)
         return {"name": kind, "exit": 0, "skipped": True}
-    if target.exists():   # an interrupted benchmark run: keep it, start again in a new folder
+    if target.exists():   # a benchmark run that was cut off: keep it under another name and start again
         target.rename(target.with_name(f"{target.name}.incomplete_{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"))
     cmd += ["--out-dir" if kind == "it_bench" else "--out", str(target)]
     env = {**THREAD_ENV}
@@ -828,6 +892,7 @@ def eval_step(kind: str, ckpt: Path, out_dir: Path, quick: bool, session: Path) 
 
 
 def cmd_evaluate(args) -> int:
+    """`evaluate MODEL`: all the PROPOSAL evaluations of one model, one after the other."""
     if args.model not in known_models():
         raise LaunchError(f"unknown model {args.model}; choose from {', '.join(known_models())}")
     session = current_session()
@@ -854,6 +919,11 @@ def cmd_evaluate(args) -> int:
 
 
 def cmd_final_test(_args) -> int:
+    """`final-test`: score the Italian test split once, on the 50B, A and B.
+
+    It refuses to run a second time, and it runs only after the dev evaluations are done, so no
+    decision can be made by looking at test scores.
+    """
     session = current_session()
     out_dir = L.evals / "final_test"
     if out_dir.exists() and any(out_dir.glob("*.json")):
@@ -883,6 +953,7 @@ def cmd_final_test(_args) -> int:
 # Status and hashes
 # --------------------------------------------------------------------------- #
 def cmd_status(_args) -> int:
+    """`status`: disk, GPU, and one line per run (state, update, speed, last losses)."""
     print(f"{utc_now()}  root {L.root}")
     usage = shutil.disk_usage(L.root)
     print(f"disk free {usage.free / 2**30:.1f} GiB of {usage.total / 2**30:.1f}")
@@ -904,7 +975,11 @@ def cmd_status(_args) -> int:
 
 
 def cmd_hashes(_args) -> int:
-    """MANIFEST.sha256 for vast/mac_sync.py pull; unchanged files reuse the previous hash (size, mtime, ctime, inode)."""
+    """`hashes`: write MANIFEST.sha256, which vast/mac_sync.py pull uses to check every copied file.
+
+    Hashing big checkpoints is slow, so a file whose size, mtime, ctime and inode have not changed
+    keeps its previous hash. ctime is in the key because no copy or tool can set it back.
+    """
     cache_path = L.root / ".hash_cache.json"
     cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     lines, new_cache = [], {}
@@ -914,7 +989,7 @@ def cmd_hashes(_args) -> int:
                 continue
             rel = str(path.relative_to(L.root))
             stat = path.stat()
-            key = f"{stat.st_size}:{stat.st_mtime_ns}:{stat.st_ctime_ns}:{stat.st_ino}"   # ctime: no copy can set it back
+            key = f"{stat.st_size}:{stat.st_mtime_ns}:{stat.st_ctime_ns}:{stat.st_ino}"
             digest = cache.get(rel, {}).get("sha256") if cache.get(rel, {}).get("key") == key else None
             digest = digest or sha256_file(path)
             new_cache[rel] = {"key": key, "sha256": digest}
@@ -927,6 +1002,11 @@ def cmd_hashes(_args) -> int:
 
 
 def main(argv=None) -> int:
+    """Read the command line and run the chosen command.
+
+    Exit code 0 means done and 2 means a check refused to go on; anything else comes from the step
+    that failed (usually 1, or the exit code of the training process).
+    """
     global L
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--root", help="the folder that holds vast/ (default: found from this file)")

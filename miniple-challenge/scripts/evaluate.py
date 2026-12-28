@@ -26,15 +26,17 @@ DATASETS = {
     "arc_easy": ("allenai/ai2_arc", "210d026faf9955653af8916fad021475a3f00453"),
     "arc_challenge": ("allenai/ai2_arc", "210d026faf9955653af8916fad021475a3f00453"),
 }
+# Added for Track F (the --attn/--dtype options). None means plain FP32, with autocast turned off.
 AUTOCAST_DTYPES = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": None}
 
 
 def choose_precision(device: torch.device, attn: str = "auto", dtype: str = "auto"):
-    """Return (attention backend, autocast dtype or None for plain FP32).
+    """Return the attention backend and the autocast dtype (None means plain FP32).
 
-    "auto" keeps the reference settings: FlashAttention + BF16 on CUDA, SDPA + FP32 on CPU.
-    GPUs without FlashAttention or native BF16 (e.g. a Tesla T4) pass --attn sdpa --dtype fp16;
-    such scores are development numbers, not RTX 3090 results.
+    We added this so the script also runs on Kaggle's Tesla T4. With "auto" nothing changes from
+    the course settings: FlashAttention + BF16 on CUDA, SDPA + FP32 on CPU. A T4 has no
+    FlashAttention and no native BF16, so there we pass --attn sdpa --dtype fp16. Scores made that
+    way are only development numbers, not RTX 3090 results.
     """
     cuda = device.type == "cuda"
     attn = ("flash" if cuda else "sdpa") if attn == "auto" else attn
@@ -99,6 +101,7 @@ class MiniPLEHarness(TemplateLM):
                                 self.bos, dtype=torch.long, device=self.device)
             for row, (_, ids, _) in enumerate(batch):
                 inputs[row, :len(ids)] = torch.tensor(ids, device=self.device)
+            # With FP32 autocast is simply turned off (the dtype given is then ignored).
             with torch.autocast(self.device.type, dtype=self.autocast_dtype or torch.bfloat16,
                                 enabled=self.autocast_dtype is not None):
                 hidden = self.model._decoder(inputs)
@@ -149,6 +152,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.batch_size < 1 or (args.limit is not None and args.limit < 1):
         parser.error("--batch-size and --limit must be positive")
+    # Check the --attn/--dtype pair now, so a bad choice fails before the checkpoint is loaded.
     try:
         choose_precision(torch.device("cuda:0" if torch.cuda.is_available() else "cpu"), args.attn, args.dtype)
     except ValueError as error:
@@ -174,6 +178,7 @@ def main(argv=None):
         "limit": args.limit,
         "dataset_revisions": {DATASETS[t][0]: DATASETS[t][1] for t in args.tasks},
         "truncated_requests": model.truncated,
+        # Added for Track F: where and how the scores were made, so T4 and RTX 3090 results are never mixed up.
         "environment": {
             "device": str(model.device),
             "gpu_name": torch.cuda.get_device_name(model.device) if model.device.type == "cuda" else None,

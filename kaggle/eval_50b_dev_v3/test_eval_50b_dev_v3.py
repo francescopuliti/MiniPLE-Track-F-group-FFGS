@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -23,10 +24,17 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = ROOT / "miniple-challenge"
 RUNS = ROOT / "kaggle/runs"
 V1 = json.loads((RUNS / "eval_before_v1/eval_50b_dev_fp16.json").read_text())
+RAN_WITH = "run/eval_50b_dev_v3"   # git tag of the code the notebook ran with; later commits change comments
 
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def code_file(name):
+    """A file of miniple-challenge/ as it was at RAN_WITH, so the notebook's sha256 pins still match."""
+    return subprocess.run(["git", "show", f"{RAN_WITH}:miniple-challenge/{name}"], cwd=REPO,
+                          check=True, capture_output=True).stdout
 
 
 def fake_result(loss, bpb, english, dtype="torch.float16", sha="x"):
@@ -41,7 +49,7 @@ def fake_result(loss, bpb, english, dtype="torch.float16", sha="x"):
 class PinnedValuesTests(unittest.TestCase):
     def test_code_hashes_match_the_committed_files(self):
         for name, digest in N.EXPECTED_SHA256.items():
-            self.assertEqual(sha256(REPO / name), digest, name)
+            self.assertEqual(hashlib.sha256(code_file(name)).hexdigest(), digest, name)
 
     def test_corpus_manifests_and_reference_match_the_run_records(self):
         self.assertEqual(sha256(RUNS / "data_it_v3/data.sha256"), N.CORPUS_MANIFEST_SHA256["v3"])
@@ -77,7 +85,7 @@ class SimulatedNotebookTests(unittest.TestCase):
         code = inp / "datasets/francescopuliti/miniple-trackf-code"
         for name in N.EXPECTED_SHA256:                       # the real files, so the sha256 check passes
             (code / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(REPO / name, code / name)
+            (code / name).write_bytes(code_file(name))
         (code / "CODE_VERSION.txt").write_text("commit abc\ntag kaggle-code-v7\n")
         self.corpora = {}
         for name, record in (("v3", "data_it_v3"), ("v2", "data_it_v2")):

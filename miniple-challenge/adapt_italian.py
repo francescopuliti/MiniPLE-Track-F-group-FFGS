@@ -1,26 +1,30 @@
-"""Track F: continue pretraining the 50B MiniPLE on Italian, with an optional share of English replay.
+"""Track F: keep training the 50B MiniPLE on Italian, mixed with a share of English ("replay").
 
-Decisions recorded in templates/PROPOSAL.md:
-- start from the 50B *weights only*, with a fresh MuonAdamW using the 50B hyper-parameters;
-- every update reads 80 sequences of --seq-len tokens (163,840 tokens at 2,048). A fixed per-sequence
-  pattern gives the exact replay share (20% = 64 Italian, 8 L2, 4 QA, 4 style), so the data of an
-  update does not depend on how it is split into micro-batches (RTX 3090 and Kaggle T4 read the same);
-- each source is read once, in order, from its start. A run that would need more data than a file
-  holds stops before training (train.py would wrap to a random position instead). The Italian dev and
-  test files and the English validation are never read for training;
-- re-warmed warmup-stable-decay schedule: linear warmup, constant peak, linear decay to 0 over the
-  last --decay-fraction of the run. Peak = --lr-scale x the 50B peak (Muon 8e-4, AdamW 6e-4);
-- full-vocabulary softmax at every step (no sampled softmax).
+This is our training script. The main choices, explained in templates/PROPOSAL.md:
+- We start from the 50B weights only. The optimizer (MuonAdamW) starts fresh, with the same
+  settings the 50B used.
+- Every update reads 80 sequences of --seq-len tokens (163,840 tokens at 2,048). Which source
+  each of the 80 sequences comes from is fixed in advance, so the English share is exact
+  (at 20%: 64 Italian, 8 L2, 4 QA, 4 style). Because of this, an update sees the same data
+  however it is split into micro-batches, so the RTX 3090 and the Kaggle T4 read the same thing.
+- Each data file is read once, in order, from the start. If a run would need more tokens than
+  a file has, we stop before training begins (train.py would instead jump to a random place).
+  The Italian dev and test files and the English validation file are never used for training.
+- Learning rate: a short linear warmup, then constant at the peak, then a linear decay to 0
+  over the last --decay-fraction of the run ("warmup-stable-decay"). The peak is --lr-scale
+  times the 50B peak (Muon 8e-4, AdamW 6e-4).
+- The loss is always the full-vocabulary softmax (no sampled softmax).
 
-Modes:
-  fresh run          --init-checkpoint (the 50B); saves the stable-phase checkpoints at which the
-                     --branch-tokens endpoints start their decay;
-  --resume CKPT      continue the same run (e.g. after a crash); the micro-batch may change;
-  --branch-from CKPT start from a stable-phase checkpoint and decay to a shorter --end-tokens.
+Three ways to start:
+  --init-checkpoint  a new run from the 50B. It also saves the checkpoints where the shorter
+                     --branch-tokens runs would start their decay;
+  --resume CKPT      continue the same run (for example after a crash); the micro-batch may change;
+  --branch-from CKPT take one of those saved checkpoints and decay to a shorter --end-tokens.
 
-Outputs in --out-dir: metrics.jsonl (training, quick evaluations), run_info.json, checkpoints
-(stable_NNNNNN.pt, latest.pt, final.pt). Full endpoint evaluations use scripts/evaluate_loss_it.py,
-scripts/evaluate_loss.py and scripts/evaluate.py, as for the 50B.
+What it writes in --out-dir: metrics.jsonl (training log and quick evaluations), run_info.json,
+and the checkpoints (stable_NNNNNN.pt, latest.pt, final.pt). The full evaluation of a finished
+model is done separately, as for the 50B, with scripts/evaluate_loss_it.py,
+scripts/evaluate_loss.py and scripts/evaluate.py.
 """
 from __future__ import annotations
 
@@ -50,29 +54,36 @@ from tokenizers import Tokenizer  # noqa: E402
 from validation_reference import TOKENIZER_SHA256  # noqa: E402
 
 SEQUENCES_PER_UPDATE = 80
-PEAK_MUON_LR, PEAK_ADAMW_LR = 8e-4, 6e-4  # the 50B peak (baselines/50b/launch_plan.json)
-# Unchanged from the 50B (train.py defaults).
+PEAK_MUON_LR, PEAK_ADAMW_LR = 8e-4, 6e-4  # the 50B peak learning rates (baselines/50b/launch_plan.json)
+# Same values as the 50B (the train.py defaults).
 OPTIMIZER = {"weight_decay": 0.1, "beta1": 0.9, "beta2": 0.95, "grad_clip": 1.0,
              "muon_momentum": 0.95, "muon_ns_steps": 5}
-REPLAY_MIXES = {"l2_qa_style": {"l2": 2, "qa": 1, "style": 1},  # 50/25/25: the 50B's final mix
-                "l2": {"l2": 1}}                               # web text only (ablation D)
-SOURCE_ORDER = ("it", "l2", "qa", "style")
+# How the English share is split between the English sources.
+REPLAY_MIXES = {"l2_qa_style": {"l2": 2, "qa": 1, "style": 1},  # 50/25/25, the mix the 50B ended with
+                "l2": {"l2": 1}}                               # web text only (planned ablation D)
+SOURCE_ORDER = ("it", "l2", "qa", "style")  # used to break ties, so the pattern never depends on chance
 ITALIAN_TRAIN, ITALIAN_DEV = "train_it.bin", "dev_it.bin"
 ENGLISH_FILES = {"l2": "decay_l2.bin", "qa": "decay_l3_qa.bin", "style": "decay_l3_style.bin"}
 ENGLISH_VAL = "val_l2.bin"
-HELD_OUT = ("dev_it.bin", "test_it.bin", ENGLISH_VAL)
-MAX_SKIPPED_UPDATES_IN_A_ROW = 25  # fp16 overflow: GradScaler skips the update and lowers its scale
+HELD_OUT = ("dev_it.bin", "test_it.bin", ENGLISH_VAL)  # files that must never be trained on
+# In fp16, GradScaler skips an update when the gradients overflow and then lowers
+# its scale. A few skips are normal; this many in a row means something is wrong.
+MAX_SKIPPED_UPDATES_IN_A_ROW = 25
 
 
 class TrainingStopped(RuntimeError):
-    """A stopping condition from the proposal was met."""
+    """One of the stop rules written in the proposal was hit (for example English CE too high)."""
 
 
 # --------------------------------------------------------------------------- #
 # Data mixture
 # --------------------------------------------------------------------------- #
 def rows_per_source(share: float, mix: str) -> dict[str, int]:
-    """Sequences per update from each source; the replay share must be exact."""
+    """How many of the 80 sequences of an update come from each source.
+
+    The share must give a whole number of English sequences, split exactly in the chosen
+    proportions (e.g. 0.2 -> 16 English -> 8 L2, 4 QA, 4 style); otherwise we stop with an error.
+    """
     english = share * SEQUENCES_PER_UPDATE
     if not 0 <= share < 1 or abs(english - round(english)) > 1e-9:
         raise ValueError(f"replay share {share} must be k/{SEQUENCES_PER_UPDATE} with 0 <= share < 1")
@@ -86,7 +97,13 @@ def rows_per_source(share: float, mix: str) -> dict[str, int]:
 
 
 def update_pattern(rows: dict[str, int]) -> tuple[str, ...]:
-    """Source of each of the 80 sequences of an update, spread evenly (smooth weighted round-robin)."""
+    """The source of each of the 80 sequences of an update, spread out as evenly as possible.
+
+    This is "smooth weighted round-robin": at each slot every source gains its weight, the
+    source with the most credit is picked and pays back the total. With 64 Italian and 16
+    English, English then shows up about every fifth slot instead of all at the end, so
+    each micro-batch gets (almost) the same share of every source.
+    """
     total = sum(rows.values())
     current = dict.fromkeys(rows, 0)
     pattern = []
@@ -100,30 +117,38 @@ def update_pattern(rows: dict[str, int]) -> tuple[str, ...]:
 
 
 class StrictLoader(MemmapTokenLoader):
-    """train.py's sequential loader, except that running out of data is an error, never a wrap."""
+    """train.py's loader, which reads a file in order, but running out of data is an error.
+
+    train.py would wrap around and continue from a random place, so some text would be seen
+    twice. We want every token seen at most once, so we stop instead.
+    """
 
     def _wrap_if_needed(self) -> None:
         raise RuntimeError(f"{self.path.name}: training data exhausted at token {self.pos:,}")
 
 
 class ReplayMixture:
-    """Builds every micro-batch from the fixed per-update pattern."""
+    """Builds the micro-batches of an update by following the fixed pattern of sources."""
 
     def __init__(self, loaders: dict[str, StrictLoader], pattern: tuple[str, ...], micro_batch: int):
         if len(pattern) % micro_batch:
             raise ValueError("micro-batch must divide the sequences per update")
         self.loaders = loaders
+        # Cut the pattern into micro-batches and remember how many rows each one
+        # takes from each source, e.g. [("it", 16), ("l2", 2), ("qa", 1), ("style", 1)].
         self.plan = []
         for start in range(0, len(pattern), micro_batch):
             part = pattern[start:start + micro_batch]
             self.plan.append([(s, part.count(s)) for s in SOURCE_ORDER if s in part])
 
     def micro_batches(self):
+        """Yield the (inputs, targets) of each micro-batch of one update."""
         for composition in self.plan:
             pieces = [self.loaders[s].next_batch(batch_size=n) for s, n in composition]
             yield torch.cat([x for x, _ in pieces]), torch.cat([y for _, y in pieces])
 
     def tokens_read(self) -> dict[str, int]:
+        """Tokens read so far from each source (the position of each loader in its file)."""
         return {s: loader.pos for s, loader in self.loaders.items()}
 
     def state_dict(self):
@@ -140,13 +165,18 @@ class ReplayMixture:
 # Data checks
 # --------------------------------------------------------------------------- #
 def verify_italian(data_dir: Path) -> dict[str, dict]:
-    """Italian train and dev files: metadata, frozen tokenizer, size and SHA256 (data.sha256)."""
+    """Check the Italian train and dev files before using them.
+
+    They must come from prepare_italian_data.py, use the course tokenizer, and have the size
+    and SHA256 written in metadata.json and data.sha256.
+    """
     meta = json.loads((data_dir / "metadata.json").read_text())
     if meta.get("kind") != "track_f_italian_corpus" or meta.get("vocab_size") != 32768:
         raise ValueError(f"{data_dir} is not a Track F Italian corpus (see prepare_italian_data.py)")
     if meta.get("tokenizer", {}).get("sha256") != TOKENIZER_SHA256 \
             or sha256_file(data_dir / "tokenizer.json") != TOKENIZER_SHA256:
         raise ValueError("Italian corpus tokenizer does not match the frozen course tokenizer")
+    # data.sha256 has lines like "<sha256>  <file name>"; turn them into {file name: sha256}.
     recorded = dict(reversed(line.split()) for line in (data_dir / "data.sha256").read_text().splitlines())
     facts = {}
     for name in (ITALIAN_TRAIN, ITALIAN_DEV):
@@ -162,7 +192,7 @@ def verify_italian(data_dir: Path) -> dict[str, dict]:
 
 
 def verify_english(english_dir: Path, manifest_path: Path, names: list[str]) -> dict[str, dict]:
-    """English files against the course manifest (bytes and SHA256), frozen tokenizer included."""
+    """Check the English files (and their tokenizer) against the size and SHA256 in the course manifest."""
     manifest = json.loads(manifest_path.read_text())
     if sha256_file(english_dir / "tokenizer.json") != TOKENIZER_SHA256:
         raise ValueError("English data tokenizer does not match the frozen course tokenizer")
@@ -181,7 +211,10 @@ def verify_english(english_dir: Path, manifest_path: Path, names: list[str]) -> 
 # Schedule
 # --------------------------------------------------------------------------- #
 def decay_start(end_steps: int, decay_fraction: float, warmup_steps: int) -> int:
-    """First update of the linear decay that ends at end_steps."""
+    """The update where the learning rate starts to decay, for a run of end_steps updates.
+
+    It fails if warmup and decay would overlap, since then the run has no constant phase.
+    """
     start = end_steps - round(decay_fraction * end_steps)
     if start >= end_steps or start <= warmup_steps:
         raise ValueError(f"an endpoint of {end_steps} updates leaves no room for warmup "
@@ -190,10 +223,12 @@ def decay_start(end_steps: int, decay_fraction: float, warmup_steps: int) -> int
 
 
 def lr_factor(step: int, end_steps: int, start_decay: int, warmup_steps: int) -> float:
+    """The learning rate at this update, as a fraction of the peak (between 0 and 1); uses train.py's wsd_lr."""
     return wsd_lr(step, end_steps, start_decay, 1.0, warmup_steps)
 
 
 def parse_tokens(text: str) -> int:
+    """Read a token count such as "30M", "1B", "1_000_000" or "2,000"."""
     t = text.strip().upper().replace("_", "").replace(",", "")
     scale = {"K": 10**3, "M": 10**6, "B": 10**9}.get(t[-1:], 1)
     try:
@@ -261,10 +296,11 @@ def parse_args(argv=None):
 
 
 def peak_memory(device) -> dict:
-    """GPU memory peaks since the previous call, in GiB, then reset (docs/PROTOCOL.md asks for both).
+    """The highest GPU memory use since the last call, in GiB; then the counters are reset.
 
-    peak_memory_gib: allocated by tensors. peak_reserved_gib: held by PyTorch's caching allocator
-    (always >= allocated; the GPU runs out of memory when this cannot grow). Empty off CUDA.
+    docs/PROTOCOL.md asks for both numbers. peak_memory_gib is the memory used by tensors.
+    peak_reserved_gib is what PyTorch keeps for itself, which is always at least as much: the GPU
+    runs out of memory when this number cannot grow any more. Returns {} when not on CUDA.
     """
     if device.type != "cuda":
         return {}
@@ -275,7 +311,9 @@ def peak_memory(device) -> dict:
 
 
 def quick_eval(model, data, byte_lengths, args, device, dtype) -> dict:
-    """Fixed Italian dev subset (CE and exact bits per byte) and the English validation."""
+    """A quick check during training: CE and bits per byte on the first part of Italian dev,
+    and CE on the English validation. The same subsets are used every time, so values can be compared.
+    """
     dev = data[ITALIAN_DEV]
     italian = score_stream(model, dev["path"], dev["tokens"], byte_lengths, device, dtype,
                            args.eval_batch, max_windows=args.eval_it_sequences, seq_len=args.seq_len)
@@ -289,6 +327,7 @@ def quick_eval(model, data, byte_lengths, args, device, dtype) -> dict:
 
 
 def run(args) -> dict:
+    """Check everything, train, and return the final evaluation. Every check comes before the first update."""
     rows = rows_per_source(args.replay_share, args.replay_mix)
     pattern = update_pattern(rows)
     replay_mix = args.replay_mix if args.replay_share > 0 else None
@@ -296,7 +335,8 @@ def run(args) -> dict:
                           else args.device)
     attn, _, dtype = choose_backends(device, args.attn, "chunked", args.dtype)
 
-    # 1) Data: hashes, held-out separation, and enough tokens for the whole run.
+    # 1) Data: check the hashes, make sure no held-out file is used for training,
+    #    and make sure every file has enough tokens for the whole run.
     data = verify_italian(args.italian_dir)
     data.update(verify_english(args.english_dir, args.english_manifest,
                                [ENGLISH_FILES[s] for s in rows if s != "it"] + [ENGLISH_VAL]))
@@ -309,10 +349,13 @@ def run(args) -> dict:
     end_steps = args.end_tokens // tokens_per_update
     warmup_steps = max(1, math.ceil(args.warmup_tokens / tokens_per_update))
     start_decay = decay_start(end_steps, args.decay_fraction, warmup_steps)
+    # The updates where we save a "stable" checkpoint: the start of our own decay,
+    # and the start of the decay of each shorter --branch-tokens run.
     stable_points = sorted({decay_start(b // tokens_per_update, args.decay_fraction, warmup_steps)
                             for b in args.branch_tokens} | {start_decay})
     if stable_points[0] <= warmup_steps or stable_points[-1] > start_decay:
         raise ValueError("--branch-tokens must be shorter than --end-tokens")
+    # +1: the last input token of a file also needs the next token as its label.
     needed = {s: rows[s] * end_steps * args.seq_len + 1 for s in rows}
     for source, name in train_files.items():
         if needed[source] > data[name]["tokens"]:
@@ -322,6 +365,8 @@ def run(args) -> dict:
             or args.eval_en_sequences * args.seq_len + 1 > data[ENGLISH_VAL]["tokens"]:
         raise ValueError("evaluation subsets are longer than the held-out files")
 
+    # Everything that defines the experiment. It is saved in each checkpoint, and
+    # --resume / --branch-from refuse to start if any of it has changed.
     run_config = {
         "data_sha256": {name: data[name]["sha256"] for name in sorted(data)},
         "replay_share": args.replay_share, "replay_mix": replay_mix, "rows_per_update": rows,
@@ -332,7 +377,7 @@ def run(args) -> dict:
         "seed": args.seed, "dtype": str(dtype), "softmax": "full",
     }
 
-    # 2) Starting point.
+    # 2) Starting point: the 50B for a new run, or one of our own checkpoints.
     mode = "fresh" if args.init_checkpoint else ("resume" if args.resume else "branch")
     source_ckpt = args.init_checkpoint or args.resume or args.branch_from
     if mode != "resume" and (args.out_dir / "metrics.jsonl").exists():
@@ -372,6 +417,8 @@ def run(args) -> dict:
     raw_model.load_state_dict(state["model"], strict=True)
     raw_model.to(device)
 
+    # 3) Seeds, optimizer, data loaders. Each loader gets its own seed, but
+    #    StrictLoader reads in order, so the seed does not change which data is read.
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -384,7 +431,9 @@ def run(args) -> dict:
     loaders = {s: StrictLoader(data[name]["path"], SEQUENCES_PER_UPDATE, args.seq_len, device,
                                args.seed + 10 * (i + 1)) for i, (s, name) in enumerate(train_files.items())}
     mixture = ReplayMixture(loaders, pattern, args.micro_batch)
-    if mode != "fresh":  # the 50B optimizer state is never loaded: only our own checkpoints carry one
+    # Only our own checkpoints bring back the optimizer, data positions and random
+    # states. The 50B's optimizer state is never loaded: a new run starts it fresh.
+    if mode != "fresh":
         optimizer.load_state_dict(state["optimizer"])
         scaler.load_state_dict(state["scaler"])
         mixture.load_state_dict(state["loader_states"])
@@ -393,6 +442,8 @@ def run(args) -> dict:
         random.setstate(state["python_rng"])
         if device.type == "cuda" and "cuda_rng" in state:
             torch.cuda.set_rng_state_all(state["cuda_rng"])
+        # Safety check: after start_step updates, each loader must be exactly where
+        # the fixed pattern says it should be.
         expected = {s: rows[s] * start_step * args.seq_len for s in rows}
         if mixture.tokens_read() != expected:
             raise ValueError(f"checkpoint data positions {mixture.tokens_read()} != expected {expected}")
@@ -422,6 +473,7 @@ def run(args) -> dict:
 
     byte_lengths = token_byte_lengths(Tokenizer.from_file(str(args.italian_dir / "tokenizer.json")))
 
+    # Quick evaluation, logged and printed. It also applies the English stop rule.
     def evaluate_now(step_done: int) -> dict:
         result = quick_eval(raw_model, data, byte_lengths, args, device, dtype)
         log_metrics(args.out_dir, "evaluation", step=step_done, tokens=step_done * tokens_per_update,
@@ -435,10 +487,11 @@ def run(args) -> dict:
 
     def checkpoint(name: str, step_index: int) -> Path:
         path = args.out_dir / name
-        # Paths are saved as text, as train.py does in its log. A pickled pathlib object names a module that
-        # depends on the Python version (3.13 writes pathlib._local, which 3.12 lacks), so a checkpoint saved
-        # on Kaggle would not open on the RTX 3090 (kaggle/runs/env_3090_mac_check_v1). Resume and branch
-        # check the saved schedule, not these settings.
+        # We save paths as plain text, as train.py does in its log. A saved pathlib
+        # object remembers a module name that depends on the Python version: 3.13
+        # writes pathlib._local, which 3.12 does not have, so a checkpoint saved on
+        # Kaggle would not open on the RTX 3090 (see kaggle/runs/env_3090_mac_check_v1).
+        # This is safe: resume and branch check the saved schedule, not these settings.
         saved_args = argparse.Namespace(**{key: str(value) if isinstance(value, Path) else value
                                            for key, value in vars(args).items()})
         save_checkpoint(path, raw_model, optimizer, step_index, mixture.state_dict(), saved_args, schedule, scaler)
@@ -447,7 +500,7 @@ def run(args) -> dict:
         return path
 
     if mode == "fresh":
-        evaluate_now(0)  # the 50B itself, same subsets and precision
+        evaluate_now(0)  # the 50B before any training, on the same subsets and precision, as a starting point
 
     raw_model.train()
     optimizer.zero_grad(set_to_none=True)
@@ -455,12 +508,15 @@ def run(args) -> dict:
     skipped_in_row = skipped_total = 0
     window_loss, window_steps, window_start = 0.0, 0, time.perf_counter()
     result = None
+    # The training loop: one iteration = one update of 80 sequences.
     for step in range(start_step, end_steps):
         factor = lr_factor(step, end_steps, start_decay, warmup_steps)
         for group in optimizer.param_groups:
             group["lr"] = group["initial_lr"] * factor
         optimizer.record_diagnostics = (step + 1) % args.log_interval == 0
         loss_sum = torch.zeros((), device=device, dtype=torch.float32)
+        # Gradient accumulation: each micro-batch adds its part of the gradient, divided
+        # by the number of micro-batches, so the sum equals one big batch of 80.
         for x, y in mixture.micro_batches():
             with autocast_context(device, dtype):
                 loss = model(x, y) / grad_accum
@@ -473,6 +529,9 @@ def run(args) -> dict:
         if not math.isfinite(loss_value):
             log_metrics(args.out_dir, "stopped", step=step + 1, reason="non-finite training loss")
             raise TrainingStopped(f"non-finite training loss at update {step + 1}")
+        # A non-finite loss always stops the run. Non-finite gradients are expected
+        # now and then in fp16 (GradScaler then skips the update), but not without
+        # fp16 and not many times in a row.
         if not math.isfinite(grad_norm):
             skipped_in_row += 1
             skipped_total += 1
@@ -481,7 +540,7 @@ def run(args) -> dict:
                 raise TrainingStopped(f"non-finite gradients at update {step + 1}")
         else:
             skipped_in_row = 0
-        scaler.step(optimizer)  # skipped by GradScaler when the fp16 gradients overflowed
+        scaler.step(optimizer)  # GradScaler skips this when the fp16 gradients overflowed
         scaler.update()
         optimizer.zero_grad(set_to_none=True)
         window_loss += loss_value
@@ -515,7 +574,7 @@ def run(args) -> dict:
             checkpoint("latest.pt", step)
 
     final = checkpoint("final.pt", end_steps - 1)
-    if result is None:  # already complete when resumed
+    if result is None:  # resumed a run that was already finished, so no evaluation ran above
         result = evaluate_now(end_steps)
     log_metrics(args.out_dir, "complete", step=end_steps, tokens=end_steps * tokens_per_update,
                 checkpoint=str(final), checkpoint_sha256=sha256_file(final),
@@ -526,6 +585,7 @@ def run(args) -> dict:
 
 def main(argv=None):
     args = parse_args(argv)
+    # A stop rule ends the program with exit code 3, so a launcher can tell it apart from a crash.
     try:
         return run(args)
     except TrainingStopped as stop:

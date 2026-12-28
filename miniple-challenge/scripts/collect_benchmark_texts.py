@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Collect the Italian benchmark texts for decontamination (Track F, templates/PROPOSAL.md).
+"""Collect the texts of the Italian benchmarks, so the corpus can be cleaned of them (Track F).
 
-For every item of the eleven fixed Italian benchmarks the checked text is the input
-together with the correct answer, at the dataset revisions pinned by the course's
-lm_eval commit. The output is JSON Lines, one item per line, read by
-``prepare_italian_data.py --benchmark-texts``.
+The model must not see benchmark questions during training, or its scores would
+be inflated. This script downloads the eleven fixed Italian benchmarks, at the
+dataset revisions used by the course's lm_eval commit, and writes one line per
+question: the question together with its correct answer. The file is then read
+by ``prepare_italian_data.py --benchmark-texts``, which drops every document
+that contains one of these texts.
 
-Texts are normalized like the corpus (NFKC, lower case, words = ``\\w+``, so
-punctuation is dropped and apostrophes split words on both sides). MultiBLiMP's
-``sen`` comes from Universal Dependencies treebanks, which split contracted forms
-("di il fondo", "prender li"); the checked text is instead the original sentence
-the dataset keeps in ``metadata["text"]`` ("del fondo", "prenderli"), the form
-that web text would contain.
+The texts are normalized like the corpus (NFKC, lower case, words = ``\\w+``):
+punctuation disappears and an apostrophe splits the words on its two sides.
+
+One special case: MultiBLiMP. Its ``sen`` field comes from Universal Dependencies
+treebanks, which split contracted forms ("di il fondo", "prender li"). Web text
+never looks like that, so we check the original sentence instead, which the
+dataset keeps in ``metadata["text"]`` ("del fondo", "prenderli").
 
 Usage: python scripts/collect_benchmark_texts.py --out benchmark_texts.jsonl
 """
@@ -31,17 +34,20 @@ from typing import Callable
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from prepare_italian_data import _WORD, normalize_text  # noqa: E402
 
+# Only used for the summary printed at the end: how many questions are shorter
+# than the 13-word sequences used by the filter, and how many are very short.
 NGRAM = 13
 VERY_SHORT = 5
 
 
 def treebank_text(row: dict) -> str:
-    """Original sentence of a MultiBLiMP item, as written in its Universal Dependencies treebank.
+    """The original sentence of a MultiBLiMP item, as people actually wrote it.
 
-    ``sen`` keeps the treebank's split of contracted forms ("di il fondo"); ``metadata`` holds the
-    sentence's ``# text`` line, with the forms as written ("del fondo", "prenderli").
+    ``sen`` has the treebank's split forms ("di il fondo"); ``metadata`` keeps the sentence's
+    ``# text`` line, with the words as written ("del fondo", "prenderli").
     """
     metadata = row["metadata"]
+    # The dataset stores this field as the text of a Python dict, so we parse it safely.
     if isinstance(metadata, str):
         metadata = ast.literal_eval(metadata)
     text = metadata.get("text") if isinstance(metadata, dict) else None
@@ -51,11 +57,13 @@ def treebank_text(row: dict) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# Benchmarks (dataset revisions as pinned by lm_eval d6de81643928d653435c431bae19945d41d32520)
+# The benchmarks. Dataset revisions are the ones fixed by lm_eval at commit
+# d6de81643928d653435c431bae19945d41d32520, so we check the same questions the
+# evaluation uses. Each helper below returns [question, correct answer].
 # --------------------------------------------------------------------------- #
 
 def okapi_preprocess(text: str) -> str:
-    """lm_eval tasks/okapi preprocess, copied exactly."""
+    """Copied exactly from lm_eval tasks/okapi, so HellaSwag and ARC texts match what lm_eval shows the model."""
     text = text.strip()
     text = text.replace(" [title]", ". ")
     text = re.sub("\\[.*?\\]", "", text)
@@ -64,6 +72,7 @@ def okapi_preprocess(text: str) -> str:
 
 
 def _letter(row: dict, field: str, letters: str) -> str:
+    """The answer letter stored in ``field`` (e.g. "B"); stops with an error if it is not one of ``letters``."""
     letter = str(row[field]).strip().upper()
     if letter not in letters:
         raise ValueError(f"unexpected answer {row[field]!r} in {field}")
@@ -98,6 +107,7 @@ def _arc(row: dict) -> list[str]:
 
 @dataclass(frozen=True)
 class Spec:
+    """Where to find one benchmark on the Hugging Face Hub, and how to read its question and answer."""
     name: str
     path: str
     config: str | None
@@ -134,10 +144,12 @@ SPECS = [
 
 
 def item_words(spec: Spec, row: dict) -> list[str]:
+    """The normalized words of one question plus its answer, exactly as the corpus filter will see them."""
     return _WORD.findall(normalize_text(" ".join(spec.fields(row))))
 
 
 def collect(spec: Spec, rows) -> list[dict]:
+    """One output record per benchmark row, with enough details to find the row again."""
     items = []
     for index, row in enumerate(rows):
         words = item_words(spec, row)
@@ -149,11 +161,13 @@ def collect(spec: Spec, rows) -> list[dict]:
 
 
 def load_rows(spec: Spec):
+    # Imported here so the rest of the file (and its tests) works without the datasets package.
     from datasets import load_dataset
     return load_dataset(spec.path, spec.config, split=spec.split, revision=spec.revision)
 
 
 def summarize(items: list[dict]) -> dict:
+    """Question lengths per benchmark, to see how many are too short for the 13-word rule."""
     summary = {}
     for name in dict.fromkeys(item["benchmark"] for item in items):
         lengths = [item["words"] for item in items if item["benchmark"] == name]
@@ -187,6 +201,8 @@ def main(argv=None):
         rows = load_rows(spec)
         collected = collect(spec, rows)
         items.extend(collected)
+        # For MultiBLiMP, count (and show a few) sentences where the original
+        # text differs from the treebank's split version, as a sanity check.
         if spec.name == "multiblimp_ita":
             for row, item in zip(rows, collected):
                 split = " ".join(_WORD.findall(normalize_text(row["sen"])))

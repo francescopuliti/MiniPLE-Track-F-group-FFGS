@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import shlex
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -30,14 +31,23 @@ spec.loader.exec_module(T)
 P = T.P
 
 
+RAN_WITH = "run/data_it_v3"   # git tag of the code the notebook ran with; later commits change comments
+
+
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def code_file(name):
+    """A file of miniple-challenge/ as it was at RAN_WITH, so the notebook's sha256 pins still match."""
+    return subprocess.run(["git", "show", f"{RAN_WITH}:miniple-challenge/{name}"], cwd=REPO,
+                          check=True, capture_output=True).stdout
 
 
 class PinnedHashesTests(unittest.TestCase):
     def test_code_hashes_match_the_committed_files(self):
         for name, digest in N.EXPECTED_SHA256.items():
-            self.assertEqual(sha256(REPO / name), digest, f"update EXPECTED_SHA256 for {name}")
+            self.assertEqual(hashlib.sha256(code_file(name)).hexdigest(), digest, f"update EXPECTED_SHA256 for {name}")
 
     def test_inputs_are_the_recorded_ones(self):
         self.assertIn(N.TEXTS_SHA256, (TRACK / "kaggle/runs/decon_count_v1/RUN.md").read_text())

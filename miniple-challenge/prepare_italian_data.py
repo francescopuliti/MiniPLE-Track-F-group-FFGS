@@ -1,36 +1,38 @@
-"""Prepare the Track F Italian corpus from FineWeb2 (ita_Latn) at a pinned revision.
+"""Build the Italian corpus for Track F from FineWeb2 (ita_Latn), at a fixed Hub revision.
 
-Output: one directory, same packed uint16 format as prepare_data.py (every
+What it writes, in one folder (same uint16 format as prepare_data.py, and every
 document starts with <|bos|>):
 
-  train_it.bin        exactly --train-tokens + 1 tokens from the FineWeb2 *train* split
-  dev_it.bin          >= --dev-tokens, whole documents from the official *test* split
-  test_it.bin         >= --test-tokens, whole documents from the official *test* split,
-                      disjoint from dev
-  dev_it_docs.jsonl   per-document index (offset, tokens, UTF-8 bytes, source ids)
+  train_it.bin        exactly --train-tokens + 1 tokens, from the FineWeb2 train split
+  dev_it.bin          at least --dev-tokens, whole documents from the official test split
+  test_it.bin         at least --test-tokens, whole documents from the official test split,
+                      with no document in common with dev
+  dev_it_docs.jsonl   one line per document: where it starts, its length, its source ids
   test_it_docs.jsonl
   tokenizer.json, metadata.json, data.sha256
 
-Ordering. A FineWeb2 train file is NOT shuffled: every 1000-document row group
-holds one Common Crawl dump, and dumps appear in chronological runs. Train
-therefore visits row groups in a seeded random permutation and shuffles the
-documents inside windows of --shuffle-window row groups. Everything depends
-only on --seed, so the preparation is reproducible.
+Why we shuffle. A FineWeb2 train file is not in random order. Each block of 1000
+documents (a parquet "row group") comes from a single Common Crawl dump, and the
+dumps follow each other in time. Reading the file from the top would give us a
+few old dumps only. So we read the row groups in a random order, and we also mix
+the documents of --shuffle-window row groups together. The random order depends
+only on --seed, so running the script again gives the same files.
 
-Leakage protection. Every document of the official test split is protected,
-whether or not it ends up in dev/test. A train document is dropped when it has
-the same normalized text or URL as a protected document, or shares many word
-n-grams with them. Test documents are checked the same way against dev. Exact
-duplicates inside train are dropped as well.
+Why we filter. Dev and test come from the official test split, so training must
+never contain those texts. We protect every document of the test split, also the
+ones that do not end up in dev or test. A train document is dropped if it has the
+same text (after normalization) or the same URL as a protected document, or if it
+shares many --ngram-word sequences with them. Test is checked against dev in the
+same way, and exact copies inside train are dropped too.
 
-Benchmark decontamination (optional, --benchmark-texts). The file comes from
-scripts/collect_benchmark_texts.py: one benchmark item per line (input fields and
-correct answer, normalized). A document of any split is excluded when it shares
-one word --ngram-gram with an item of at least --ngram words, or contains the whole
-word sequence of a shorter item. Train replaces excluded documents with the next
-documents of the same seeded stream, so it keeps its exact size; dev and test take
-the next documents of the official test split. Every excluded document is listed
-in excluded_benchmark_docs.jsonl. Without the option the output is unchanged.
+Benchmark filter (optional, --benchmark-texts). The file comes from
+scripts/collect_benchmark_texts.py and has one benchmark question per line
+(question plus correct answer). A document of any split is dropped if it contains
+one --ngram-word sequence of a long question, or the whole text of a question
+shorter than that. Train fills the gap with the next documents of the same random
+stream, so its size does not change; dev and test take the next documents of the
+test split. Every dropped document is listed in excluded_benchmark_docs.jsonl.
+Without this option nothing is filtered and the output is the same as before.
 """
 from __future__ import annotations
 
@@ -104,21 +106,26 @@ def parse_args(argv=None):
 # --------------------------------------------------------------------------- #
 _WHITESPACE = re.compile(r"\s+")
 _WORD = re.compile(r"\w+")
+# A large odd 64-bit number (from the golden ratio). We multiply by it to mix
+# word values into one n-gram hash; any big odd constant would do.
 _HASH_MULTIPLIER = np.uint64(0x9E3779B97F4A7C15)
 
 
 def normalize_text(text: str) -> str:
-    """NFKC, lowercase, whitespace collapsed."""
+    """Unicode NFKC, lowercase, and every run of spaces or newlines turned into one space."""
     return _WHITESPACE.sub(" ", unicodedata.normalize("NFKC", text)).strip().lower()
 
 
 def text_key(normalized: str) -> int:
-    """Stable 64-bit key of an already normalized text."""
+    """Short 64-bit fingerprint of an already normalized text, used to spot exact copies."""
     return int.from_bytes(hashlib.blake2b(normalized.encode("utf-8"), digest_size=8).digest(), "little")
 
 
 def url_key(url: str | None) -> str:
-    """Scheme-, 'www.'-, case- and trailing-slash-insensitive URL; '' when absent."""
+    """The URL without scheme, 'www.', upper case and final slash; '' when there is none.
+
+    Small variants of the same address (http/https, with or without www) then count as one page.
+    """
     url = (url or "").strip()
     if not url:
         return ""
@@ -131,18 +138,21 @@ def url_key(url: str | None) -> str:
 
 
 def word_values(words: list[str]) -> np.ndarray:
-    """Stable nonzero 64-bit value of each word (input of the n-gram hashes)."""
+    """A fixed number for each word (its CRC32 plus one, so never zero), used to build n-gram hashes."""
     return np.fromiter((zlib.crc32(w.encode("utf-8")) + 1 for w in words), dtype=np.uint64, count=len(words))
 
 
 def ngram_hashes(normalized: str, n: int) -> np.ndarray:
-    """Distinct stable 64-bit hashes of the word n-grams of an already normalized text."""
+    """The distinct 64-bit hashes of every run of n consecutive words in an already normalized text."""
     words = _WORD.findall(normalized)
     if len(words) < n:
         return np.empty(0, dtype=np.uint64)
     values = word_values(words)
     count = len(words) - n + 1
     hashes = np.zeros(count, dtype=np.uint64)
+    # All n-grams at once: after the loop, hashes[i] mixes the values of words
+    # i, i+1, ..., i+n-1 in order. The numbers wrap around at 64 bits, which is
+    # fine for a hash, so we silence numpy's overflow warning.
     with np.errstate(over="ignore"):
         for j in range(n):
             hashes = hashes * _HASH_MULTIPLIER + values[j:j + count]
@@ -150,11 +160,12 @@ def ngram_hashes(normalized: str, n: int) -> np.ndarray:
 
 
 def is_near_duplicate(shared: int, total: int, min_shared: int, min_fraction: float) -> bool:
+    """True if a document shares many n-grams, or a large part of its own n-grams (short documents)."""
     return total > 0 and (shared >= min_shared or shared >= min_fraction * total)
 
 
 class ProtectedSet:
-    """Text keys, URL keys and n-gram hashes of documents that must not leak."""
+    """Fingerprints of the documents that training must not contain: texts, URLs and n-grams."""
 
     def __init__(self, ngram: int):
         self.ngram = ngram
@@ -173,20 +184,25 @@ class ProtectedSet:
         self._chunks.append(ngram_hashes(normalized, self.ngram))
 
     def freeze(self) -> "ProtectedSet":
+        """Join all collected n-grams into one sorted array, so lookups are fast. Call once, after add()."""
         if self._chunks:
             self.ngrams = np.unique(np.concatenate(self._chunks))
         self._chunks = []
         return self
 
     def shared_ngrams(self, hashes: np.ndarray) -> int:
+        """How many of these (distinct) n-gram hashes are also in the protected set."""
         if hashes.size == 0 or self.ngrams.size == 0:
             return 0
+        # Binary search in the sorted array: a hash is shared when the value at
+        # its position is the hash itself. Positions past the end are moved to 0
+        # only to keep the index valid; the comparison then simply fails.
         position = np.searchsorted(self.ngrams, hashes)
         position[position == self.ngrams.size] = 0
         return int(np.count_nonzero(self.ngrams[position] == hashes))
 
     def leak_reason(self, doc: dict, args) -> str | None:
-        """Why ``doc`` would leak into this protected set, or None."""
+        """The first rule that ``doc`` breaks ("exact_text", "url", "near_duplicate"), or None if it is safe."""
         normalized = normalize_text(doc["text"])
         if text_key(normalized) in self.text_keys:
             return "exact_text"
@@ -201,7 +217,7 @@ class ProtectedSet:
 
 
 def _members(hashes: np.ndarray, keys: np.ndarray) -> np.ndarray:
-    """Distinct values of ``hashes`` present in the sorted array ``keys``."""
+    """The distinct values of ``hashes`` that are also in the sorted array ``keys`` (same trick as above)."""
     if hashes.size == 0 or keys.size == 0:
         return np.empty(0, dtype=np.uint64)
     position = np.searchsorted(keys, hashes)
@@ -210,10 +226,11 @@ def _members(hashes: np.ndarray, keys: np.ndarray) -> np.ndarray:
 
 
 class BenchmarkSet:
-    """Benchmark items that no split may contain (docs/PROTOCOL.md, "Data and benchmark integrity").
+    """Benchmark questions that no split may contain (docs/PROTOCOL.md, "Data and benchmark integrity").
 
-    An item of at least ``ngram`` words matches a document sharing one of its word n-grams; a shorter
-    item matches a document containing its whole word sequence. Hashes are those of ``ngram_hashes``.
+    A question of at least ``ngram`` words is found in a document when the two share one ``ngram``-word
+    sequence. A shorter question is found only when the document contains all its words, in order.
+    The hashes are built exactly as in ``ngram_hashes``, so both sides can be compared.
     """
 
     def __init__(self, items: list[dict], ngram: int):
@@ -222,7 +239,10 @@ class BenchmarkSet:
         self.per_benchmark: dict[str, int] = {}
         self.short_items = 0
         self.empty_items = 0
-        self._owners: dict[int, dict[int, list[int]]] = {}   # length -> hash -> item indices
+        # sequence length -> hash -> the questions that contain it. A short question
+        # is stored under its own length, so documents are searched at every length
+        # from 1 to ngram.
+        self._owners: dict[int, dict[int, list[int]]] = {}
         for index, item in enumerate(items):
             self.per_benchmark[item["benchmark"]] = self.per_benchmark.get(item["benchmark"], 0) + 1
             normalized = normalize_text(item["text"])
@@ -239,13 +259,14 @@ class BenchmarkSet:
         self._keys = {length: np.array(sorted(owners), dtype=np.uint64) for length, owners in self._owners.items()}
 
     def matches(self, normalized: str) -> list[int]:
-        """Indices of the items contained in an already normalized document text."""
+        """Indices of the questions found in an already normalized document text."""
         values = word_values(_WORD.findall(normalized))
         found: set[int] = set()
         hashes = np.zeros(values.size, dtype=np.uint64)
         with np.errstate(over="ignore"):
             for length in range(1, min(self.ngram, values.size) + 1):
-                # hashes[i] becomes the hash of words i .. i+length-1 (same polynomial as ngram_hashes).
+                # Grow every sequence by one word: hashes[i] is now the hash of
+                # words i .. i+length-1, computed the same way as in ngram_hashes.
                 hashes = hashes[:values.size - length + 1] * _HASH_MULTIPLIER + values[length - 1:]
                 keys = self._keys.get(length)
                 if keys is None:
@@ -269,7 +290,10 @@ def load_benchmark_set(path: Path, ngram: int) -> BenchmarkSet:
 
 
 class Exclusions:
-    """Documents excluded because they contain benchmark items; written as the filtering manifest."""
+    """Keeps a record of every document dropped because it contains a benchmark question.
+
+    The records are written to excluded_benchmark_docs.jsonl, so anyone can check what was removed.
+    """
 
     def __init__(self, benchmarks: BenchmarkSet):
         self.benchmarks = benchmarks
@@ -301,7 +325,7 @@ class Exclusions:
 # Source access
 # --------------------------------------------------------------------------- #
 class HubSource:
-    """Pinned FineWeb2 parquet files: downloaded and SHA256-verified, or read remotely."""
+    """FineWeb2 parquet files at the fixed revision: downloaded and checked against their SHA256, or read over HTTP."""
 
     def __init__(self, revision: str, cache_dir: Path, remote: bool):
         self.revision, self.cache_dir, self.remote = revision, cache_dir, remote
@@ -334,6 +358,7 @@ class HubSource:
 
 
 def row_group_documents(pf: pq.ParquetFile, index: int) -> list[dict]:
+    """The documents of one row group, skipping rows with an empty or missing text."""
     rows = pf.read_row_group(index, columns=COLUMNS).to_pylist()
     return [r for r in rows if isinstance(r.get("text"), str) and r["text"].strip()]
 
@@ -342,7 +367,7 @@ def row_group_documents(pf: pq.ParquetFile, index: int) -> list[dict]:
 # Statistics and writers
 # --------------------------------------------------------------------------- #
 class SplitStats:
-    """Tokenizer efficiency over whole documents (BOS excluded)."""
+    """How well the tokenizer handles a split: bytes, characters and words per token (BOS not counted)."""
 
     def __init__(self):
         self.documents = self.tokens = self.bytes = self.characters = self.words = 0
@@ -379,7 +404,10 @@ class SplitStats:
 
 def write_heldout(docs: Iterable[dict], tok: Tokenizer, bin_path: Path, index_path: Path,
                   min_tokens: int, stats: SplitStats) -> int:
-    """Write whole documents until at least ``min_tokens`` tokens; returns tokens written."""
+    """Write whole documents until there are at least ``min_tokens`` tokens; return how many were written.
+
+    Documents are never cut here, so every dev/test document can be scored on its own.
+    """
     bos = tok.token_to_id(BOS_TOKEN)
     written = 0
     with bin_path.open("xb") as out, index_path.open("x", encoding="utf-8") as index:
@@ -400,7 +428,11 @@ def write_heldout(docs: Iterable[dict], tok: Tokenizer, bin_path: Path, index_pa
 
 def build_heldout(docs: list[dict], tok: Tokenizer, out: Path, args, stats: dict,
                   exclusions: Exclusions | None = None) -> tuple[dict, ProtectedSet]:
-    """Dev and test from the official test split; returns a report and the protected set."""
+    """Write dev and test from the official test split; return a short report and the protected set.
+
+    Dev is filled first, in a random order fixed by the seed; test then takes the next documents
+    that do not overlap with dev. The protected set holds the whole test split, used or not.
+    """
     order = np.random.default_rng(args.seed).permutation(len(docs))
     seen_text: set[int] = set()
     seen_url: set[str] = set()
@@ -416,12 +448,16 @@ def build_heldout(docs: list[dict], tok: Tokenizer, out: Path, args, stats: dict
             seen_text.add(key)
             if url:
                 seen_url.add(url)
-            # After the bookkeeping: copies of an excluded document stay out too, as without the option.
+            # This check comes after the duplicate bookkeeping on purpose: later copies
+            # of a dropped document are then skipped as duplicates, exactly as they
+            # would be without the benchmark filter.
             if exclusions is not None and exclusions.check(doc, normalize_text(doc["text"]), "heldout_source"):
                 skipped["benchmark_match"] = skipped.get("benchmark_match", 0) + 1
                 continue
             yield doc
 
+    # One shared stream: dev takes documents from it first, then test goes on
+    # from where dev stopped, so the two can never contain the same document.
     stream = unique_docs()
     dev_docs: list[dict] = []
 
@@ -462,7 +498,11 @@ def build_heldout(docs: list[dict], tok: Tokenizer, out: Path, args, stats: dict
 
 def write_train(source, tok: Tokenizer, path: Path, protected: ProtectedSet, args, stats: SplitStats,
                 exclusions: Exclusions | None = None) -> dict:
-    """Write exactly ``train_tokens + 1`` tokens from shuffled train row groups."""
+    """Write exactly ``train_tokens + 1`` tokens from the shuffled train row groups.
+
+    The extra token is the label of the last input token. To hit the size exactly, the last
+    document is cut. Each document is checked against the protected set before it is written.
+    """
     bos = tok.token_to_id(BOS_TOKEN)
     target = args.train_tokens + 1
     written = 0
@@ -477,6 +517,8 @@ def write_train(source, tok: Tokenizer, path: Path, protected: ProtectedSet, arg
     progress = tqdm(total=target, unit="tok", unit_scale=True, desc=path.name)
 
     with path.open("xb") as out:
+        # Tokenize a batch of kept documents and append them to the file.
+        # Returns True as soon as the file has reached the target size.
         def flush(batch: list[dict]) -> bool:
             nonlocal written, truncated
             encodings = tok.encode_batch([d["text"] for d in batch], add_special_tokens=False)
@@ -502,6 +544,9 @@ def write_train(source, tok: Tokenizer, path: Path, protected: ProtectedSet, arg
                       "row_group_order": f"numpy default_rng([{args.seed}, {file_index}]).permutation({n_groups})",
                       "row_groups_read": 0}
             files.append(record)
+            # Read the row groups in random order, a window at a time, and mix the
+            # documents of each window. Every random choice is seeded, so the
+            # order is the same on every run.
             for start in range(0, n_groups, args.shuffle_window):
                 window = order[start:start + args.shuffle_window]
                 docs = [d for g in window for d in row_group_documents(pf, int(g))]
@@ -557,6 +602,7 @@ def write_train(source, tok: Tokenizer, path: Path, protected: ProtectedSet, arg
 # Orchestration
 # --------------------------------------------------------------------------- #
 def package_versions() -> dict:
+    """Versions of Python and of the packages used, saved in metadata.json for reproducibility."""
     versions = {"python": sys.version.split()[0]}
     for name in ("numpy", "pyarrow", "tokenizers", "huggingface_hub", "tqdm"):
         try:
@@ -567,6 +613,7 @@ def package_versions() -> dict:
 
 
 def prepare(args, tok: Tokenizer, tokenizer_path: Path, source) -> dict:
+    """Do the whole job (dev and test first, then train) and return the content of metadata.json."""
     out = args.out_dir
     stats = {"dev": SplitStats(), "test": SplitStats(), "train": SplitStats()}
 
@@ -664,6 +711,8 @@ def main(argv=None):
         raise FileNotFoundError(f"--benchmark-texts {args.benchmark_texts} does not exist")
     verify_tokenizer_reference(args.tokenizer_json)
 
+    # Never write into a folder that already holds a corpus: a half-overwritten
+    # corpus would be hard to notice. Only a tokenizer.json may already be there.
     args.out_dir.mkdir(parents=True, exist_ok=True)
     existing = [p.name for p in args.out_dir.iterdir() if p.name != "tokenizer.json"]
     if existing:
@@ -678,6 +727,7 @@ def main(argv=None):
     with (args.out_dir / "data.sha256").open("w") as handle:
         for name in sorted(metadata["files"]):
             handle.write(f"{sha256_file(args.out_dir / name)}  {name}\n")
+    # Write to a temporary file and rename it, so metadata.json is never left half written.
     temporary = args.out_dir / "metadata.json.tmp"
     temporary.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n")
     os.replace(temporary, args.out_dir / "metadata.json")

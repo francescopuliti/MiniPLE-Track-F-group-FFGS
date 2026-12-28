@@ -1,17 +1,19 @@
 """Score a trusted MiniPLE checkpoint on the Track F Italian held-out data (dev by default).
 
-Same loss definition as the frozen English protocol (scripts/evaluate_loss.py):
-full-vocabulary next-token cross-entropy over consecutive, non-overlapping
-2048-token windows of the packed token stream, computed with train.evaluate().
-The Italian file is scored over *all* of its complete windows; the short tail is
-reported as unscored. Bits-per-byte uses the exact UTF-8 byte length of every
-scored target token (special tokens count 0 bytes), so it does not depend on how
-the tokenizer splits Italian text.
+The loss is computed exactly as in the course's English protocol (scripts/evaluate_loss.py):
+full-vocabulary next-token cross-entropy over back-to-back 2048-token windows of
+the token file, using train.evaluate(). We score every complete window of the
+Italian file; the few tokens left over at the end are reported as not scored.
 
-The test split is the untouched final measurement: it is only scored with
---allow-test. --english also scores the frozen English validation (128 windows)
-with the same device/precision/backends, for consistent before/after comparisons;
-the official English number remains the one from scripts/evaluate_loss.py.
+We also report bits per byte (bpb): the total loss in bits divided by the number
+of UTF-8 bytes of the scored text. Each token's exact byte length is used (special
+tokens count as 0 bytes). Unlike CE per token, bpb does not depend on how many
+tokens the tokenizer needs for Italian text, so it is the fairer number to compare.
+
+The test split is kept for the very last measurement, so it is scored only with
+--allow-test. --english also scores the course's English validation (128 windows)
+on the same device and precision, so "before" and "after" numbers are comparable;
+the official English number is still the one from scripts/evaluate_loss.py.
 """
 from __future__ import annotations
 
@@ -41,18 +43,19 @@ SPLIT_FILES = {"dev": ("dev_it.bin", "dev_it_docs.jsonl"), "test": ("test_it.bin
 # Data checks
 # --------------------------------------------------------------------------- #
 def token_byte_lengths(tok: Tokenizer) -> np.ndarray:
-    """UTF-8 bytes produced by each token id of the byte-level BPE (special tokens: 0)."""
+    """How many UTF-8 bytes each token id stands for (0 for special tokens such as <|bos|>)."""
     special = set(tok.get_added_tokens_decoder())
     lengths = np.zeros(tok.get_vocab_size(), dtype=np.int64)
     for token_id in range(lengths.size):
         if token_id not in special:
-            # Byte-level BPE: every character of the token string stands for one byte.
+            # The tokenizer is byte-level BPE: in a token's string form every
+            # character stands for exactly one byte, so its length is the byte count.
             lengths[token_id] = len(tok.id_to_token(token_id))
     return lengths
 
 
 def verify_italian_split(data_dir: Path, split: str) -> dict:
-    """Check metadata, frozen tokenizer, size and SHA256 of one Italian split; return its facts."""
+    """Check one Italian split (metadata, course tokenizer, size, SHA256) and return what we know about it."""
     meta = json.loads((data_dir / "metadata.json").read_text())
     if meta.get("kind") != "track_f_italian_corpus" or meta.get("vocab_size") != 32768:
         raise ValueError(f"{data_dir} is not a Track F Italian corpus (see prepare_italian_data.py)")
@@ -76,9 +79,14 @@ def verify_italian_split(data_dir: Path, split: str) -> dict:
 
 
 def check_document_bytes(tokens: np.ndarray, index_path: Path, byte_lengths: np.ndarray) -> int:
-    """Every document's token bytes must equal the UTF-8 bytes recorded at preparation time."""
+    """Check that the bytes of each document's tokens match the byte count saved when the data was made.
+
+    If they match, our byte lengths are right and the bpb denominator is the real size of the text.
+    Returns the number of documents checked.
+    """
     entries = [json.loads(line) for line in index_path.read_text().splitlines()]
     per_token = byte_lengths[tokens]
+    # Running total of bytes: the bytes of tokens start..end are cumulative[end] - cumulative[start].
     cumulative = np.concatenate([[0], np.cumsum(per_token)])
     for e in entries:
         start, end = e["offset"], e["offset"] + e["tokens"]
@@ -94,7 +102,7 @@ def check_document_bytes(tokens: np.ndarray, index_path: Path, byte_lengths: np.
 # --------------------------------------------------------------------------- #
 def score_stream(model, path: Path, n_tokens: int, byte_lengths: np.ndarray, device, dtype,
                  batch_size: int, max_windows: int | None = None, seq_len: int = SEQ_LEN) -> dict:
-    """Mean next-token CE over all complete windows, plus exact bits-per-byte."""
+    """Mean next-token CE over all complete windows (or the first max_windows), plus bits per byte."""
     windows = (n_tokens - 1) // seq_len
     if max_windows is not None:
         windows = min(windows, max_windows)
@@ -105,6 +113,8 @@ def score_stream(model, path: Path, n_tokens: int, byte_lengths: np.ndarray, dev
         ce = evaluate(model, loader, windows, device, dtype)
     if not math.isfinite(ce):
         raise ValueError(f"{path.name}: non-finite loss")
+    # The scored targets are tokens 1 .. scored (each window predicts the token
+    # after each input). Total loss in nats -> bits, divided by their bytes.
     scored = windows * seq_len
     targets = np.asarray(np.memmap(path, dtype=np.uint16, mode="r")[1:scored + 1], dtype=np.int64)
     target_bytes = int(byte_lengths[targets].sum())
@@ -120,6 +130,7 @@ def score_stream(model, path: Path, n_tokens: int, byte_lengths: np.ndarray, dev
 
 
 def choose_backends(device: torch.device, attn: str, loss: str, dtype_spec: str):
+    """Pick attention, loss kernel and precision for this device when they are set to "auto"."""
     cuda = device.type == "cuda"
     ampere = cuda and torch.cuda.get_device_capability(device)[0] >= 8
     if attn == "auto":
@@ -127,7 +138,7 @@ def choose_backends(device: torch.device, attn: str, loss: str, dtype_spec: str)
     if loss == "auto":
         loss = "liger" if cuda and model_module._LIGER_AVAILABLE else "chunked"
     if dtype_spec == "auto":
-        # Pre-Ampere GPUs (T4) only emulate BF16; use FP16 there.
+        # GPUs older than Ampere (like the Kaggle T4) only emulate BF16, so we use FP16 there.
         dtype = torch.bfloat16 if ampere else (torch.float16 if device.type in {"cuda", "mps"} else torch.float32)
     else:
         dtype = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}[dtype_spec]
@@ -137,7 +148,9 @@ def choose_backends(device: torch.device, attn: str, loss: str, dtype_spec: str)
 
 
 def load_model(checkpoint: Path, attn: str, loss: str, device):
-    # Only load instructor or self-produced checkpoints: full training states use pickle.
+    """Load the model from a checkpoint, ready for scoring, plus a few facts about it (step, tokens, parameters)."""
+    # Only open checkpoints from the course or made by us: a full training state is
+    # a pickle file, and a pickle from someone else could run any code.
     state = torch.load(checkpoint, map_location="cpu", weights_only=False)
     cfg = MiniPLEConfig.from_checkpoint(state["model_config"])
     if cfg.vocab_size != 32768 or cfg.max_seq_len != SEQ_LEN:
@@ -175,7 +188,7 @@ def main(argv=None):
     if args.batch_size < 1 or (args.max_windows is not None and args.max_windows < 1):
         p.error("--batch-size and --max-windows must be positive")
 
-    # Check every input before loading the model.
+    # Check every input before loading the model, so a bad file fails fast.
     tok = Tokenizer.from_file(str(args.data_dir / "tokenizer.json"))
     byte_lengths = token_byte_lengths(tok)
     splits = {}
@@ -220,6 +233,7 @@ def main(argv=None):
     if english is not None:
         path, val_sha = english
         n = path.stat().st_size // 2
+        # The seed does not matter here: 128 windows fit in the file, so the loader reads it in order.
         loader = MemmapTokenLoader(path, min(args.batch_size, ENGLISH_SEQUENCES), SEQ_LEN, device, seed=1387)
         start = time.time()
         with torch.inference_mode():

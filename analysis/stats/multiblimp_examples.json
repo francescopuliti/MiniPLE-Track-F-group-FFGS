@@ -1,0 +1,137 @@
+[
+  {
+    "phenomenon": "SP-#",
+    "doc_id": 824,
+    "sent_id": "quest-484",
+    "grammatical": "Di cosa son morte 232 persone in il Rajasthan?",
+    "ungrammatical": "Di cosa son morta 232 persone in il Rajasthan?",
+    "change": "PL -> SG",
+    "right_or_wrong": {
+      "50B": "wrong",
+      "A": "right",
+      "B": "wrong",
+      "C1": "right",
+      "C2": "right"
+    }
+  },
+  {
+    "phenomenon": "SP-#",
+    "doc_id": 1145,
+    "sent_id": "104",
+    "grammatical": "Secondo me , questo fu possibile proprio perché le norme contenute in esso , potevano essere facilmente \" valicate \" ed è per questo motivo che si dice che è \" un atto flessibile \" .",
+    "ungrammatical": "Secondo me , questo fu possibile proprio perché le norme contenute in esso , potevano essere facilmente \" valicata \" ed è per questo motivo che si dice che è \" un atto flessibile \" .",
+    "change": "PL -> SG",
+    "right_or_wrong": {
+      "50B": "right",
+      "A": "right",
+      "B": "wrong",
+      "C1": "right",
+      "C2": "right"
+    }
+  },
+  {
+    "phenomenon": "SP-G",
+    "doc_id": 1698,
+    "sent_id": "isst_tanl-922",
+    "grammatical": "Ieri a Banja Luka sono arrivate 50 mila persone.",
+    "ungrammatical": "Ieri a Banja Luka sono arrivati 50 mila persone.",
+    "change": "FEM -> MASC",
+    "right_or_wrong": {
+      "50B": "wrong",
+      "A": "right",
+      "B": "wrong",
+      "C1": "right",
+      "C2": "wrong"
+    }
+  },
+  {
+    "phenomenon": "SP-G",
+    "doc_id": 2485,
+    "sent_id": "VIT-7187",
+    "grammatical": "È durato così poco più di 24 ore l'incubo di i bolzanini, sconvolti da uno stupro avvenuto in il parco più frequentato di la città, in pieno centro, dove fino a l' altro ieri i ragazzi venivano serenamente mandati da soli a giocare, fare sport o andare in bicicletta.",
+    "ungrammatical": "È durata così poco più di 24 ore l'incubo di i bolzanini, sconvolti da uno stupro avvenuto in il parco più frequentato di la città, in pieno centro, dove fino a l' altro ieri i ragazzi venivano serenamente mandati da soli a giocare, fare sport o andare in bicicletta.",
+    "change": "MASC -> FEM",
+    "right_or_wrong": {
+      "50B": "right",
+      "A": "right",
+      "B": "wrong",
+      "C1": "right",
+      "C2": "right"
+    }
+  },
+  {
+    "phenomenon": "SV-#",
+    "doc_id": 974,
+    "sent_id": "VIT-7948",
+    "grammatical": "Mentre si raffreddano le trattative con i sauditi, trovano invece nuovo spunto quelle con Rupert Murdoch, sempre più deciso ad impadronir si di la gestione di Mediaset per pochi soldi.",
+    "ungrammatical": "Mentre si raffreddano le trattative con i sauditi, trova invece nuovo spunto quelle con Rupert Murdoch, sempre più deciso ad impadronir si di la gestione di Mediaset per pochi soldi.",
+    "change": "PL -> SG",
+    "right_or_wrong": {
+      "50B": "wrong",
+      "A": "right",
+      "B": "wrong",
+      "C1": "right",
+      "C2": "right"
+    }
+  },
+  {
+    "phenomenon": "SV-#",
+    "doc_id": 2957,
+    "sent_id": "tut-1547",
+    "grammatical": "Se le Camere, ciascuna a maggioranza assoluta di i propri componenti, ne dichiarano l'urgenza, la legge è promulgata in il termine da essa stabilito.",
+    "ungrammatical": "Se le Camere, ciascuna a maggioranza assoluta di i propri componenti, ne dichiara l'urgenza, la legge è promulgata in il termine da essa stabilito.",
+    "change": "PL -> SG",
+    "right_or_wrong": {
+      "50B": "wrong",
+      "A": "right",
+      "B": "wrong",
+      "C1": "right",
+      "C2": "right"
+    }
+  },
+  {
+    "phenomenon": "SV-G",
+    "doc_id": 1032,
+    "sent_id": "isst_tanl-1299",
+    "grammatical": "Un'operazione tutt'altro che facile dato che i tre non avevano documenti e date le condizioni di i cadaveri.",
+    "ungrammatical": "Un'operazione tutt'altro che facile dato che i tre non avevano documenti e dati le condizioni di i cadaveri.",
+    "change": "FEM -> MASC",
+    "right_or_wrong": {
+      "50B": "wrong",
+      "A": "wrong",
+      "B": "wrong",
+      "C1": "right",
+      "C2": "right"
+    }
+  },
+  {
+    "phenomenon": "SV-P",
+    "doc_id": 530,
+    "sent_id": "VIT-7770",
+    "grammatical": "Mauri gli ha già detto in spagnolo: stai calmo, riposa ti , penso a tutto io.",
+    "ungrammatical": "Mauri gli ha già detto in spagnolo: stai calmo, riposa ti , pensa a tutto io.",
+    "change": "1 -> 3",
+    "right_or_wrong": {
+      "50B": "wrong",
+      "A": "right",
+      "B": "wrong",
+      "C1": "wrong",
+      "C2": "wrong"
+    }
+  },
+  {
+    "phenomenon": "SV-P",
+    "doc_id": 1983,
+    "sent_id": "VIT-9624",
+    "grammatical": "in questo quadro, si può studiare una regola che dica, come suggerisce il \"progetto Bogi\", che un soggetto non possa avere più di due reti via etere\".",
+    "ungrammatical": "in questo quadro, si può studiare una regola che dica, come suggerisce il \"progetto Bogi\", che un soggetto non può avere più di due reti via etere\".",
+    "change": "1 -> 3",
+    "right_or_wrong": {
+      "50B": "wrong",
+      "A": "wrong",
+      "B": "wrong",
+      "C1": "wrong",
+      "C2": "wrong"
+    }
+  }
+]

@@ -1,0 +1,78 @@
+comparison,benchmark,kind,metric,questions,first,second,difference,test,only_first_right,only_second_right,p,bootstrap_se,ci_low,ci_high,p_holm
+50B vs A,evalita_te,native,acc,400,0.51625,0.504167,0.0120833,"paired bootstrap (1000, seed 1337)",,,0.088,0.0071669,-0.00167708,0.0266667,0.44
+50B vs A,evalita_sa,native,f1,2000,0.347296,0.342289,0.00500688,"paired bootstrap (1000, seed 1337)",,,0.26,0.00465697,-0.00380694,0.014122,1
+50B vs A,evalita_wic,native,f1,500,0.444273,0.277981,0.166292,"paired bootstrap (1000, seed 1337)",,,0,0.0110831,0.144293,0.188462,0
+50B vs A,evalita_hs,native,f1,1763,0.614136,0.535761,0.0783745,"paired bootstrap (1000, seed 1337)",,,0,0.00692934,0.0650646,0.0919689,0
+50B vs A,evalita_at,native,acc,500,0.198667,0.191333,0.00733333,"paired bootstrap (1000, seed 1337)",,,0.58,0.0132379,-0.0186667,0.034,1
+50B vs A,evalita_faq,native,acc,401,0.259352,0.259767,-0.000415628,"paired bootstrap (1000, seed 1337)",,,0.992,0.00759974,-0.0153782,0.0149626,1
+50B vs A,multiblimp_ita,native,acc,2999,0.563855,0.952651,-0.388796,McNemar exact,66,1232,3.9641e-279,,,,3.56769e-278
+50B vs A,global_piqa_ita,native,acc,100,0.5,0.63,-0.13,McNemar exact,12,25,0.047031,,,,0.282186
+50B vs A,xcopa_it,translated,acc,500,0.494,0.554,-0.06,McNemar exact,63,93,0.0199457,,,,0.13962
+50B vs A,hellaswag_it,translated,acc_norm,9193,0.290003,0.31165,-0.0216469,McNemar exact,1233,1432,0.000124496,,,,0.000995967
+50B vs A,arc_challenge_it,translated,acc_norm,1169,0.241232,0.233533,0.00769889,McNemar exact,149,140,0.638011,,,,1
+50B vs B,evalita_te,native,acc,400,0.51625,0.48125,0.035,"paired bootstrap (1000, seed 1337)",,,0.012,0.0152131,0.00540625,0.0658333,0.06
+50B vs B,evalita_sa,native,f1,2000,0.347296,0.286264,0.0610317,"paired bootstrap (1000, seed 1337)",,,0,0.00406072,0.0531544,0.0692635,0
+50B vs B,evalita_wic,native,f1,500,0.444273,0.415151,0.0291229,"paired bootstrap (1000, seed 1337)",,,0,0.00611908,0.0178341,0.0408791,0
+50B vs B,evalita_hs,native,f1,1763,0.614136,0.590022,0.0241132,"paired bootstrap (1000, seed 1337)",,,0,0.00318454,0.0178354,0.0300347,0
+50B vs B,evalita_at,native,acc,500,0.198667,0.188667,0.01,"paired bootstrap (1000, seed 1337)",,,0.46,0.0130768,-0.014675,0.0360167,1
+50B vs B,evalita_faq,native,acc,401,0.259352,0.263092,-0.00374065,"paired bootstrap (1000, seed 1337)",,,0.616,0.00728957,-0.0174667,0.0104011,1
+50B vs B,multiblimp_ita,native,acc,2999,0.563855,0.948316,-0.384461,McNemar exact,63,1216,1.16978e-277,,,,9.35827e-277
+50B vs B,global_piqa_ita,native,acc,100,0.5,0.67,-0.17,McNemar exact,9,26,0.00598812,,,,0.0359287
+50B vs B,xcopa_it,translated,acc,500,0.494,0.548,-0.054,McNemar exact,66,93,0.038878,,,,0.155512
+50B vs B,hellaswag_it,translated,acc_norm,9193,0.290003,0.31698,-0.026977,McNemar exact,1193,1441,1.464e-06,,,,1.0248e-05
+50B vs B,arc_challenge_it,translated,acc_norm,1169,0.241232,0.235244,0.00598802,McNemar exact,147,140,0.72328,,,,1
+A vs B,evalita_te,native,acc,400,0.504167,0.48125,0.0229167,"paired bootstrap (1000, seed 1337)",,,0.064,0.0126287,-0.00084375,0.0479271,0.512
+A vs B,evalita_sa,native,f1,2000,0.342289,0.286264,0.0560248,"paired bootstrap (1000, seed 1337)",,,0,0.00323066,0.0496715,0.0621211,0
+A vs B,evalita_wic,native,f1,500,0.277981,0.415151,-0.137169,"paired bootstrap (1000, seed 1337)",,,0,0.0109631,-0.159366,-0.116322,0
+A vs B,evalita_hs,native,f1,1763,0.535761,0.590022,-0.0542613,"paired bootstrap (1000, seed 1337)",,,0,0.00625884,-0.0667795,-0.0420635,0
+A vs B,evalita_at,native,acc,500,0.191333,0.188667,0.00266667,"paired bootstrap (1000, seed 1337)",,,0.752,0.00810954,-0.013675,0.0183333,1
+A vs B,evalita_faq,native,acc,401,0.259767,0.263092,-0.00332502,"paired bootstrap (1000, seed 1337)",,,0.414,0.00405789,-0.0112219,0.00498753,1
+A vs B,multiblimp_ita,native,acc,2999,0.952651,0.948316,0.00433478,McNemar exact,83,70,0.331993,,,,1
+A vs B,global_piqa_ita,native,acc,100,0.63,0.67,-0.04,McNemar exact,8,12,0.503445,,,,1
+A vs B,xcopa_it,translated,acc,500,0.554,0.548,0.006,McNemar exact,27,24,0.779768,,,,1
+A vs B,hellaswag_it,translated,acc_norm,9193,0.31165,0.31698,-0.00533014,McNemar exact,344,393,0.0769726,,,,0.538809
+A vs B,arc_challenge_it,translated,acc_norm,1169,0.233533,0.235244,-0.00171086,McNemar exact,52,54,0.922685,,,,1
+A vs C1,evalita_te,native,acc,400,0.504167,0.4825,0.0216667,"paired bootstrap (1000, seed 1337)",,,0.1,0.013042,-0.00375,0.0483438,0.5
+A vs C1,evalita_sa,native,f1,2000,0.342289,0.288127,0.0541624,"paired bootstrap (1000, seed 1337)",,,0,0.00324126,0.047784,0.0602073,0
+A vs C1,evalita_wic,native,f1,500,0.277981,0.43338,-0.155399,"paired bootstrap (1000, seed 1337)",,,0,0.0116805,-0.17863,-0.131212,0
+A vs C1,evalita_hs,native,f1,1763,0.535761,0.564174,-0.0284125,"paired bootstrap (1000, seed 1337)",,,0,0.00515841,-0.0384804,-0.0186024,0
+A vs C1,evalita_at,native,acc,500,0.191333,0.187667,0.00366667,"paired bootstrap (1000, seed 1337)",,,0.664,0.0080449,-0.0113417,0.0186833,1
+A vs C1,evalita_faq,native,acc,401,0.259767,0.264339,-0.0045719,"paired bootstrap (1000, seed 1337)",,,0.334,0.00489777,-0.0149626,0.00499792,1
+A vs C1,multiblimp_ita,native,acc,2999,0.952651,0.959987,-0.00733578,McNemar exact,50,72,0.0568227,,,,0.340936
+A vs C1,global_piqa_ita,native,acc,100,0.63,0.6,0.03,McNemar exact,9,6,0.607239,,,,1
+A vs C1,xcopa_it,translated,acc,500,0.554,0.546,0.008,McNemar exact,31,27,0.694004,,,,1
+A vs C1,hellaswag_it,translated,acc_norm,9193,0.31165,0.318938,-0.00728815,McNemar exact,301,368,0.0106657,,,,0.0853256
+A vs C1,arc_challenge_it,translated,acc_norm,1169,0.233533,0.212147,0.0213858,McNemar exact,65,40,0.0187409,,,,0.131186
+C1 vs B,evalita_te,native,acc,400,0.4825,0.48125,0.00125,"paired bootstrap (1000, seed 1337)",,,0.826,0.00540124,-0.00958333,0.0120833,1
+C1 vs B,evalita_sa,native,f1,2000,0.288127,0.286264,0.00186237,"paired bootstrap (1000, seed 1337)",,,0.378,0.00211558,-0.00215292,0.00607343,1
+C1 vs B,evalita_wic,native,f1,500,0.43338,0.415151,0.0182298,"paired bootstrap (1000, seed 1337)",,,0.014,0.00750053,0.00343887,0.0336764,0.112
+C1 vs B,evalita_hs,native,f1,1763,0.564174,0.590022,-0.0258488,"paired bootstrap (1000, seed 1337)",,,0,0.00557185,-0.037086,-0.0149736,0
+C1 vs B,evalita_at,native,acc,500,0.187667,0.188667,-0.001,"paired bootstrap (1000, seed 1337)",,,0.9,0.0068048,-0.0146667,0.012,1
+C1 vs B,evalita_faq,native,acc,401,0.264339,0.263092,0.00124688,"paired bootstrap (1000, seed 1337)",,,0.708,0.00342215,-0.00541355,0.00831255,1
+C1 vs B,multiblimp_ita,native,acc,2999,0.959987,0.948316,0.0116706,McNemar exact,87,52,0.0037703,,,,0.037703
+C1 vs B,global_piqa_ita,native,acc,100,0.6,0.67,-0.07,McNemar exact,6,13,0.167068,,,,1
+C1 vs B,xcopa_it,translated,acc,500,0.546,0.548,-0.002,McNemar exact,20,21,1,,,,1
+C1 vs B,hellaswag_it,translated,acc_norm,9193,0.318938,0.31698,0.00195801,McNemar exact,313,295,0.490577,,,,1
+C1 vs B,arc_challenge_it,translated,acc_norm,1169,0.212147,0.235244,-0.0230967,McNemar exact,39,66,0.0108179,,,,0.0973612
+C1 vs C2,evalita_te,native,acc,400,0.4825,0.495833,-0.0133333,"paired bootstrap (1000, seed 1337)",,,0.196,0.0102815,-0.0341667,0.00708333,1
+C1 vs C2,evalita_sa,native,f1,2000,0.288127,0.335413,-0.0472866,"paired bootstrap (1000, seed 1337)",,,0,0.00315801,-0.0537461,-0.0410881,0
+C1 vs C2,evalita_wic,native,f1,500,0.43338,0.41691,0.0164698,"paired bootstrap (1000, seed 1337)",,,0.01,0.00632721,0.00454528,0.0293056,0.08
+C1 vs C2,evalita_hs,native,f1,1763,0.564174,0.598559,-0.0343851,"paired bootstrap (1000, seed 1337)",,,0,0.00506489,-0.0441375,-0.0244185,0
+C1 vs C2,evalita_at,native,acc,500,0.187667,0.177667,0.01,"paired bootstrap (1000, seed 1337)",,,0.254,0.00840246,-0.00733333,0.0253417,1
+C1 vs C2,evalita_faq,native,acc,401,0.264339,0.260183,0.00415628,"paired bootstrap (1000, seed 1337)",,,0.464,0.00539281,-0.00665004,0.014547,1
+C1 vs C2,multiblimp_ita,native,acc,2999,0.959987,0.943648,0.0163388,McNemar exact,101,52,9.17646e-05,,,,0.000825881
+C1 vs C2,global_piqa_ita,native,acc,100,0.6,0.67,-0.07,McNemar exact,7,14,0.189247,,,,1
+C1 vs C2,xcopa_it,translated,acc,500,0.546,0.544,0.002,McNemar exact,25,24,1,,,,1
+C1 vs C2,hellaswag_it,translated,acc_norm,9193,0.318938,0.318177,0.000761449,McNemar exact,402,395,0.831709,,,,1
+C1 vs C2,arc_challenge_it,translated,acc_norm,1169,0.212147,0.230111,-0.0179641,McNemar exact,50,71,0.0685936,,,,0.480155
+B vs C2,evalita_te,native,acc,400,0.48125,0.495833,-0.0145833,"paired bootstrap (1000, seed 1337)",,,0.132,0.00970432,-0.0333333,0.00375,1
+B vs C2,evalita_sa,native,f1,2000,0.286264,0.335413,-0.049149,"paired bootstrap (1000, seed 1337)",,,0,0.00310109,-0.0556271,-0.0432765,0
+B vs C2,evalita_wic,native,f1,500,0.415151,0.41691,-0.00175997,"paired bootstrap (1000, seed 1337)",,,0.784,0.00570859,-0.0121028,0.00946701,1
+B vs C2,evalita_hs,native,f1,1763,0.590022,0.598559,-0.00853623,"paired bootstrap (1000, seed 1337)",,,0.008,0.00312494,-0.0145109,-0.00217488,0.08
+B vs C2,evalita_at,native,acc,500,0.188667,0.177667,0.011,"paired bootstrap (1000, seed 1337)",,,0.162,0.00769353,-0.00368333,0.0263417,1
+B vs C2,evalita_faq,native,acc,401,0.263092,0.260183,0.00290939,"paired bootstrap (1000, seed 1337)",,,0.536,0.00473972,-0.00666043,0.0116376,1
+B vs C2,multiblimp_ita,native,acc,2999,0.948316,0.943648,0.00466822,McNemar exact,93,79,0.321574,,,,1
+B vs C2,global_piqa_ita,native,acc,100,0.67,0.67,0,McNemar exact,11,11,1,,,,1
+B vs C2,xcopa_it,translated,acc,500,0.548,0.544,0.004,McNemar exact,22,20,0.877614,,,,1
+B vs C2,hellaswag_it,translated,acc_norm,9193,0.31698,0.318177,-0.00119656,McNemar exact,363,374,0.712636,,,,1
+B vs C2,arc_challenge_it,translated,acc_norm,1169,0.235244,0.230111,0.00513259,McNemar exact,53,47,0.617299,,,,1

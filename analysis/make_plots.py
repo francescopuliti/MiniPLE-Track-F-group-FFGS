@@ -1,7 +1,7 @@
-"""Plots of the RTX 3090 session (11-12 December 2026) for the presentation and the report.
+"""Plots of the RTX 3090 sessions (11-12 and 21-22 December 2026) for the presentation and the report.
 
-Reads only the record folder vast/records/rtx3090_20261211 (metrics.jsonl, evaluation JSONs), so the plots can be
-rebuilt from the repository alone. Writes PNG figures to analysis/plots/<lang>/ and the plotted numbers as CSV to
+Reads only the record folders vast/records/rtx3090_20261211 (50B, A, B and their branches) and
+vast/records/rtx3090_20261221 (ablation C1, C2), so the plots can be rebuilt from the repository alone. Writes PNG figures to analysis/plots/<lang>/ and the plotted numbers as CSV to
 analysis/plots/data/ (the course asks for the data behind every plot).
 
     python analysis/make_plots.py            # Italian labels (presentation)
@@ -9,7 +9,11 @@ analysis/plots/data/ (the course asks for the data behind every plot).
     python analysis/make_plots.py --lang en --slides  # compact versions for the slides
 
 Colours: 50B neutral grey, A slot 1 (blue), B slot 2 (orange) of the reference categorical palette of the dataviz
-guidelines; the first three slots are documented as colour-blind safe in every pairing.
+guidelines; the first three slots are documented as colour-blind safe in every pairing. The ablation figures (6-8)
+encode the replay share, an ordered quantity, with one hue from light to dark (blue steps 250 / 400 / 550 / 700 of
+the same guidelines, lightest step allowed on a white surface: 250): 0% A, 10% C1, 20% B, 40% C2. Every series is
+also named in a legend or a direct label, so colour never carries identity alone. Figures 1-5 are unchanged; the
+slide versions (--slides) of figures 6-8 were added after the presentation.
 """
 
 import argparse
@@ -26,6 +30,7 @@ from matplotlib.ticker import FuncFormatter  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 REC = ROOT / "vast" / "records" / "rtx3090_20261211"
+REC2 = ROOT / "vast" / "records" / "rtx3090_20261221"  # ablation session: C1 and C2 (and B evaluated again)
 OUT = ROOT / "analysis" / "plots"
 
 TOKENS_PER_UPDATE = 163_840
@@ -36,6 +41,9 @@ WARMUP = 62
 GREY, BLUE, ORANGE = "#8c8c8c", "#257de0", "#f47230"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 COLOR = {"50B": GREY, "A": BLUE, "B": ORANGE}
+# Ablation figures: replay share as an ordinal blue ramp (0% lightest, 40% darkest).
+ABL = [("A", 0), ("C1", 10), ("B", 20), ("C2", 40)]
+RAMP = {"A": "#84b9f3", "C1": "#338ced", "B": "#1b64be", "C2": "#0e3d7e"}
 
 # --slides: compact figures for the presentation (text relatively larger, no title or footnote inside the image,
 # since the slide has its own); written to analysis/plots/<lang>_slides/.
@@ -81,6 +89,17 @@ T = {
         "train_y": "Loss di addestramento (CE)",
         "train_note": "La loss di B contiene anche il 20% di testo inglese: non è confrontabile direttamente con A.",
         "warmup": "fine riscaldamento",
+        "abl_name": {"A": "A: 0% inglese", "C1": "C1: 10% inglese", "B": "B: 20% inglese", "C2": "C2: 40% inglese"},
+        "abl_trade_title": "Ablation: più inglese nel mix protegge l'inglese e costa un po' di italiano",
+        "abl_trade_note": "Modelli a 1 miliardo di token, stessa ricetta: cambia solo la quota di inglese. "
+                          "Valutazioni complete; un solo seed. Linee a puntini: da A a B e da A a C2; ogni "
+                          "numero è l'inglese guadagnato (CE) per unità di italiano perso (bpb), partendo da A.",
+        "abl_curves_title": "Ablation durante l'addestramento: quattro quote di inglese",
+        "abl_curves_note": "Linee: valutazioni rapide ogni 250 aggiornamenti (256 sequenze italiane, 128 inglesi). "
+                           "Punti: valutazioni complete a 1 miliardo. A e B dalla sessione del 12 dicembre, C1 e C2 "
+                           "da quella del 21-22 dicembre.",
+        "abl_it_off": "50B: 2,216 (fuori scala)",
+        "abl_enb_title": "Ablation, benchmark inglesi: più inglese nel mix, più se ne conserva",
     },
     "en": {
         "tokens": "Training tokens (billions)",
@@ -120,12 +139,28 @@ T = {
         "train_y": "Training loss (CE)",
         "train_note": "B's loss also contains its 20% of English text: it is not directly comparable with A.",
         "warmup": "end of warmup",
+        "abl_name": {"A": "A: 0% English", "C1": "C1: 10% English", "B": "B: 20% English", "C2": "C2: 40% English"},
+        "abl_trade_title": "Ablation: more English in the mix keeps more English and costs some Italian",
+        "abl_trade_note": "Models at 1B tokens, same recipe: only the English share changes. Full evaluations; "
+                          "a single seed. Dotted: from A to B and from A to C2; each number is the English "
+                          "gained (CE) per unit of Italian lost (bpb), starting from A.",
+        "abl_curves_title": "Ablation during training: four English shares",
+        "abl_curves_note": "Lines: quick evaluations every 250 updates (256 Italian, 128 English sequences). "
+                           "Points: full evaluations at 1B. A and B from the session of 12 December, C1 and C2 "
+                           "from the session of 21-22 December.",
+        "abl_it_off": "50B: 2.216 (off scale)",
+        "abl_enb_title": "Ablation, English benchmarks: more English in the mix, more of it is kept",
     },
 }
 
 
+def rec(name):
+    """Record folder of a run or model: C1 and C2 come from the ablation session, everything else from December."""
+    return REC2 if name in ("C1", "C2") else REC
+
+
 def read_metrics(run):
-    folder = REC / "runs" / run
+    folder = rec(run) / "runs" / run
     path = folder / "metrics.jsonl"
     opener = open
     if not path.exists():
@@ -151,7 +186,7 @@ def load(path):
 
 
 def full_eval(model):
-    e = REC / "evals" / model
+    e = rec(model) / "evals" / model
     return load(e / "it_dev.json")["italian"]["dev"]["bits_per_byte"], load(e / "en_val.json")["loss"]
 
 
@@ -161,7 +196,7 @@ EN_CHANCE = {"hellaswag": 0.25, "piqa": 0.5, "arc_easy": 0.25, "arc_challenge": 
 
 
 def en_bench(model):
-    r = load(REC / "evals" / model / "en_bench.json")["results"]
+    r = load(rec(model) / "evals" / model / "en_bench.json")["results"]
     return {k: (r[k][f"{m},none"], r[k][f"{m}_stderr,none"]) for k, m, _ in EN_BENCH}
 
 
@@ -179,7 +214,7 @@ IT_BENCH = [("multiblimp_ita", "MultiBLiMP (acc)"), ("hellaswag_it", "HellaSwag-
 
 
 def it_bench(model):
-    b = load(REC / "evals" / model / "it_bench" / "summary.json")["benchmarks"]
+    b = load(rec(model) / "evals" / model / "it_bench" / "summary.json")["benchmarks"]
     out = {}
     for k, _ in IT_BENCH:
         m = b[k]["main"]
@@ -395,27 +430,135 @@ def fig_train(lang, t):
     save(fig, lang, "5_loss_addestramento.png")
 
 
+def fig_abl_tradeoff(lang, t):
+    # Full size also on slides: this figure carries more labels than figure 2, and they collide when shrunk.
+    fig, ax = subplots(figsize=(8.5, 6), scale=1.0)
+    style(ax, lang)
+    b50 = full_eval("50B")
+    ax.axhline(b50[1], color=GREY, linestyle="--", linewidth=1.5)
+    pts = [full_eval(m) for m, _ in ABL]
+    ax.plot([p[0] for p in pts], [p[1] for p in pts], color=INK2, linewidth=1.5, zorder=2)
+    offsets = {"A": (10, 0, "left"), "C1": (-12, 0, "right"), "B": (6, 20, "left"), "C2": (6, 20, "left")}
+    for (m, _), p in zip(ABL, pts):
+        ax.plot(*p, marker="o", markersize=11, color=RAMP[m], markeredgecolor="white", markeredgewidth=2, zorder=5)
+        dx, dy, ha = offsets[m]
+        ax.annotate(f"{t['abl_name'][m]}\n{fmt(p[0], lang, 4)} bpb · {fmt(p[1], lang, 3)}", p, xytext=(dx, dy),
+                    textcoords="offset points", ha=ha, va="center", fontsize=9.5, color=INK)
+    a = pts[0]
+    for m, frac, dx, ha in (("C1", 0.50, -8, "right"), ("B", 0.66, 8, "left"), ("C2", 0.70, 8, "left")):
+        q = full_eval(m)
+        if m != "C1":  # A -> C1 is already the first piece of the solid line
+            ax.plot([a[0], q[0]], [a[1], q[1]], color=INK2, linewidth=1.2, linestyle=":", zorder=1)
+        ratio = (a[1] - q[1]) / (q[0] - a[0])
+        at = (a[0] + frac * (q[0] - a[0]), a[1] + frac * (q[1] - a[1]))
+        ax.annotate(f"A → {m}: ≈{ratio:.0f}", at, xytext=(dx, 0), textcoords="offset points", ha=ha,
+                    va="center", fontsize=9.5, color=INK2)
+    ax.set_xlim(1.015, 1.10)
+    ax.set_ylim(2.6, 4.7)
+    ax.annotate(t["trade_50b"], (1.10, b50[1]), xytext=(1.096, b50[1] - 0.06), ha="right", va="top",
+                fontsize=9.5, color=INK2, arrowprops=dict(arrowstyle="->", color=GREY))
+    ax.set_xlabel(t["trade_x"], color=INK, fontsize=11)
+    ax.set_ylabel(t["trade_y"], color=INK, fontsize=11)
+    suptitle(fig, t["abl_trade_title"], fontsize=13, color=INK, x=0.01, ha="left")
+    note(fig, t["abl_trade_note"])
+    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+    save(fig, lang, "6_ablation_compromesso.png")
+
+
+def fig_abl_curves(lang, t):
+    fig, axes = subplots(1, 2, figsize=(13, 5.2))
+    full_50b = full_eval("50B")
+    for ax, col in zip(axes, (2, 3)):
+        style(ax, lang)
+        ax.axvspan(DECAY_FROM["1B"] * TOKENS_PER_UPDATE / 1e9, END_UPDATES["1B"] * TOKENS_PER_UPDATE / 1e9,
+                   color="#f3f3f3", zorder=0, label=t["decay"])
+        if col == 3:
+            ax.axhline(full_50b[1], color=GREY, linestyle="--", linewidth=1.5, label=t["50B"])
+        for m, _ in ABL:
+            rows = [r for r in quick_evals(m) if r[0] > 0]
+            ax.plot([r[1] / 1e9 for r in rows], [r[col] for r in rows], color=RAMP[m], linewidth=2,
+                    label=t["abl_name"][m])
+            y = full_eval(m)[0 if col == 2 else 1]
+            ax.plot(1.0, y, marker="o", markersize=8, color=RAMP[m], markeredgecolor="white", markeredgewidth=2,
+                    zorder=5)
+            if col == 3:
+                # On the smaller slide figure the end values of C1, B and C2 are too close: spread them a little.
+                dy = {"C1": 5, "B": 0, "C2": -5}.get(m, 0) if SLIDES else 0
+                ax.annotate(f"{m} {fmt(y, lang)}", (1.0, y), xytext=(8, dy), textcoords="offset points",
+                            va="center", fontsize=9.5, color=INK)
+        ax.set_xlabel(t["tokens"], color=INK, fontsize=11)
+        ax.set_ylabel(t["it_bpb" if col == 2 else "en_ce"], color=INK, fontsize=11)
+        ax.set_xlim(-0.02, 1.14)
+    axes[0].set_ylim(1.0, 1.3)
+    axes[0].text(0.99, 0.97, t["abl_it_off"], transform=axes[0].transAxes, ha="right", va="top", fontsize=9.5,
+                 color=INK2)
+    axes[0].set_title(t["it_panel"], color=INK, fontsize=12, loc="left")
+    axes[1].set_title(t["en_panel"], color=INK, fontsize=12, loc="left")
+    handles, labels = axes[1].get_legend_handles_labels()
+    order = [t["50B"]] + [t["abl_name"][m] for m, _ in ABL] + [t["decay"]]
+    pairs = dict(zip(labels, handles))
+    fig.legend([pairs[lab] for lab in order], order, loc="upper center", ncol=3 if SLIDES else 6, frameon=False,
+               fontsize=9.5, bbox_to_anchor=(0.5, 1.0 if SLIDES else 0.93), labelcolor=INK)
+    suptitle(fig, t["abl_curves_title"], fontsize=14, color=INK, x=0.01, ha="left", y=0.99)
+    note(fig, t["abl_curves_note"])
+    fig.tight_layout(rect=(0, 0, 1, 0.82) if SLIDES else (0, 0.04, 1, 0.88))
+    save(fig, lang, "7_ablation_curve.png")
+
+
+def fig_abl_en_bench(lang, t):
+    models = ["50B"] + [m for m, _ in ABL]
+    colors = {"50B": GREY, **RAMP}
+    names = {"50B": t["50B"], **t["abl_name"]}
+    data = {m: en_bench(m) for m in models}
+    fig, ax = subplots(figsize=(11, 5.5), scale=0.85)
+    style(ax, lang)
+    width = 0.16
+    for i, (k, _, name) in enumerate(EN_BENCH):
+        for j, m in enumerate(models):
+            v, e = data[m][k]
+            x = i + (j - 2) * (width + 0.01)
+            ax.bar(x, v, width, color=colors[m], yerr=e, error_kw=dict(ecolor=INK2, lw=1, capsize=2),
+                   label=names[m] if i == 0 else None)
+            ax.text(x, v + e + 0.01, fmt(v, lang, 2), ha="center", va="bottom", fontsize=7.5, color=INK)
+        c = EN_CHANCE[k]
+        ax.plot([i - 0.47, i + 0.47], [c, c], color=INK, linestyle="--", linewidth=1,
+                label=t["chance"] if i == 0 else None)
+    ax.set_xticks(range(len(EN_BENCH)), [n for _, _, n in EN_BENCH], color=INK, fontsize=11)
+    ax.set_ylabel(t["enb_y"], color=INK, fontsize=11)
+    ax.set_ylim(0, 0.9)
+    if SLIDES:
+        fig.legend(*ax.get_legend_handles_labels(), frameon=False, fontsize=10, ncol=3, loc="upper center",
+                   bbox_to_anchor=(0.5, 1.0), labelcolor=INK)
+    else:
+        ax.legend(frameon=False, fontsize=9.5, ncol=3, loc="upper left", labelcolor=INK)
+    suptitle(fig, t["abl_enb_title"], fontsize=14, color=INK, x=0.01, ha="left")
+    note(fig, t["enb_note"])
+    fig.tight_layout(rect=(0, 0, 1, 0.84) if SLIDES else (0, 0.04, 1, 0.97))
+    save(fig, lang, "8_ablation_benchmark_inglesi.png")
+
+
 def write_data():
     rows = []
-    for run in ("A", "A_0.25B", "A_0.5B", "B", "B_0.25B", "B_0.5B"):
+    for run in ("A", "A_0.25B", "A_0.5B", "B", "B_0.25B", "B_0.5B", "C1", "C2"):
         rows += [(run, s, tok, f"{bpb:.6f}", f"{ce:.6f}") for s, tok, bpb, ce in quick_evals(run)]
     write_csv("quick_evals.csv", ["run", "update", "tokens", "italian_dev_bpb_256seq", "english_ce_128seq"], rows)
     rows = []
-    for run in ("A", "B"):
+    for run in ("A", "B", "C1", "C2"):
         rows += [(run, s, tok, f"{loss:.6f}") for s, tok, loss in train_losses(run)]
     write_csv("train_loss.csv", ["run", "update", "tokens", "train_loss"], rows)
     tokens = {"50B": 0, "A_0.25B": END_UPDATES["0.25B"], "A_0.5B": END_UPDATES["0.5B"], "A": END_UPDATES["1B"],
-              "B_0.25B": END_UPDATES["0.25B"], "B_0.5B": END_UPDATES["0.5B"], "B": END_UPDATES["1B"]}
+              "B_0.25B": END_UPDATES["0.25B"], "B_0.5B": END_UPDATES["0.5B"], "B": END_UPDATES["1B"],
+              "C1": END_UPDATES["1B"], "C2": END_UPDATES["1B"]}
     write_csv("full_evals.csv", ["model", "adaptation_tokens", "italian_dev_bpb", "english_val_ce"],
               [(m, u * TOKENS_PER_UPDATE, f"{full_eval(m)[0]:.6f}", f"{full_eval(m)[1]:.6f}")
                for m, u in tokens.items()])
     rows = []
-    for m in ("50B", "A", "B"):
+    for m in ("50B", "A", "B", "C1", "C2"):
         d = en_bench(m)
         rows += [(m, k, metric, f"{d[k][0]:.6f}", f"{d[k][1]:.6f}", EN_CHANCE[k]) for k, metric, _ in EN_BENCH]
     write_csv("english_benchmarks.csv", ["model", "task", "metric", "value", "stderr", "chance"], rows)
     rows = []
-    for m in ("50B", "A", "B"):
+    for m in ("50B", "A", "B", "C1", "C2"):
         d = it_bench(m)
         rows += [(m, k, name, f"{d[k][0]:.6f}", f"{d[k][1]:.6f}", f"{d[k][2]:.6f}") for k, name in IT_BENCH]
     write_csv("italian_benchmarks.csv", ["model", "benchmark", "label", "value", "stderr", "chance"], rows)
@@ -437,6 +580,10 @@ def main():
     fig_en_bench(lang, t)
     fig_it_bench(lang, t)
     fig_train(lang, t)
+    # The ablation came after the presentation; its figures follow the same layout rules as figures 1-3.
+    fig_abl_tradeoff(lang, t)
+    fig_abl_curves(lang, t)
+    fig_abl_en_bench(lang, t)
     print(OUT / (f"{lang}_slides" if SLIDES else lang))
 
 

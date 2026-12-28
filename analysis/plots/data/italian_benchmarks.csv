@@ -32,3 +32,25 @@ B,evalita_wic,Evalita WiC (F1),0.415151,0.013054,0.499055
 B,evalita_hs,Evalita HS (F1),0.590022,0.010923,0.476591
 B,evalita_at,Evalita AT (acc),0.188667,0.012411,0.199986
 B,evalita_faq,Evalita FAQ (acc),0.263092,0.015985,0.249404
+C1,multiblimp_ita,MultiBLiMP (acc),0.959987,0.003579,0.500247
+C1,hellaswag_it,HellaSwag-it (acc_norm),0.318938,0.004861,0.249901
+C1,arc_challenge_it,ARC-it (acc_norm),0.212147,0.011962,0.250260
+C1,xcopa_it,XCOPA-it (acc),0.546000,0.022288,0.500630
+C1,global_piqa_ita,Global PIQA-it (acc),0.600000,0.049237,0.499660
+C1,evalita_te,Evalita TE (acc),0.482500,0.008312,0.500150
+C1,evalita_sa,Evalita SA (F1),0.288127,0.004487,0.467041
+C1,evalita_wic,Evalita WiC (F1),0.433380,0.013796,0.499055
+C1,evalita_hs,Evalita HS (F1),0.564174,0.010344,0.476591
+C1,evalita_at,Evalita AT (acc),0.187667,0.012249,0.199986
+C1,evalita_faq,Evalita FAQ (acc),0.264339,0.015837,0.249404
+C2,multiblimp_ita,MultiBLiMP (acc),0.943648,0.004212,0.500247
+C2,hellaswag_it,HellaSwag-it (acc_norm),0.318177,0.004858,0.249901
+C2,arc_challenge_it,ARC-it (acc_norm),0.230111,0.012316,0.250260
+C2,xcopa_it,XCOPA-it (acc),0.544000,0.022296,0.500630
+C2,global_piqa_ita,Global PIQA-it (acc),0.670000,0.047258,0.499660
+C2,evalita_te,Evalita TE (acc),0.495833,0.006704,0.500150
+C2,evalita_sa,Evalita SA (F1),0.335413,0.004626,0.467041
+C2,evalita_wic,Evalita WiC (F1),0.416910,0.012753,0.499055
+C2,evalita_hs,Evalita HS (F1),0.598559,0.010745,0.476591
+C2,evalita_at,Evalita AT (acc),0.177667,0.011625,0.199986
+C2,evalita_faq,Evalita FAQ (acc),0.260183,0.015708,0.249404

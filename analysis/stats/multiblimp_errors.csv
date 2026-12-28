@@ -1,0 +1,6 @@
+phenomenon,pairs,50B_errors,A_errors,B_errors,C1_errors,C2_errors
+SP-#,303,106,1,3,1,1
+SP-G,303,127,14,14,13,14
+SV-#,797,404,54,64,44,60
+SV-G,12,3,1,1,0,0
+SV-P,1584,668,72,73,62,94

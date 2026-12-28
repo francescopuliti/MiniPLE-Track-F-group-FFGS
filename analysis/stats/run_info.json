@@ -1,0 +1,50 @@
+{
+  "script": "analysis/benchmark_stats.py",
+  "seed": 1337,
+  "bootstrap_resamples": 1000,
+  "main_comparisons": [
+    [
+      "50B",
+      "A"
+    ],
+    [
+      "50B",
+      "B"
+    ],
+    [
+      "A",
+      "B"
+    ]
+  ],
+  "ablation_comparisons": [
+    [
+      "A",
+      "C1"
+    ],
+    [
+      "C1",
+      "B"
+    ],
+    [
+      "C1",
+      "C2"
+    ],
+    [
+      "B",
+      "C2"
+    ]
+  ],
+  "task_scores_checked_against_summary": 205,
+  "inputs_sha256": {
+    "vast/records/rtx3090_20261211/evals/50B/it_bench/records.jsonl.gz": "cba9f3a44b2f0aa200586ba7a80e07685e62096c13fae8db90772b1cdc3f39e9",
+    "vast/records/rtx3090_20261211/evals/50B/it_bench/summary.json": "1fec1a2a3623b648c03c25da37878414b8a956e2bdb12454a3da51c20cc24270",
+    "vast/records/rtx3090_20261211/evals/A/it_bench/records.jsonl.gz": "5cbb4cea8cd900ebb6dd97dd79386300aeeac182d8b9a523ab50405882f9c79c",
+    "vast/records/rtx3090_20261211/evals/A/it_bench/summary.json": "9e07b21faf5dce9ff6f187ce1d55a7faa7ede9e3c011cf433d25147b20cc517e",
+    "vast/records/rtx3090_20261211/evals/B/it_bench/records.jsonl.gz": "0fe577eec0efb8e6ee416e82186294049cb045aa1dd5dd273148c8b7c3bdb128",
+    "vast/records/rtx3090_20261211/evals/B/it_bench/summary.json": "c404bbf2d8b2bd1c139c8fba3f3a85e7db2003696b3438deb4369022d7e673cf",
+    "vast/records/rtx3090_20261221/evals/C1/it_bench/records.jsonl.gz": "6b1ccf04ea9d5b71d87b148ab81f5d3b90c7f982629ca9a6f0e58c66a360b3a0",
+    "vast/records/rtx3090_20261221/evals/C1/it_bench/summary.json": "7b25727b983324d806925a2c891c990615ab4d55483937c557a3132cadfa612b",
+    "vast/records/rtx3090_20261221/evals/C2/it_bench/records.jsonl.gz": "605e83b44357dddd26f17b15c09a2a2f5a8c3400b4de82d746ff013e018766d5",
+    "vast/records/rtx3090_20261221/evals/C2/it_bench/summary.json": "ea2da6a55f4a2f2fd5ded73f16bce0ed7b462c56c3084deb449eff655005e3c2"
+  }
+}

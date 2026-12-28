@@ -11,3 +11,11 @@ B,hellaswag,acc_norm,0.319757,0.004654,0.25
 B,piqa,acc,0.633841,0.011240,0.5
 B,arc_easy,acc,0.486953,0.010256,0.25
 B,arc_challenge,acc_norm,0.250000,0.012654,0.25
+C1,hellaswag,acc_norm,0.310595,0.004618,0.25
+C1,piqa,acc,0.617519,0.011339,0.5
+C1,arc_easy,acc,0.453283,0.010215,0.25
+C1,arc_challenge,acc_norm,0.229522,0.012289,0.25
+C2,hellaswag,acc_norm,0.338279,0.004722,0.25
+C2,piqa,acc,0.640914,0.011193,0.5
+C2,arc_easy,acc,0.519360,0.010252,0.25
+C2,arc_challenge,acc_norm,0.244881,0.012566,0.25

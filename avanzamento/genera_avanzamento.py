@@ -20,7 +20,7 @@ from reportlab.platypus import (KeepTogether, ListFlowable, ListItem, PageBreak,
                                 Spacer, Table, TableStyle)
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "~/Desktop/Avanzamento step_by_step.pdf").expanduser()
-AGGIORNATO = "22 dicembre 2026"
+AGGIORNATO = "28 dicembre 2026"
 
 pdfmetrics.registerFont(TTFont("Body", "/Library/Fonts/Arial Unicode.ttf"))
 pdfmetrics.registerFont(TTFont("Body-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -116,7 +116,9 @@ s += [P("Avanzamento step by step", title),
           "• <b>12 dicembre:</b> A (0%) e B (20%) fatti sulla RTX 3090 fino a 1 miliardo di token, 3,54 dollari. "
           "<b>Previsione confermata.</b><br/>"
           "• <b>13–22 dicembre:</b> grafici, analisi, presentazione (21/12), ablation 10% e 40% fatta (22/12, 5,04 "
-          "dollari; totale 8,59 su 9); ora il report (29/12)."),
+          "dollari; totale 8,59 su 9).<br/>"
+          "• <b>28 dicembre:</b> ablation analizzata nel gruppo; grafici, analisi, README e <i>result.json</i> nella "
+          "repo. Ora repo pubblica su GitHub e report (29/12)."),
       Spacer(1, 8),
       P("Regole di lavoro concordate", h2),
       bullets([
@@ -446,8 +448,9 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
       P("<b>Proposta scritta.</b> Il modello del professore <i>templates/PROPOSAL.md</i> è compilato (in inglese, "
         "come il modello e la repo). Contiene domanda, ipotesi con criterio di successo, controllo e trattamento, "
         "dati con le loro impronte, budget, piano delle prove, controlli di correttezza, condizioni di arresto, "
-        "uso del test e registro delle esecuzioni. Restano da completare i nomi del gruppo e la scelta dei "
-        "benchmark italiani; il valore massimo del learning rate si fisserà nel pilota.", note),
+        "uso del test e registro delle esecuzioni. In quel momento mancavano i nomi del gruppo, la scelta dei "
+        "benchmark italiani e il valore massimo del learning rate: sono stati fissati dopo (6 e 7 dicembre, "
+        "passi 4 e 5).", note),
       P("Come funziona la curva del learning rate (decisione 5)", h2),
       P("Il learning rate è la grandezza di ogni correzione che il modello fa ai suoi pesi dopo aver letto un "
         "pezzo di testo. Non resta fisso, ma segue tre fasi, come un'auto che parte, viaggia e parcheggia: "
@@ -851,8 +854,9 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "A contro 50B 25 a 12 (p = 0,047), A contro B nessuna differenza significativa. (2) Caso di fallimento, "
         "Evalita sentiment: A e B rispondono \"positivo\" al 64–99% dei tweet (secondo il prompt), mentre i "
         "positivi sono il 16%, e B non dice quasi mai \"negativo\"; il punteggio scende sotto il caso. Il "
-        "modello ha imparato la lingua, non il compito. Questi due calcoli sono stati fatti a parte e non sono "
-        "ancora in uno script della repo: per il report vanno rifatti con uno script salvato.", note),
+        "modello ha imparato la lingua, non il compito. Questi due calcoli erano stati fatti a parte; il 28 "
+        "dicembre sono stati rifatti con uno script salvato (<i>analysis/benchmark_stats.py</i>), che ridà "
+        "esattamente gli stessi numeri.", note),
       P("<b>La presentazione (14–18 dicembre).</b> 8 slide in inglese, al massimo 8 minuti, lunedì 21 "
         "dicembre, con il template della Sapienza (LaTeX). Ordine: problema e ipotesi, dati, esperimento, "
         "andamento durante l'addestramento, benchmark inglesi, benchmark italiani, risultati. Contiene quello "
@@ -870,7 +874,8 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "(pagine 1 e 4): le regole non vietano di cambiarlo. <b>Ancora da fare entro il 29 dicembre:</b> "
         "l'ablation; il report e <i>result.json</i>; il modello da consegnare con impronta e istruzioni per "
         "caricarlo; gli esempi di errore di MultiBLiMP; le differenze dei benchmark con i loro errori; i due "
-        "calcoli qui sopra in uno script salvato; la nota sulla licenza del task <i>word in context</i>.", note),
+        "calcoli qui sopra in uno script salvato; la nota sulla licenza del task <i>word in context</i>. "
+        "(Al 28 dicembre è tutto fatto tranne il report; il modello va nella Release di GitHub.)", note),
       P("<b>Presentazione fatta e ablation preparata (21 dicembre).</b> Presentazione svolta lunedì 21. Poi il "
         "gruppo ha deciso, un punto alla volta, come fare l'ablation: (1) C1 (10% di inglese) e C2 (40%) sono "
         "uguali a B in tutto tranne la quota di inglese, 1 miliardo di token, senza diramazioni; (2) sulla nuova "
@@ -894,7 +899,24 @@ s += [P("Passo 3 — Codice di adattamento (fatto)", h1),
         "scheda lenta e circa 5 ore di macchina ferma dopo la fine, di notte: <b>totale 8,59 dollari su 9</b>, "
         "non c'è spazio per altro sulla 3090. Scheda <i>vast/records/rtx3090_20261221/</i>; proposta aggiornata "
         "(registro e voce del 22 dicembre).", note),
-      Spacer(1, 6)]
+      P("<b>Analisi dell'ablation e preparazione della consegna (28 dicembre).</b> Risultati discussi nel "
+        "gruppo. Quanto inglese si salva per ogni unità di italiano persa, partendo da A: <b>C1 circa 155</b>, B "
+        "circa 76, C2 circa 34. Il primo 10% di inglese fa quasi tutto il lavoro. I benchmark però raccontano "
+        "di più: confrontando i modelli domanda per domanda (test appaiati, nuovo script "
+        "<i>analysis/benchmark_stats.py</i>), tra A e B non c'è nessuna differenza sui benchmark italiani "
+        "(Evalita a parte, dove contano le risposte sbilanciate); in inglese i benchmark continuano a salire "
+        "fino al 40%; l'unica differenza italiana chiara dell'ablation è la grammatica (MultiBLiMP), dove C1 "
+        "sbaglia meno di B e C2 (120 coppie su 2.999 contro 155 e 169). Quindi C1 è il più efficiente sulla "
+        "loss, ma non si può dire che sia il compromesso migliore in assoluto. Fatti e messi nella repo: i "
+        "grafici 6–8 dell'ablation (anche in versione da slide; i grafici 1–5 restano quelli della "
+        "presentazione), lo script delle analisi con 14 test, il <i>README</i> principale (risultati, comandi "
+        "per rifare tutto, modelli, licenze) e i <i>result.json</i> del corso per A, B, C1 e C2, compilati da "
+        "uno script che legge le schede. Il task <i>word in context</i> non dichiara nessuna licenza (scritto "
+        "nel README). <b>Consegna</b> (dal form del corso): nomi, report di 2 pagine con il template "
+        "fornito, slide e link a una repo GitHub <b>pubblica</b>. Deciso dal gruppo: nomi sì, matricole no; "
+        "la storia dei commit si ripulisce in una copia (via matricole ed email), la repo del Mac resta "
+        "com'è; i 4 modelli (A, B, C1, C2) nella Release di GitHub, così come sono. Il report si scrive per "
+        "ultimo.", note)]
 
 s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
       table([["Problema", "Causa", "Soluzione / lezione"],
@@ -978,7 +1000,14 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "lancio di tutto sulla 3090; copie tra Mac e macchina controllate con le impronte",
               "24 + 9 test (in <i>vast/</i>)"],
              ["<i>analysis/make_plots.py</i>", "nuovo (fuori da <i>miniple-challenge/</i>)",
-              "i grafici e le tabelle dei loro numeri", "—"],
+              "i grafici e le tabelle dei loro numeri (dal 28 dicembre anche i grafici 6–8 dell'ablation)", "—"],
+             ["<i>analysis/benchmark_stats.py</i>", "nuovo (fuori da <i>miniple-challenge/</i>)",
+              "confronti domanda per domanda tra modelli, caso di fallimento di Evalita, errori di MultiBLiMP",
+              "14 test (in <i>analysis/</i>)"],
+             ["<i>analysis/make_result_json.py</i>", "nuovo (fuori da <i>miniple-challenge/</i>)",
+              "compila i <i>result.json</i> del corso leggendo le schede delle run", "—"],
+             ["<i>README.md</i>", "nuovo (cartella principale)", "la prima pagina della repo su GitHub", "—"],
+             ["<i>templates/result*.json</i>", "compilati", "i dati di ogni modello nel formato del corso", "—"],
              ["<i>docs/SETUP.md</i>", "modificato", "due righe che spiegano le nuove opzioni", "—"],
              ["<i>templates/PROPOSAL.md</i>", "compilato", "la proposta dell'esperimento per il professore", "—"]],
             [50, 26, 70, 24])]),
@@ -990,8 +1019,9 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
       table([["Che cosa", "Dove"],
              ["Codice (versione di riferimento)", "<i>MiniPLE-TrackF/miniple-challenge/</i> sul Mac"],
              ["Storia del codice", "archivio git locale in <i>MiniPLE-TrackF/</i>: etichetta <i>upstream-99aa2da</i> "
-              "= codice del corso; <i>kaggle-code-v1…v7</i> = ogni versione caricata su Kaggle; dal pilota "
-              "<i>run/&lt;nome&gt;</i> per ogni lancio"],
+              "= codice del corso; <i>kaggle-code-v1…v10</i> = ogni versione caricata su Kaggle; dal pilota "
+              "<i>run/&lt;nome&gt;</i> per ogni lancio; <i>vast-code-v1</i> e <i>vast-code-v2</i> = il codice "
+              "delle due sessioni sulla 3090"],
              ["Notebook Kaggle (sorgenti)", "<i>MiniPLE-TrackF/kaggle/</i>: <i>setup</i>, <i>data_it</i> (corpus), "
               "<i>eval_before</i> (loss), <i>bench_before</i> (benchmark), <i>smoke_adapt</i> (prova), "
               "<i>pilot_lr</i> (pilota), <i>data_it_v3</i> (corpus ripulito), <i>eval_50b_dev_v3</i> (50B sul nuovo "
@@ -1004,6 +1034,10 @@ s += [KeepTogether([P("Problemi incontrati e lezioni", h1),
               "<i>~/MiniPLE-TrackF-data/backup_3090</i> (29 GB) e <i>backup_3090_ablation</i> (14 GB) sul Mac"],
              ["Grafici e loro numeri", "<i>MiniPLE-TrackF/analysis/plots/</i> (<i>it</i>, <i>en</i>, "
               "<i>en_slides</i>; tabelle in <i>data/</i>), fatti da <i>analysis/make_plots.py</i>"],
+             ["Analisi dei benchmark", "<i>MiniPLE-TrackF/analysis/stats/</i>, fatte da "
+              "<i>analysis/benchmark_stats.py</i>"],
+             ["Riassunto per chi apre la repo", "<i>MiniPLE-TrackF/README.md</i>; dati di ogni modello in "
+              "<i>miniple-challenge/templates/result.json</i> (B) e <i>result_A / _C1 / _C2.json</i>"],
              ["Presentazione (21 dicembre)", "<i>~/Desktop/Presentation/</i>, fuori dalla repo"],
              ["Corpus italiano (circa 6 GB)", "output del notebook Kaggle <i>miniple-track-f-data-it-v3</i> (quello "
               "in uso); il precedente è in <i>miniple-track-f-data-it</i>"],
@@ -1202,7 +1236,12 @@ s += [P("Glossario", h1),
                                          "a dicembre; C1 e C2 a 1 miliardo di token, valutati (dev e benchmark "
                                          "italiani). Copia verificata, macchina distrutta; spesa 5,04 dollari, "
                                          "totale 8,59 su 9. Scheda vast/records/rtx3090_20261221/; proposta "
-                                         "aggiornata."]],
+                                         "aggiornata."],
+                 ["28 dicembre 2026", "Ablation analizzata nel gruppo (C1 il più efficiente sulla loss; benchmark "
+                                      "italiani quasi uguali, grammatica a favore di C1). Nella repo: grafici "
+                                      "6–8, script delle analisi con 14 test, README, result.json di A, B, C1, "
+                                      "C2. Decisi i dettagli della consegna su GitHub (repo pubblica, matricole "
+                                      "tolte, storia ripulita in una copia, 4 modelli nella Release)."]],
                 [35, 135])])]
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
                         bottomMargin=20 * mm, title="Avanzamento step by step — MiniPLE Track F",
